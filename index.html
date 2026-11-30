@@ -1,0 +1,1692 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>接字斩妖</title>
+<meta name="description" content="字妖往下砸偏旁，你在底下接。拼成真字，字就化成兵器打回去。">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#f4ece0">
+<meta name="theme-color" media="(prefers-color-scheme:dark)" content="#15120f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="接字斩妖">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4ece0; --paper2:#eadfcd; --ink:#1b1714; --ink2:#413731;
+  --rule:#c9bda4; --red:#a8322a; --red2:#c8564a; --gold:#9a7a3e;
+  --hp:#9c3a30; --foe:#2b2320; --ok:#3d6b4f;
+  --w:#3f6f94; --f:#b4523a; --m:#4e7d4a; --j:#8d8370; --t:#8a6a44;
+  --shadow:0 2px 0 rgba(27,23,20,.1);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#15120f; --paper2:#1e1a16; --ink:#ece2d2; --ink2:#bdb0a0;
+    --rule:#3a332b; --red:#d9604f; --red2:#e8806f; --gold:#c6a263;
+    --hp:#d0574a; --foe:#0b0908; --ok:#6fa983;
+    --w:#79b1d6; --f:#e08a6e; --m:#8cc08a; --j:#cfc5ae; --t:#c9a471;
+    --shadow:0 2px 0 rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#15120f; --paper2:#1e1a16; --ink:#ece2d2; --ink2:#bdb0a0;
+  --rule:#3a332b; --red:#d9604f; --red2:#e8806f; --gold:#c6a263;
+  --hp:#d0574a; --foe:#0b0908; --ok:#6fa983;
+  --w:#79b1d6; --f:#e08a6e; --m:#8cc08a; --j:#cfc5ae; --t:#c9a471;
+  --shadow:0 2px 0 rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,"宋体",ui-serif,Georgia,serif;
+  min-height:100svh; display:flex; flex-direction:column; align-items:center;
+  padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  overflow-x:hidden;
+}
+#wrap{width:100%;max-width:560px;display:flex;flex-direction:column;gap:8px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+h1{font-family:"Ma Shan Zheng","Songti SC",SimSun,"宋体",serif;font-weight:400;font-size:clamp(24px,7vw,34px);margin:0;letter-spacing:.06em}
+h1 em{font-style:normal;color:var(--red)}
+.sub{font-size:11px;color:var(--ink2);opacity:.8}
+.bar{display:flex;align-items:center;gap:8px;font-size:12px}
+.bar .lab{width:2.2em;flex:none;color:var(--ink2)}
+.track{flex:1;height:9px;background:var(--paper2);border:1px solid var(--rule);border-radius:2px;overflow:hidden;position:relative}
+.fill{height:100%;transition:width .18s ease-out}
+#hpf{background:linear-gradient(90deg,var(--hp),var(--red2))}
+#ffF{background:linear-gradient(90deg,#4a3f39,#746259)}
+.num{width:4.6em;flex:none;text-align:right;font-variant-numeric:tabular-nums;font-size:11px;color:var(--ink2)}
+#stage{position:relative;width:100%;border:1px solid var(--rule);border-radius:3px;background:
+  repeating-linear-gradient(0deg,transparent,transparent 31px,color-mix(in srgb,var(--rule) 30%,transparent) 31px,color-mix(in srgb,var(--rule) 30%,transparent) 32px),
+  var(--paper2);
+  overflow:hidden;box-shadow:var(--shadow);touch-action:none}
+canvas{display:block;width:100%;height:auto}
+#quest{border:1px solid var(--rule);border-radius:3px;background:var(--paper2);padding:7px 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#quest.off{display:none}
+#quest .lab{font-size:10px;color:var(--ink2);flex:none;writing-mode:horizontal-tb}
+#quest .w{font-family:"Ma Shan Zheng","Songti SC",SimSun,serif;font-size:26px;letter-spacing:.1em;line-height:1.1}
+#quest .w i{font-style:normal;color:var(--red);border-bottom:2px solid var(--red)}
+#quest .w u{text-decoration:none;color:var(--ok)}
+#quest .qt{flex:none;width:52px;height:4px;background:var(--rule);border-radius:2px;overflow:hidden}
+#quest .qt b{display:block;height:100%;background:var(--red);transition:width .2s linear}
+#quest .py{font-size:10.5px;color:var(--ink2);font-style:italic}
+#quest .nx{font-size:10.5px;color:var(--ink2);opacity:.75;margin-left:auto;white-space:nowrap}
+#quest .df{font-size:10.5px;color:var(--ink2);flex:1 1 100%;opacity:.8}
+#quest.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--paper2))}
+#modes{display:flex;gap:6px;justify-content:center}
+.md{font-size:12px;padding:6px 12px;border:1px solid var(--rule);border-radius:3px;cursor:pointer;color:var(--ink2);background:var(--paper)}
+.md.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.pyk{font-size:10px;color:var(--ink2);font-style:italic;margin-left:3px}
+#tray{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);min-height:22px;flex-wrap:wrap}
+#tray b{font-weight:600;color:var(--ink)}
+.chip{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border:1px solid var(--rule);border-radius:3px;background:var(--paper);font-size:16px;color:var(--ink)}
+.chip.rare{border-color:var(--gold);color:var(--gold)}
+.chip.pick{border-color:var(--ok);color:var(--ok);border-width:2px}
+.chip.empty{opacity:.3;font-size:11px}
+.pv{font-family:"Ma Shan Zheng","Songti SC",SimSun,"宋体",serif;font-size:22px;color:var(--ok);margin-left:4px}
+.pv.no{color:var(--ink2);opacity:.5;font-size:12px;font-family:inherit}
+#pads{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font-family:inherit;font-size:15px;padding:13px 10px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:3px;cursor:pointer;letter-spacing:.14em;transition:background .12s,transform .06s}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--ink);color:var(--paper)}
+button:disabled{opacity:.4;cursor:default}
+.mini{font-size:12px;padding:7px 10px;letter-spacing:.08em}
+#foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--ink2);flex-wrap:wrap}
+/* 矮窗口（itch 内嵌、笔记本）先牺牲说明文字，保住砚台和按钮 */
+@media (max-height:800px){ #foot .kb{display:none} #quest .df{display:none} }
+@media (max-height:640px){ header h1{font-size:20px} #quest .w{font-size:21px} }
+kbd{font-family:ui-monospace,monospace;font-size:10px;border:1px solid var(--rule);border-radius:2px;padding:1px 4px;background:var(--paper2)}
+#veil{position:absolute;inset:0;background:color-mix(in srgb,var(--paper) 93%,transparent);backdrop-filter:blur(2px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px;text-align:center;overflow-y:auto}
+#veil.off{display:none}
+#veil h2{font-family:"Ma Shan Zheng","Songti SC",SimSun,"宋体",serif;font-weight:400;font-size:clamp(26px,8vw,38px);margin:0;letter-spacing:.08em}
+#veil p{margin:0;font-size:13px;line-height:1.7;color:var(--ink2);max-width:34em}
+#lvs{display:flex;flex-direction:column;gap:5px;width:100%;max-width:290px}
+.lv{display:flex;align-items:center;gap:9px;text-align:left;border:1px solid var(--rule);background:var(--paper);border-radius:3px;padding:8px 10px;cursor:pointer;font-size:13px;letter-spacing:0}
+.lv:hover{background:var(--paper2)}
+.lv .n{font-family:"Ma Shan Zheng","Songti SC",SimSun,"宋体",serif;font-size:19px;width:2.2em;flex:none;color:var(--red)}
+.lv .d{font-size:10.5px;color:var(--ink2);line-height:1.4}
+#scroll{max-width:100%;font-size:12px;line-height:1.9;color:var(--ink2);max-height:38svh;overflow-y:auto;text-align:left;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:8px 2px;width:100%}
+#scroll .z{font-family:"Ma Shan Zheng","Songti SC",SimSun,"宋体",serif;font-size:19px;color:var(--ink);margin-right:2px}
+#scroll .p{opacity:.65;font-size:10.5px}
+#scroll .r{color:var(--gold)}
+.items{display:flex;flex-wrap:wrap;gap:3px 6px;justify-content:center;max-width:430px;font-size:10.5px;color:var(--ink2)}
+.it{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--rule);border-radius:12px;padding:2px 7px 2px 3px;white-space:nowrap}
+.it b{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;font-size:11px;font-weight:600}
+.it.g{border-color:color-mix(in srgb,var(--ok) 55%,transparent)} .it.g b{background:var(--ok);color:var(--paper)}
+.it.b{border-color:color-mix(in srgb,var(--red) 55%,transparent)} .it.b b{background:var(--red);color:var(--paper)}
+.itn{flex:1 1 100%;text-align:center;opacity:.65;font-size:10px;margin-top:2px}
+.prog{font-size:12px;color:var(--ink2)}
+.prog b{color:var(--ink);font-weight:600}
+.prog a{color:var(--red);text-decoration:none;border-bottom:1px solid currentColor}
+.lv .rec{font-size:10px;color:var(--ok);margin-left:6px}
+.cxtabs{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:100%}
+.cxt{font-size:11px;padding:3px 7px;border:1px solid var(--rule);border-radius:2px;cursor:pointer;color:var(--ink2);white-space:nowrap}
+.cxt:hover{background:var(--paper2)}
+.cxt.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.cxh{font-size:11px;color:var(--ink2);margin:8px 0 3px;border-bottom:1px solid var(--rule);padding-bottom:2px}
+.cxg{display:flex;flex-wrap:wrap;gap:3px 7px;margin-bottom:4px}
+.cx{display:inline-flex;flex-direction:column;align-items:center;width:34px;opacity:.38}
+.cx.got{opacity:1}
+.cx .z{font-family:"Ma Shan Zheng","Songti SC",SimSun,"宋体",serif;font-size:21px;line-height:1.1;color:var(--ink)}
+.cx.got.r .z{color:var(--gold)}
+.cx .p{font-size:8.5px;color:var(--ink2);line-height:1.2}
+.stats{display:flex;gap:14px;font-size:12px;color:var(--ink2);flex-wrap:wrap;justify-content:center}
+.stats b{color:var(--ink);font-size:15px;font-weight:600}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap">
+<header>
+  <h1>接字<em>斩妖</em></h1>
+  <div class="sub" id="lvtag">—</div>
+</header>
+
+<div class="bar"><span class="lab">字妖</span><div class="track"><div class="fill" id="ffF" style="width:100%"></div></div><span class="num" id="ffN">—</span></div>
+<div class="bar"><span class="lab">我</span><div class="track"><div class="fill" id="hpf" style="width:100%"></div></div><span class="num" id="hpN">—</span></div>
+
+<div id="quest" class="off"></div>
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="veil"></div>
+</div>
+
+<div id="tray"></div>
+<div id="pads">
+  <button class="primary" id="bCast">落　笔</button>
+  <button id="bWipe">拂　去</button>
+</div>
+<div id="foot">
+  <span class="kb"><kbd>←</kbd><kbd>→</kbd> 移砚　<kbd>space</kbd> 落笔　<kbd>X</kbd> 拂去　<kbd>P</kbd> 歇</span>
+  <span style="display:flex;gap:6px">
+    <button class="mini" id="bSnd">音效 开</button>
+    <button class="mini" id="bTts">念字 全</button>
+    <button class="mini" id="bNew">重开</button>
+    <button class="mini" id="bIns" style="display:none">装桌面</button>
+  </span>
+</div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   接字斩妖 — 字妖在上方发射偏旁，接住、拼成真字、反打回去
+   ============================================================ */
+
+/* ---------- 1-2. 字库数据（自动生成，见 字库/进度.md） ---------- */
+/* 自动生成：CHISE IDS + makemeahanzi 笔画 + jieba 字频 */
+/* 自动生成：CHISE IDS + makemeahanzi 笔画 + jieba 字频 */
+/* 自动生成：CHISE IDS + makemeahanzi 笔画 + jieba 字频 */
+/* 自动生成：CHISE IDS + makemeahanzi 笔画 + jieba 字频 */
+const COMP_S="丁2无 且5无 二2无 亠2无 交6无 亥6无 人2无 亻2无 今4无 令5无 佥7金 俞9无 儿2无 八2无 其8无 几2行 刀2无 刂2锐 力2锐 勹2无 包5无 匕2锐 匚2无 十2无 占5火 厂2土 厶2无 又2无 口3言 可5言 各6言 合6言 囗3土 土3土 夕3无 女3无 子3无 宀3土 寸3无 少4无 尧6土 山3土 工3无 巴4无 干3无 广3土 心4心 忄3心 戈4锐 户4土 扌3锐 攵4锐 斤4锐 日4火 旦5火 曷9无 月4水 木4木 欠4言 止4行 每7水 比4无 氵3水 火4火 犭3木 王4金 甫7无 甬7水 田5土 由5土 疒5心 白5视 目5视 石5土 示5无 禾5木 立5行 米6木 罒5无 羊6木 羽6行 耳6视 肖7无 舌6言 艮6心 良7木 艹3木 莫10木 虫6木 见4视 讠2言 贝4金 车4行 里7土 钅5金 门3土 阝2土 隹8木 雨8无 非8行 马3木 龙5木";
+const CHAR_S="和禾口1 会人二厶1 时日寸1 们亻门1 对又寸1 主亠土1 可丁口1 分八刀1 多夕夕1 部立口阝1 全人王1 公八厶1 法氵土厶1 动二厶力1 去土厶1 如女口1 现王见1 理王里1 机木几1 好女子1 只口八1 明日月1 从人人1 此止匕1 员口贝1 名夕口1 最日耳又1 间门日1 安宀女1 相木目1 但亻旦1 想木目心1 加力口1 战占戈1 位亻立1 海氵每1 意立日心1 治氵厶口1 数米女攵1 样木羊1 问门口1 把扌巴1 路口止各1 量旦里1 江氵工1 委禾女1 期其月1 回囗口1 汉氵又1 品口口口1 四囗儿1 基其土1 队阝人1 计讠十1 权木又1 话讠舌1 打扌丁1 果日木1 活氵舌1 程禾口王1 府广亻寸1 保亻口木1 河氵可1 接扌立女1 县且厶1 它宀匕1 什亻十1 听口斤1 指扌匕日1 论讠人匕1 取耳又1 技扌十又1 斯其斤1 何亻可1 集隹木1 古十口1 阳阝日1 难又隹1 认讠人1 台厶口1 林木木1 皇白王1 李木子1 众人人人1 该讠亥1 持扌土寸1 始女厶口1 克十口儿1 拉扌立1 思田心1 根木艮1 格木各1 际阝示1 校木交1 字宀子1 则贝刂1 积禾口八1 火八人1 办力八1 夫二人1 支十又1 早日十1 推扌隹1 双又又1 企人止1 标木示1 站立占1 消氵肖1 客宀各1 落艹氵各1 罗罒夕1 护扌户1 食人良1 虽口虫1 村木寸1 跟口止艮1 识讠口八1 宫宀口口1 音立日1 案宀女木1 批扌比1 按扌宀女1 查木旦1 模木莫1 仅亻又1 招扌刀口1 找扌戈1 独犭虫1 脸月佥1 楼木米女1 协十力八1 检木佥1 宗宀示1 章立日十1 注氵亠土1 阿阝可1 抗扌亠几1 坐土人人1 验马佥1 封土土寸1 排扌非1 哥可可1 油氵由1 刻亥刂1 念今心1 云二厶1 沙氵少1 助且力1 闻门耳1 略田各1 限阝艮1 竟立日儿1 香禾日1 差羊工1 树木又寸1 份亻八刀1 草艹日十1 谁讠隹1 核木亥1 辑车口耳1 吧口巴1 谈讠火火1 孩子亥1 洋氵羊1 架力口木1 括扌舌1 昌日日1 胡十口月1 苦艹十口1 担扌旦1 句勹口1 岁山夕1 娘女良1 守宀寸1 宜宀且1 欢又欠1 阵阝车1 销钅肖1 测氵贝刂1 宁宀丁1 宋宀木1 含今口1 啊口阝可1 矿石广1 兄口儿1 险阝佥1 吗口马1 哈口合1 松木八厶1 渐氵车斤1 毕比十1 姑女十口1 伯亻白1 季禾子1 召刀口1 暗日立日1 扩扌广1 移禾夕夕1 诗讠土寸1 喝口曷1 博十甫寸1 固囗十口1 禁木木示1 妈女马1 载戈十车1 附阝亻寸1 软车欠1 雷雨田1 针钅十1 折扌斤1 付亻寸1 肯止月1 库广车1 罢罒土厶1 培土立口1 困囗木1 店广占1 圣又土1 戏又戈1 岩山石1 歌可可欠1 烧火尧1 析木斤1 讨讠寸1 仙亻山1 秋禾火1 姐女且1 麻广木木1 私禾厶1 驻马亠土1 坦土旦1 阴阝月1 床广木1 墓莫土1 庙广由1 售隹口1 怒女又心1 课讠日木1 庄广土1 混氵日比1 奴女又1 童立里1 址土止1 洛氵各1 休亻木1 汇氵匚1 森木木木1 塔土艹合1 拍扌白1 润氵门王1 涓氵口月1 岭山令1 寺土寸1 码石马1 坛土二厶1 伦亻人匕1 挂扌土土1 竞立口儿1 铺钅甫1 抱扌包1 朋月月1 呈口王1 胞月包1 订讠丁1 阻阝且1 梅木每1 柱木亠土1 啦口扌立1 淡氵火火1 捕扌甫1 截戈十隹1 梦木木夕1 伙亻火1 唱口日日1 佳亻土土1 闪门人1 泪氵目1 零雨令1 骂口口马1 汗氵干1 努女又力1 启户口1 阁门各1 倍亻立口1 胆月旦1 抬扌厶口1 闯门马1 苗艹田1 叹口又1 凤几又1 肥月巴1 仁亻二1 辛立十1 敏每攵1 浪氵良1 抽扌由1 荷艹亻可1 湘氵木目1 亩亠田1 皆比白1 桂木土土1 晶日日日1 摸扌莫1 舍人舌1 辞舌立十1 穷宀八力1 杜木土1 闲门木1 侍亻土寸1 灾宀火1 租禾且2 邓又阝2 诏讠刀口2 妙女少2 旨匕日2 阔门氵舌2 吹口欠2 晓日尧2 穴宀八2 粗米且2 炎火火2 肩户月2 枝木十又2 狂犭王2 泊氵白2 估亻十口2 杭木亠几2 哲扌斤口2 偷亻俞2 琴王王今2 炒火少2 稍禾肖2 愈俞心2 吐口土2 呆口木2 撞扌立里2 堆土隹2 曼日罒又2 描扌艹田2 驾力口马2 菌艹囗禾2 肚月土2 扶扌二人2 暂车斤日2 涌氵甬2 邻令阝2 劝又力2 轰车又又2 傅亻甫寸2 昆日比2 棋木其2 详讠羊2 揭扌曷2 娃女土土2 邮由阝2 伐亻戈2 枚木攵2 搭扌艹合2 胶月交2 埋土里2 脏月广土2 浙氵扌斤2 膜月莫2 杆木干2 泡氵包2 咬口交2 漠氵莫2 狠犭艮2 菲艹非2 蛇虫宀匕2 炉火户2 奸女干2 淮氵隹2 脂月匕日2 柴止匕木2 碍石旦寸2 肌月几2 肝月干2 秒禾少2 允厶儿2 胁月力八2 耶耳阝2 艰又艮2 匠匚斤2 柏木白2 拾扌合2 轴车由2 歇曷欠2 肤月二人2 愁禾火心2 扣扌口2 哩口里2 欺其欠2 汪氵王2 胎月厶口2 扯扌止2 滩氵又隹2 砍石欠2 催亻山隹2 欣斤欠2 汝氵女2 咐口亻寸2 阀门亻戈2 宴宀日女2 胃田月2 仔亻子2 贪今贝2 斩车斤2 闷门心2 拓扌石2 扮扌八刀2 砂石少2 啥口人舌2 吕口口2 玛王马2 钦钅欠2 庞广龙2 坝土贝2 葡艹勹甫2 坑土亠几2 碧王白石2 喀口宀各2 旱日干2 惟忄隹2 劫土厶力2 哨口肖2 葛艹曷2 杩木马2 陀阝宀匕2 呵口可2 摊扌又隹2 倡亻日日2 浦氵甫2 煌火白王2 劣少力2 拐扌口力2 枯木十口2 棍木日比2 宙宀由2 吩口八刀2 昭日刀口2 捐扌口月2 淋氵木木2 钉钅丁2 宰宀立十2 翅十又羽2 霖雨木木2 涔氵山今2 铭钅夕口2 旺日王2 沪氵户2 雇户隹2 竭立曷2 屾山山2 棚木月月2 抄扌少2 肢月十又2 瑜王俞2 娶耳又女2 柯木可2 烛火虫2 栽戈十木2 谊讠宀且2 吵口少2 珞王各2 耻耳止2 硅石土土2 崩山月月2 雌止匕隹2 陛阝比土2 汁氵十2 渴氵曷2 掀扌斤欠2 咳口亥2 宠宀龙2 虹虫工2 讼讠八厶2 芯艹心2 旬勹日2 喻口俞2 焚木木火2 铃钅令2 粑米巴2 捏扌日土2 蒲艹氵甫2 驼马宀匕2 匪匚非2 撕扌其斤2 搏扌甫寸2 垄龙土2 旷日广2 募莫力2 啡口非2 仑人匕2 哇口土土2 凰几白王2 歧止十又2 驴马户2 铝钅口口2 桶木甬2 塌土日羽2 咖口力口2 框木匚王2 翔羊羽2 锥钅隹2 怡忄厶口2 灶火土2 硝石肖2 晰日木斤2 庐广户2 谕讠俞2 菩艹立口2 琳王木木2 圭土土2 棵木日木2 锌钅立十2 沦氵人匕2 咕口十口2 搁扌门各2 炕火亠几2 菊艹勹米2 诵讠甬2 灿火山2 摧扌山隹2 怯忄土厶2 梢木肖2 暮莫日2 钊钅刂2 崔山隹2 拢扌龙2 沾氵占2 渝氵俞2 枉木王2 坠阝人土2 棕木宀示2 泣氵立2 胺月宀女2 瞅目禾火2 耸人人耳2 囚囗人2 芷艹止2 沐氵木2 膊月甫寸2 恕女口心2 闽门虫2 坎土欠2 狄犭火2 沽氵十口2 侮亻每2 妾立女2 埔土甫2 揪扌禾火2 荫艹阝月2 桩木广土2 咀口且2 玲王令2 恳艮心2 秃禾几2 垃土立2 挠扌尧2 瞄目艹田2 胳月各2 咒口口几2 涅氵日土2 娟女口月2 扒扌八2 翊立羽2 妓女十又2 郢口王阝2 伽亻力口2 耿耳火2 浇氵尧2 钞钅少2 宵宀肖2 庇广比2 捡扌佥2 拈扌占2 洼氵土土2 捆扌囗木2 岔八刀山2 俭亻佥2 蛙虫土土2 聂耳又又2 骆马各2 苔艹厶口2 厕厂贝刂2 矶石几2 哺口甫2 浊氵虫2 萌艹日月2 焖火门心2 揖扌口耳2 亢亠几2 垦艮土2 佃亻田2 梓木立十2 啪口扌白2 惭忄车斤2 娴女门木2 孢子包2 哉戈十口2 峭山肖2 咯口各3 眯目米3 珂王可3 诲讠每3 钥钅月3 肘月寸3 嘶口其斤3 榻木日羽3 侣亻口口3 趾口止止3 吭口亠几3 翘尧羽3 渣氵木旦3 娌女里3 闺门土土3 茸艹耳3 晦日每3 蓦莫马3 渭氵田月3 铀钅由3 茄艹力口3 蕾艹雨田3 扛扌工3 苟艹勹口3 俏亻肖3 稚禾隹3 毗田比3 倭亻禾女3 楷木比白3 杠木工3 妒女户3 孜子攵3 沁氵心3 侈亻夕夕3 噶口艹曷3 芭艹巴3 娑氵少女3 胧月龙3 琅王良3 洽氵合3 圻土斤3 蒜艹示示3 寞宀莫3 腮月田心3 聋龙耳3 吱口十又3 霄雨肖3 劾亥力3 剁几木刂3 搓扌羊工3 狸犭里3 讥讠几3 擂扌雨田3 伶亻令3 苛艹可3 垛土几木3 捎扌肖3 讧讠工3 榆木俞3 峙山土寸3 萎艹禾女3 赂贝各3 蚂虫马3 肋月力3 陇阝龙3 椰木耳阝3 恃忄土寸3 蛟虫交3 铬钅各3 潼氵立里3 驸马亻寸3 匡匚王3 啃口止月3 拴扌人王3 淙氵宀示3 羚羊令3 沮氵且3 侥亻尧3 栓木人王3 秽禾山夕3 焊火日干3 琵王王比3 诣讠匕日3 拧扌宀丁3 砚石见3 炊火欠3 瞿目目隹3 琶王王巴3 琪王其3 炽火口八3 贻贝厶口3 崭山车斤3 堑车斤土3 恪忄各3 捅扌甬3 谟讠莫3 镂钅米女3 涧氵门日3 珑王龙3 茧艹虫3 瘩疒艹合3 烙火各3 籽米子3 咙口龙3 钴钅十口3 圃囗甫3 汀氵丁3 蝎虫曷3 哆口夕夕3 咪口米3 叽口几3 蛤虫合3 淇氵其3 蝗虫白王3 拎扌令3 槎木羊工3 脯月甫3 谒讠曷3 珈王力口3 喽口米女3 捍扌日干3 锏钅门日3 沂氵斤3 揩扌比白3 蟆虫莫3 喵口艹田3 锚钅艹田3 畲人示田3 苓艹令3 婪木木女3 蛔虫囗口3 钡钅贝3 汕氵山3 楂木木旦3 偕亻比白3 宕宀石3 猖犭日日3 葺艹口耳3 苞艹包3 岑山今3 驭马又3 伎亻十又3 昕日斤3 嗟口羊工3 嗒口艹合3 娆女尧3 昙日二厶3 忖忄寸3 秆禾干3 溥氵甫寸3 菏艹氵可3 娼女日日3 蔼艹讠曷3 硼石月月3 沱氵宀匕3 讪讠山3 锂钅里3 撂扌田各3 洄氵囗口3 佯亻羊3 胄由月3 恻忄贝刂3 磊石石石3 椤木罒夕3 柠木宀丁3 谙讠立日3 荃艹人王3 喳口木旦3 怂人人心3 钯钅巴3 嗨口氵每3 肮月亠几3 荀艹勹日3 歆立日欠3 钼钅目3 擢扌羽隹3 诠讠人王3 蛹虫甬3 皎白交3 芹艹斤3 掂扌广占3 翡非羽3 铂钅白3 抡扌人匕3 诃讠可3 吮口厶儿3 汐氵夕3 拄扌亠土3 栩木羽3 狙犭且3 苻艹亻寸3 娄米女3 埙土口贝3 龛合龙3 蜥虫木斤3 佼亻交3 荻艹犭火3 焙火立口3 雹雨包3 翟羽隹3 诅讠且3 啰口罒夕3 妗女今3 岘山见3 俚亻里3 闾门口口3 聆耳令3 闰门王3 诽讠非3 垚土土土3 枸木勹口3 茗艹夕口3 邰厶口阝3 茹艹女口3 恿甬心3 僮亻立里3 吡口比3 岐山十又3 坷土可3 涪氵立口3 咆口包3 芰艹十又3 崽山田心3 佞亻二女3 庖广包3 叵匚口3 铵钅宀女3 疱疒包3 莆艹甫3 莅艹亻立3 隼隹十3 柚木由3 锹钅禾火3 诳讠犭王3 铡钅贝刂3 睢目隹3 蛀虫亠土3 疽疒且3 羯羊曷3 偻亻米女3 雒各隹3 庋广十又3 匍勹甫3 翎令羽3 辂车各3 斫石斤3 蛆虫且3 婀女阝可3 洱氵耳3 蜚非虫3 铰钅交3 湟氵白王3 猓犭日木3 仄厂人3 岫山由3 诩讠羽3 曜日羽隹3 阂门亥3 腧月俞3 玑王几3 璀王山隹3 钤钅今3 煜火日立3 忻忄斤3 佝亻勹口3 町田丁3 啾口禾火3 诿讠禾女3 阊门日日3 咛口宀丁3 砻龙石3 泞氵宀丁3 隍阝白王3 诂讠十口3 恚土土心3 偈亻曷3 炷火亠土3 诓讠匚王3 濉氵目隹3 赊贝人示3 锟钅日比3 呤口令3 枇木比3 淅氵木斤3 锨钅斤欠3 莓艹每3 硌石各3 苋艹见3 稞禾日木3 坨土宀匕3 垓土亥3 榫木隹十3 痿疒禾女3 哐口匚王3 厍厂车3 岣山勹口3 峇山合3 砝石土厶3 钽钅旦3 仃亻丁3 峋山勹日3 孨子子子3 岢山可3 珐王土厶3 碣石曷3 囷囗禾3 郴木木阝3 淝氵月巴3 呋口二人3 歙合羽欠3 砒石比3 钍钅土3 杷木巴3 苁艹人人3 楸木禾火3 佗亻宀匕3 榧木匚非3 镭钅雨田3 桡木尧3 啉口木木3 锶钅田心3 蛏虫又土3 碴石木旦3 扪扌门3 莘艹立十3 雠隹讠隹3 俎人人且3 傩亻又隹3 聒耳舌3 俳亻非3 茏艹龙3 皙木斤白3 妯女由3 畦田土土3 诒讠厶口3 蜇扌斤虫3 瘘疒米女3 蛉虫令3 濯氵羽隹3 蚰虫由3 阆门良3 晗日今口3 莒艹口口3 呶口女又3 庀广匕3 喟口田月3 眬目龙3 矽石夕3 芡艹欠3 揿扌钅欠3 唸口今心3 诖讠土土3 蛄虫十口3 蝼虫米女3 菪艹宀石3 钪钅亠几3 蔺艹门隹3 钿钅田3 堋土月月3 湫氵禾火3 轲车可3 芩艹今3 泠氵令3 矸石干3 赅贝亥3 柘木石3 苜艹目3 楫木口耳3 拊扌亻寸3 茴艹囗口3 佘人示3 烊火羊3 伕亻二人3 铙钅尧3 砣石宀匕3 辊车日比3 翕合羽3 涖氵亻立3 焓火今口3 哕口山夕3 虮虫几3 蛲虫尧3 喑口立日3 刖月刂3 葩艹白巴3 锞钅日木3 洵氵勹日3 锃钅口王3 闶门亠几3 蚬虫见3 锝钅旦寸3 揄扌俞3 蚍虫比3 籼米山3 砗石车3 苴艹且3 蛘虫羊3 疝疒山3 庥广亻木3 汨氵日3 眙目厶口3 芏艹土3 邝广阝3 诹讠耳又3 跖口止石3 锕钅阝可3 嵯山羊工3 怛忄旦3";
+const WORD_S="时间 部分 活动 时期 理论 思想 保护 部队 全部 分析 支持 办法 保持 战略 安全 注意 机会 委员 认识 姑娘 公路 安排 困难 数量 食品 相对 讨论 回去 意思 销售 只好 检查 名字 主持 森林 意识 推动 数字 毕竟 坦克 校名 最早 召集 论坛 理想 估计 移动 公主 时刻 支付 吩咐 协会 队员 取消 听取 公众 含量 主意 公安 治理 课程 暂时 对付 保险 测量 想法 指标 谈话 指数 排名 沙漠 模样 办理 主权 战机 部落 部位 协助 古墓 启动 对抗 呈现 时机 支柱 会谈 草案 艰难 动员 思路 打听 检验 诗歌 分支 涌现 会计 汉奸 皇宫 对话 检测 机动 咖啡 零售 期限 县委 宗旨 理会 章程 闻名 时分 河床 助理 分明 胳膊 泊位 好汉 辛苦 栽培 理念 会员 梦想 对此 分数 艰苦 打扮 休闲 全会 集会 相差 灾难 招数 分歧 动机 公认 村庄 保全 部委 皇权 火烧 宰相 认可 打量 相助 汇集 全县 谈论 四肢 矿床 办公 皇位 火把 字数 框架 堆积 数码 肌肤 担保 阻碍 坐标 保守 树枝 阵法 积分 相接 果树 按时 最好 支队 骆驼 品位 圣旨 排队 店铺 树林 治权 怒火 相识 分量 捕食 客店 扶持 推理 取名 油脂 推测 欺侮 肝脏 权限 思念 苦难 字样 打架 批量 姑妈 四品 诗集 阻挠 宴会 相会 听众 辞去 混战 钦差 琵琶 讨好 暗想 坐落 雇主 法治 回想 火灾 计量 法则 琴台 听从 法案 会战 护理 召回 伙计 贪婪 守护 闪动 指明 募集 寺庙 相邻 机床 食指 公私 柴油 闲话 招办 机理 听话 战火 劝阻 主公 样品 推销 旨意 分会 名位 对峙 驻守 轰动 附加 招标 竞技 载荷 意旨 松软 树脂 公理 测验 相机 分校 加油 话音 全权 歌唱 招架 支部 姐夫 杆菌 零食 焚烧 克拉 村落 基部 童话 分治 讨伐 玲珑 销量 分队 庇护 基数 推辞 县府 根基 毗邻 全程 拉动 站台 问话 战果 主宰 相持 技法 愈加 招募 唱歌 落差 难保 吵架 竞相 数理 时数 相宜 艰辛 打动 好办 刻意 去路 炉火 去取 火柴 回扣 回落 注明 会址 治愈 罢休 会意 客机 刻苦 募捐 杠杆 如意 打法 全集 想念 核查 好喝 保罗 胆怯 计委 含意 固守 好听 标识 拉扯 肝炎 宙斯 限期 分期 战法 主队 全队 对阵 路程 护法 灶台 可取 芭蕾 诗句 分付 品格 火堆 指路 检讨 肮脏 何苦 唱名 古诗 相间 休克 侍从 分枝 启程 墓穴 砂岩 阿拉 附和 囚禁 分担 折扣 查理 楼阁 公案 思量 分封 分部 焊接 阁楼 浇注 挂念 公办 油砂 诅咒 全村 店主 把持 梓树 香炉 办好 哲理 主治 时会 机主 禁捕 茄汁 珞珈 阳府 喽罗 识字 苛刻 加固 拍打 公差 担架 烧香 推移 驾驭 指针 位移 把守 脸庞 阴暗 雇员 宗法 阳台 听罢 基岩 暗淡 苦闷 标明 搭载 苦战 谕旨 咒骂 蛤蟆 名校 安歇 诗意 主旨 拉拢 全校 河间 香火 妙计 喝问 果品 主食 圣火 胆量 穴位 恪守 擂台 闲谈 取食 可好 动量 揭晓 法名 取舍 折回 含泪 狂欢 唱戏 抽查 坎坷 支架 查找 戏台 打分 推论 多罗 艰险 相加 香主 涌动 烛台 计数 驾崩 估量 旺季 休想 呵护 找回 守法 对接 接听 数论 怂恿 果汁 查问 公会 枯竭 烛火 坠落 打折 孩童 根治 惟独 校舍 可耻 抽样 间歇 好意 租佃 动听 客队 楷模 汉墓 焚香 安详 打消 把戏 瑜伽 回音 推想 核对 腧穴 抽取 柴草 闪现 粗略 限量 烧火 稍加 战阵 机敏 松动 章法 洋楼 洽谈 困苦 安好 铀矿 思忖 柴火 对数 树根 偷听 库克 现名 伙食 聆听 计时 崩塌 活该 相思 问明 仙草 胆汁 脸部 相位 树梢 岁数 好战 摊位 沦落 砍伐 公章 混浊 扶助 活埋 相撞 苦思 旱灾 根部 穷苦 阴险 猖狂 回路 销路 标注 搭理 好戏 怒骂 权位 相劝 主从 搭架 难听 办案 可汗 火炉 抽泣 治法 会标 明晰 法权 抗旱 软禁 劫持 奸计 双核 扩招 支取 淡漠 怒喝 抗菌 数落 佝偻 核果 草根 协办 枯枝 穷困 打劫 查办 抽打 阴部 庙会 全数 阳痿 助战 按期 砝码 肝胆 休斯 劫难 捐助 估摸 好客 时限 火苗 倍数 动怒 床铺 查封 字句 草莓 落泪 按揭 讼案 消炎 娼妓 路基 问好 香案 取回 淡季 狂怒 移位 罢课 催动 回话 店员 愁苦 阴间 分权 香油 仙姑 独唱 草棚 集权 挂载 接驾 时针 载客 诗话 难测 主轴 分销 挂架 搭讪 海员 胆识 听课 岔路 梦姑 楼台 分摊 海路 粗话 分晓 博取 含油 招集 枯萎 相好 公海 意念 枇杷 阿斯 打落 揭批 支招 活计 加意 安拉 期权 查禁 妙法 枯草 谈吐 集邮 校址 法理 问安 哥们 安分 查验 油棕 竞标 份量 护驾 校订 食客 店伙 指法 邻舍 双肩 好话 床位 戏楼 最差 胡扯 邻接 阻抗 保驾 林间 活路 主打 基址 念咒 打针 吗啡 校对 砍柴 肩部 嗟叹 如数 相去 陀罗 会众 公墓 助推 铺路 公分 取样 念诵 抽动 晶格 胃炎 草堆 倍加 分路 可叹 香客 主楼 加法 听闻 打坐 闺阁 音量 香草 全员 多难 按理 主客 会集 佃客 守则 库什 推诿 休战 加封 古树 掂量 暗河 坐位 注销 海胆 加权 多夫 打骂 机队 果胶 相认 荷载 淡泊 险滩 加载 双数 基站 拉斯 售楼 校注 样机 佳话 名分 枯树 查抄 海蛇 古音 打字 找矿 拉夫 禁食 耸动 香烛 位数 名句 岩床 台胞 夫差 肝火 四邻 李煜 罗什 铭刻 音程 含混 呆坐 扯淡 硝基 论理 识相 名闻 好样 打岔 海禁 海难 双汇 格拉 落难 辞呈 分店 取法 抗灾 排位 村姑 树荫 诗云 古松 圣谕 姑夫 对位 差分 愁闷 欢欣 油库 法意 火坑 砂矿 苦海 路数 听戏 拍案 海客 珐琅 佳品 取现 吹动 好动 戏法 油松 落基 附肢 食量 刻字 护持 搏动 海相 附注 唱和 打理 拉克 摊主 撕扯 校验 落寞 取保 宗主 扒拉 拉曼 搭话 诗坛 附则 县份 胃部 苦果 佃权 召募 多斯 奸夫 机宜 权奸 梢公 多克 夫斯 好找 河狸 活检 砚台 脏话 苦劝 闷棍 零时 公意 分站 吹打 基洛 打火 抗倭 拍品 法会 邻村 技校 指名 法旨 活字 火柱 问路 音位 主根 句法 回程 拉加 油品 胡匪 落草 打雷 数位 限时 集注 克斯 困守 坑洼 多相 娘胎 树胶 穷汉 路标 回吐 斩落 时差 柏油 洛夫 琴音 胆略 计分 论集 阿胶 公积 助阵 守宫 招认 树苗 针法 闷雷 哈拉 安检 明码 活期 阁员 附会 险阻 休会 协理 哈罗 接洽 机库 核仁 阻截 驾云 骂娘 基多 妯娌 库拉 抄斩 掀动 海量 炉灶 分则 塔拉 愁云 明胶 果脯 蛇胆 辞海 麻脸 奸佞 战罢 护肤 捡拾 支路 站队 路矿 问计 阿什 难闻 雷动 驾机 公论 分时 坝址 摊铺 海蜇 灶间 耸肩 肌理 蛇蝎 话机 会阴 劫匪 只限 差数 思琳 接客 机数 村舍 难愈 客位 戏校 按动 枯坐 标量 树桩 焙烧 铺排 闲坐 骂名 从众 双塔 截肢 排查 注音 火炕 铺位 零落 仅只 公厕 唱法 抽检 接字 标杆 沙坑 法相 海涅 章句 虹膜 双份 品茗 抬杠 消食 苟活 加拉 加注 双杠 拉杆 挂名 排量 旱路 海部 诗抄 阴晦 古话 多晶 拈香 拉格 招法 独活 草海 伙夫 劫数 松针 果核 硼砂 粗活 荫庇 从句 古意 古格 可欺 字音 棕油 皇庄 移栽 肌注 食油 份数 双轴 名品 基什 基肥 截取 扣动 梦话 消闲 略去 队部 公岩 哲宗 意会 扯动 支护 欢宴 欢歌 治标 茴香 菌根 认字 加挂 加码 听差 岁差 意想 拐棍 排雷 柴堆 根苗 歧路 活法 涌浪 润肤 私分 私募 菌落 载明 主唱 取穴 哈克 哨音 坛主 对唱 暗含 机油 树阴 洋相 胡话 诗章 主委 伶仃 保皇 夫权 打战 打柴 拉辛 排字 权宜 磊落 站位 草字 蝼蛄 雷音 麻油 劝架 回火 字模 库斯 撞机 明火 明理 格罗 模量 胎位 草垛 阳间 阿克 仙童 坐庄 宴客 撕咬 时宜 机位 秋分 竞拍 苗期 菌苗 镂刻 队名 主音 公法 启封 基期 字根 宵禁 打桩 打胎 批捕 数集 村夫 法办 消协 火烛 翅果 胎动 详谈 部份 量程 铺床 众怒 何意 佳句 可夫 回炉 坎肩 多哈 指认 接办 数架 早安 最全 炉渣 现钞 矿主 矿渣 脏字 苦主 落拓 阿罗 验明 公相 分岔 劝谕 双晶 坠机 对骂 扣分 暗香 机架 松果 椰树 椰油 歌坛 略论 禁果 租期 章则 闲扯 集安 启明 塔基 多闻 奸险 对公 岩穴 崩落 愁思 战歌 晶胞 校际 油膜 相府 邮路 邻县 钼矿 会客 加数 可数 名模 堆肥 塌落 塔什 多拉 守时 客舍 挂碍 搭伙 昭宗 校样 火法 站名 草庐 萌动 阿格 云量 哈伦 墓坑 庇荫 校办 浊浪 瑜珈 铝矿 阿哈 从权 会理 偷拍 克罗 固始 多址 封禁 戏路 战云 撞针 数路 机芯 杠铃 椰林 江油 浊音 消法 矿坑 肩章 诏谕 详明 阴刻 哈斯 哨位 妒火 扮相 旷课 果林 校企 楼主 治校 火炽 炕床 烧柴 狂草 现址 私法 问斩 音标 香蒲 公明 塔克 塔格 多伦 守岁 床榻 店名 战技 拉哈 搭台 林果 梓潼 矿砂 硅胶 肘部 草籽 蝗灾 课间 钦宗 铰接 香榧 博拉 台柱 品名 多付 好闻 宫主 折枝 抱持 拉什 拾取 数计 杆塔 欢唱 油矿 治则 测查 海草 消渴 渴念 砂仁 禁售 积云 苦相 草间 俚歌 俳句 劫机 博多 双胎 台数 吧台 坝基 委会 宗匠 宫府 对歌 推委 根河 格法 混双 私话 童稚 脸相 贪多 贪念 销案 雷火 驻法 驼铃 佳音 全路 办校 咬字 坐床 堆芯 批注 接机 昭宁 晦明 暗娼 枉法 果香 油桶 海狸 肚量 胁从 胎膜 胡程 辞句 闪念 霄汉 仁意 仙台 傩戏 公估 古拉 四胡 基琴 安胎 战意 扩音 批零 拉多 支数 明暗 查核 楼府 歙砚 海法 相竞 秒针 粗劣 草食 雹灾 食积 佯动 倭奴 偷闲 含怒 咒诅 唱诗 喟叹 固辞 委办 时艰 暗扣 村委 松茸 查案 核销 测回 现洋 理喻 理路 硅油 耸峙 草铺 间架 阴私 音问 驼队 主坝 分理 台架 叵测 名匠 名数 塔夫 安部 对折 对撞 戏码 拉塔 挂机 排戏 推拉 摧折 明主 暗喻 期指 查对 查扣 校歌 格斯 棋路 歌会 沙果 沽名 洋火 穷竭 苦差 草滩 载量 阳萎 主格 公仔 公休 公府 双音 字库 字汇 季音 安坐 挂果 搭棚 早搏 暗滩 枝梢 根舍 棋坛 模数 歌仔 烛泪 该品 邮差 锚杆 问句 阵位 阿塔 际会 食草 云间 付现 休伦 估测 佳期 加查 双枝 古字 名诗 坐客 戏侮 拍戏 搭接 支委 数员 数间 查哨 校核 欺客 洋油 炉排 独苗 相框 肝阳 舍间 落岩 蒜苗 话梅 阿部 主枝 主理 主课 分机 可意 固安 委培 店址 护校 拉罗 排沙 搭客 早课 机时 林蛙 树蛙 歌伎 油香 治保 洋话 消音 烧埋 理县 相搏 矿柱 码字 肥差 胞兄 诗仙 赊销 邮品 量计 队歌 难办 零分 零活 食府 侈谈 克什 全蝎 全食 分库 去核 听讼 圣坛 圣歌 基耶 堆垛 塔哈 如雷 岩滩 打烊 打闪 抱柱 接站 推杆 数则 斯汀 暗哨 暗格 松油 松烛 查拉 查检 树挂 海权 狂想 现汇 相移";
+const IDIOM_S="无论如何,wú lùn rú hé,不管怎样。表示不管条件怎样变化，其结|名胜古迹,míng shèng gǔ jī,风景优美和有古代遗迹的著名地方。|九曲回肠,jiǔ qū huí cháng,形容痛苦、忧虑、愁闷已经到了极点。|不好意思,bù hǎo yì sī,①表示碍于情面而只能怎样或不便怎样。|名副其实,míng fù qí shí,名声或名义和实际相符。|胡说八道,hú shuō bā dào,没有根据或没有道理地瞎说。|长治久安,cháng zhì jiǔ ān,治太平；安安定。形容国家长期安定、巩|无可奈何,wú kě nài hé,奈何如何，怎么办。指感到没有办法，只|四通八达,sì tōng bā dá,四面八方都有路可通。形容交通极便利。|莫名其妙,mò míng qí miào,说不出其中的奥妙。指事情很奇怪，说不|引人注目,yǐn rén zhù mù,注目注视。吸引人们注意。|四面八方,sì miàn bā fāng,指各个方面或各个地方。|比比皆是,bǐ bǐ jiē shì,比比一个挨一个。到处都是，形容极其常|驰名中外,chí míng zhōng wài,驰传播。形容名声传播得极远。|独立自主,dú lì zì zhǔ,国家或政党维护主权，不受别人的控制或|一模一样,yī mó yī yàng,样子完全相同。|山珍海味,shān zhēn hǎi wèi,山野和海里出产的各种珍贵食品。泛指丰|不由自主,bù yóu zì zhǔ,由不得自己，控制不住自己。|非同小可,fēi tóng xiǎo kě,小可寻常的。指情况严重或事情重要，不|截然不同,jié rán bù tóng,截然很分明地、断然分开的样子。形容两|咬牙切齿,yǎo yá qiè chǐ,切齿咬紧牙齿，表示痛恨。形容极端仇视|可想而知,kě xiǎng ér zhī,不用说明就能想象得到。|不动声色,bù dòng shēng sè,声言谈；色脸色。在紧急情况下，说话、|目瞪口呆,mù dèng kǒu dāi,形容因吃惊或害怕而发愣的样子。|不可思议,bù kě sī yì,原有神秘奥妙的意思。现多指无法想象，|轰轰烈烈,hōng hōng liè liè,轰轰象声词，形容巨大的声响；烈烈火焰|千方百计,qiān fāng bǎi jì,想尽或用尽一切办法。|意想不到,yì xiǎng bù dào,料想不到，没有料到。|与众不同,yǔ zhòng bù tóng,跟大家不一样。|艰苦奋斗,jiān kǔ fèn dòu,不怕艰难困苦，坚持英勇斗争。|摸金校尉,mō jīn xiào wèi,校尉古代军官职称。指掠夺财物的军官。|众星捧月,zhòng xīng pěng yuè,许多星星衬托着月亮。比喻众人拥护着一|名列前茅,míng liè qián máo,比喻名次列在前面。|息息相关,xī xī xiāng guān,息呼吸时进出的气◆吸也相互关联。形容|当家作主,dāng jiā zuò zhǔ,主管家政，有权对家事做出决定。比喻在|面面相觑,miàn miàn xiāng qù,觑看。你看我，我看你，不知道如何是好|全心全意,quán xīn quán yì,投入全部精力，一点没有保留。|得天独厚,dé tiān dú hòu,天天然，自然；厚优厚。具备的条件特别|金碧辉煌,jīn bì huī huáng,碧翠绿色。形容建筑物装饰华丽，光彩夺|独树一帜,dú shù yī zhì,树立；帜旗帜。单独树起一面旗帜。比喻|理所当然,lǐ suǒ dāng rán,当然应当如此。按道理应当这样。|阿弥陀佛,ē mí tuó fó,佛教语，信佛的人用作口头诵颂的佛号，|丰富多彩,fēng fù duō cǎi,内容丰富，花色繁多。|接连不断,jiē lián bù duàn,一个接着一个而不间断。|中流砥柱,zhōng liú dǐ zhù,就象屹立在黄河急流中的砥柱山一样。比|众所周知,zhòng suǒ zhōu zhī,大家普遍知道的。|情不自禁,qíng bù zì jìn,禁抑制。感情激动得不能控制。强调完全|意料之外,yì liào zhī wài,没有想到的。|惊心动魄,jīng xīng dòng pò,使人神魂震惊。原指文辞优美，意境深远|卧薪尝胆,wò xīn cháng dǎn,薪柴草。睡觉睡在柴草上，吃饭睡觉都尝|不在话下,bù zài huà xià,指事物轻微，或者理所当然，不值得一提|平起平坐,píng qǐ píng zuò,比喻彼此地位或权力平等。|出其不意,chū qí bù yì,其代词，对方；不意没有料到。趁对方没|下回分解,xià huí fēn jiě,章回小说于每回之末所用的套语。现多用|垂帘听政,chuí lián tīng zhèng,垂帘太后或皇后临朝听政，殿上用帘子遮|不计其数,bù jì qí shù,没法计算数目。形容很多。|此起彼伏,cǐ qǐ bǐ fú,这里起来，那里下去。形容接连不断。|回味无穷,huí wèi wú qióng,吃过东西以后的余味。比喻回想某一事物|不知去向,bù zhī qù xiàng,向方向。不知道哪里去了。|荷枪实弹,hé qiāng shí dàn,荷扛。扛着枪，上了子弹。形容全副武装|全军覆没,quán jūn fù mò,整个军队全部被消灭。比喻事情彻底失败|出人意料,chū rén yì liào,出乎人们意料之外。|不可一世,bù kě yī shì,一世一时。认为当代的人都不行。形容目|举世闻名,jǔ shì wén míng,举世全世界。全世界都知道。形容非常著|热泪盈眶,rè lèi yíng kuàng,盈充满；眶眼眶。因感情激动而使眼泪充|原来如此,yuán lái rú cǐ,原来表示发现真实情况。原来是这样。|按捺不住,àn nà bù zhù,按捺压抑，忍耐。心里急燥，克制不住。|名闻遐迩,míng wén xiá ěr,名声传扬到各地，形容名声很大。|三顾茅庐,sān gù máo lú,顾拜访；茅庐草屋。原为汉末刘备访聘诸|突如其来,tū rú qí lái,突如突然。出乎意料地突然发生。|星罗棋布,xīng luó qí bù,罗罗列；布分布。象天空的星星和棋盘上|全神贯注,quán shén guàn zhù,贯注集中。全部精神集中在一点上。形容|安邦治国,ān bāng zhì guó,使国家安定太平。|坚定不移,jiān dìng bù yí,移改变，变动。稳定坚强，毫不动摇。|各式各样,gè shì gè yàng,指多种不同的式样、种类或方式。|层出不穷,céng chū bù qióng,层重复；穷尽。接连不断地出现，没有穷|胡思乱想,hú sī luàn xiǎng,指没有根据，不切实际的瞎想。|破口大骂,pò kǒu dà mà,用恶语骂人。|心满意足,xīn mǎn yì zú,形容心中非常满意。|怒不可遏,nù bù kě è,遏止。愤怒地难以抑制。形容十分愤怒。|想方设法,xiǎng fāng shè fǎ,想种种办法。|家喻户晓,jiā yù hù xiǎo,明白；晓知道。家家户户都知道。形容人|明明白白,míng míng bái bái,清清楚楚，明确无误；正大光明。|从容不迫,cóng róng bù pò,从容不慌不忙，很镇静；不迫不急促。不|谈何容易,tán hé róng yì,臣下向君主进言很不容易◇指事情做起来|一心一意,yī xīn yī yì,只有一个心眼儿，没有别的考虑。|战战兢兢,zhàn zhàn jīng jīng,战战恐惧的样子；兢兢小心谨慎的样子。|无与伦比,wú yǔ lún bǐ,伦比类比，匹敌。指事物非常完美，没有|接踵而来,jiē zhǒng ér lái,人们前脚跟着后脚，接连不断地来。形容|灵机一动,líng jī yī dòng,灵机灵活的心思。急忙中转了一下念头（|审时度势,shěn shí duó shì,审仔细研究；时时局；度估计；势发展趋|骇人听闻,hài rén tīng wén,骇震惊。使人听了非常吃惊、害怕。|惊天动地,jīng tiān dòng dì,惊惊动；动震撼。使天地惊动。形容某个|心旷神怡,xīn kuàng shén yí,旷开阔；怡愉快。心境开阔，精神愉快。|匪夷所思,fěi yí suǒ sī,匪不是；夷平常。指言谈行动离奇古怪，|念念不忘,niàn niàn bù wàng,念念时刻思念着。形容牢记于心，时刻不|歌功颂德,gē gōng sòng dé,歌、颂颂扬。颂扬功绩和德行。|横冲直撞,héng chōng zhí zhuàng,乱冲乱撞，蛮横无理。|理直气壮,lǐ zhí qì zhuàng,理直理由正确、充分；气壮气势旺盛。理|不言而喻,bù yán ér yù,了解，明白。不用说话就能明白。形容道|绝无仅有,jué wú jǐn yǒu,只有一个，再没有别的。形容非常少有。|一如既往,yī rú jì wǎng,一完全；既往从前，已往。指态度没有变|独一无二,dú yī wú èr,没有相同的或没有可以相比的。|富丽堂皇,fù lì táng huáng,富丽华丽；堂皇盛大，雄伟。形容房屋宏|七零八落,qī líng bā luò,形容零散稀疏的样子。特指原来又多又整|出乎意料,chū hū yì liào,指出人意料。|一举成名,yī jǔ chéng míng,一旦中了科举就扬名天下◇指一下子就出|你死我活,nǐ sǐ wǒ huó,不是你死，就是我活。形容双方斗争非常|素不相识,sù bù xiāng shí,素平素，向来。向来不认识。|翻来覆去,fān lái fù qù,形容一次又一次。也形容来回翻动身体。|欢声雷动,huān shēng léi dòng,欢笑的声音象雷一样响着。形容热烈欢乎|恰到好处,qià dào hǎo chù,指说话做事恰好到了最合适的地步。|聪明才智,cōng míng cái zhì,指有丰富敏捷的智力和显著的才能。|全力以赴,quán lì yǐ fù,赴前往。把全部力量都投入进去。|戒备森严,jiè bèi sēn yán,戒警戒；备防备。警戒防备极严密。|名不虚传,míng bù xū chuán,虚假。传出的名声不是虚假的。指实在很|针锋相对,zhēn fēng xiāng duì,针锋针尖。针尖对针尖。比喻双方在策略|斩钉截铁,zhǎn dīng jié tiě,形容说话或行动坚决果断，毫不犹豫。|取而代之,qǔ é dài zhī,夺取别人的地位而由自己代替。现也指以|一举一动,yī jǔ yī dòng,指人的每一个动作。|忠心耿耿,zhōng xīn gěng gěng,耿耿忠诚的样子。形容非常忠诚。|力不从心,lì bù cóng xīn,心里想做，可是力量够不上。|炉火纯青,lú huǒ chún qīng,纯纯粹。道士炼丹，认为炼到炉里发出纯|吞吞吐吐,tūn tūn tǔ tǔ,想说，但又不痛痛快快地说。形容说话有|必经之路,bì jīng zhī lù,经经过。一定要经过的道路。亦作必由之|提心吊胆,tí xīn diào dǎn,形容十分担心或害怕。|讨价还价,tǎo jià huán jià,讨索取。买卖东西，卖主要价高，买主给|不堪设想,bù kān shè xiǎng,未来情况不能想象。指预料事情会发展到|轻描淡写,qīng miáo dàn xiě,描绘时用浅淡的颜色轻轻地着笔。现多指|置之不理,zhì zhī bù lǐ,之代词，它；理理睬。放在一边，不理不|付之一炬,fù zhī yī jù,付给；之它；炬火把。一把火给烧了。|顺理成章,shùn lǐ chéng zhāng,顺依顺；理条理；章章法。指写文章或做|国泰民安,guó tài mín ān,泰平安，安定。国家太平，人民安乐。|无动于衷,wú dòng yú zhōng,衷内心。心里一点儿也没有触动。指对应|相提并论,xiāng tí bìng lùn,相提相对照；并齐。把不同的人或不同的|归根结底,guī gēn jié dǐ,归结到根本上。同归根结蒂。|胡言乱语,hú yán luàn yǔ,指没有根据，不符实际的瞎说，或说胡话|坚持不懈,jiān chí bù xiè,懈松懈。坚持到底，一点不忪懈。|自始至终,zì shǐ zhì zhōng,从开始到末了。表示一贯到底。|大名鼎鼎,dà míng dǐng dǐng,鼎鼎盛大的样子。形容名气很大。|丧权辱国,sàng quán rǔ guó,丧丧失；辱使受到耻辱。丧失主权，使国|走投无路,zǒu tóu wú lù,投投奔。无路可走，已到绝境。比喻处境|幸灾乐祸,xìng zāi lè huò,人缺乏善意，在别人遇到灾祸时感到高兴|十字路口,shí zì lù kǒu,两条道路交叉的地方。比喻处在对重大事|难以置信,nán yǐ zhì xìn,不容易相信。|轻举妄动,qīng jǔ wàng dòng,轻轻率；妄任意。指不经慎重考虑，轻率|能工巧匠,néng gōng qiǎo jiàng,指工艺技术高明的人。|因地制宜,yīn dì zhì yí,因依据；制制定；宜适当的措施。根据各|如愿以偿,rú yuàn yǐ cháng,偿实现、满足。按所希望的那样得到满足|不折不扣,bù zhé bù kòu,折、扣出售商品时，按定价减去的成数。|竭尽全力,jié jìn quán lì,竭尽用尽。用尽全部力量。|不怀好意,bù huái hào yì,怀包藏。没安好心。|铺天盖地,pū tiān gài dì,一下子到处都是。形容来势很猛。|当机立断,dāng jī lì duàn,当机抓住时机。在紧要时刻立即做出决断|纹丝不动,wén sī bù dòng,一点儿也不动。形容没有丝毫改变。|从头到尾,cóng tóu dào wěi,从开头到结尾。指某件事物的全过程或全|落花流水,luò huā liú shuǐ,原形容暮春景色衰败◇常用来比喻被打得|众口一词,zhòng kǒu yī cí,所有的人都说同样的话。|得意洋洋,dé yì yáng yáng,洋洋得意的样子。形容称心如意、沾沾自|泪流满面,lèi liú mǎn miàn,眼泪流了一脸。形容极度悲伤。|心中有数,xīn zhōng yǒu shù,对情况和问题有基本的了解，处理事情有|意味深长,yì wèi shēn cháng,意味情调，趣味。意思含畜深远，耐人寻|直截了当,zhí jié liǎo dàng,形容说话做事爽快、干脆。|风吹日晒,fēng chuī rì shài,狂风吹，烈日晒。形容无所遮挡。|根深蒂固,gēn shēn dì gù,比喻基础深厚，不容易动摇。|钦差大臣,qīn chāi dà chén,由皇帝派遣并代表皇帝外出办理重大事件|随机应变,suí jī yìng biàn,机时机，形势。随着情况的变化灵活机动|愁眉苦脸,chóu méi kǔ liǎn,皱着眉头，哭丧着脸。形容愁苦的神色。|深不可测,shēn bù kě cè,深得无法测量。比喻对事物的情况捉摸不|无法无天,wú fǎ wú tiān,不顾国法和天理，任意干坏事。现多形容|无计可施,wú jì kě shī,计策略、办法；施施展。没有办法可用。|接二连三,jiē èr lián sān,一个接着一个，接连不断。|决一死战,jué yī sǐ zhàn,决决定；死拼死。对敌人拼死决战。|勃然大怒,bó rán dà nù,勃然突然。突然变脸大发脾气。|有生力量,yǒu shēng lì liàng,军队中的兵员和马匹。亦泛指有战斗力的|心花怒放,xīn huā nù fàng,怒放盛开。心里高兴得象花儿盛开一样。|不切实际,bù qiē shí jì,指不符合实际。|不明不白,bù míng bù bái,说话含含糊糊，很不清楚。也形容行为暧|二话不说,èr huà bù shuō,不说任何别的话。指立即行动。|淋漓尽致,lín lí jìn zhì,淋漓形容湿淋淋往下滴，比喻尽情，酣畅|大江南北,dà jiāng nán běi,指靠临长江中下游两岸的广大地区。|蛮横无理,mán hèng wú lǐ,态度粗暴，不讲道理。|事不宜迟,shì bù yí chí,事情要抓紧时机快做，不宜拖延。|不可收拾,bù kě shōu shí,收拾整顿、整理。指事物败坏到无法整顿|国计民生,guó jì mín shēng,国家经济和人民生活。|胡作非为,hú zuò fēi wéi,胡乱；非不对。不顾法纪或舆论，毫无顾|回心转意,huí xīn zhuǎn yì,心、意心思；回、转掉转。重新考虑，改|不失时机,bù shī shí jī,失耽误，错过。时机具有时间性的机会。|不以为意,bù yǐ wéi yì,不把它放在心上。表示对人、对事抱轻视|凶相毕露,xiōng xiàng bì lù,毕完全。凶恶的面目完全暴露了出来。|身价百倍,shēn jià bǎi bèi,身价指社会地位。指名誉地位一下子大提|响彻云霄,xiǎng chè yún xiāo,彻贯通；云霄高空。形容声音响亮，好象|成群结队,chéng qún jié duì,成成为，变成。一群群人集合在一起。|分毫不差,fēn háo bù chā,分毫形容很少的数量，十丝为一毫，十毫|人多势众,rén duō shì zhòng,声势力量大。|三位一体,sān wèi yī tǐ,三个人、三件事或三个方面联成的一个整|相辅相成,xiāng fǔ xiāng chéng,两件事物互相配合，互相辅助，缺一不可|扬长而去,yáng cháng ér qù,大模大样地径自走了。|有意无意,yǒu yì wú yì,又像是有意的，又像是无意的。存心与不|古往今来,gǔ wǎng jīn lái,从古到今。泛指很长一段时间。|刮目相看,guā mù xiāng kàn,指别人已有进步，不能再用老眼光去看他|鲜血淋漓,xiān xuè lín lí,淋漓不停往下滴落的样子。形容鲜血流淌|平安无事,píng ān wú shì,平平安安，没出什么事故。|琼楼玉宇,qióng lóu yù yǔ,琼美玉；宇房屋。指月中宫殿，仙界楼台|咬紧牙关,yǎo jīn yá guān,尽最大努力忍受痛苦或克服困难。|坐立不安,zuò lì bù ān,坐着也不是，站着也不是。形容心情紧张|大势已去,dà shì yǐ qù,大势事情发展的趋势。有利的形势已经丧|庞然大物,páng rán dà wù,庞然高大的样子。指高大笨重的东西。现|二龙戏珠,èr lóng xì zhū,两条龙相对，戏玩着一颗宝珠。|寡不敌众,guǎ bù dí zhòng,寡少；敌抵挡；众多。人少的抵挡不住人|死去活来,sǐ qù huó lái,因极度的疼痛或悲哀，晕过去，又醒过来|韬光养晦,tāo guāng yǎng huì,指隐藏才能，不使外露。|可乘之机,kě chéng zhī jī,可以利用的时机。|惊喜交集,jīng xǐ jiāo jí,交集一起袭来。两种事物同时出现或同时|自相残杀,zì xiāng cán shā,残伤害。自己人互相杀害。|死心塌地,sǐ xīn tā dì,死了心，不作别的打算◇常形容打定了主|信口开河,xìn kǒu kāi hé,比喻随口乱说一气。|见多识广,jiàn duō shí guǎng,识知道。见过的多，知道的广。形容阅历|深思熟虑,shēn sī shú lǜ,反复深入地考虑。|一般见识,yī bān jiàn shí,平常的见识。表示不要跟知识低、修养差|耿耿于怀,gěng gěng yú huái,耿耿有心事的样子。不能忘怀，牵萦于心|了如指掌,liǎo rú zhǐ zhǎng,掌指着手掌。形容对事物了解得非常清楚|如之奈何,rú zhī nai hé,怎么办。|贪官污吏,tān guān wū lì,贪赃枉法的官吏。|冲锋陷阵,chōng fēng xiàn zhèn,陷攻破，深入。不顾一切，攻入敌人阵地|杀人放火,shā rén fàng huǒ,指无法无天的强暴行为。|一视同仁,yī shì tóng rén,圣人对百姓一样看待，同施仁爱◇多表示|议论纷纷,yì lùn fēn fēn,形容意见不一，议论很多。|答非所问,dá fēi suǒ wèn,回答的不是所问的内容。|天涯海角,tiān yá hǎi jiǎo,形容极远的地方，或相隔极远。|五脏六腑,wǔ zàng liù fǔ,五脏脾、肺、肾、肝、心；六腑胃、大肠|有恃无恐,yǒu shì wú kǒng,恃倚仗，依靠；恐害怕。因为有所依杖而|足智多谋,zú zhì duō móu,足充实，足够；智聪明、智慧；谋计谋。|名正言顺,míng zhèng yán shùn,名名分，名义；顺合理、顺当。原指名分|默默无闻,mò mò wú wén,无声无息，没人知道。指没有什么名声。|贪生怕死,tān shēng pà sǐ,贪舍不得。贪恋生存，畏惧死亡。指对敌|魂不附体,hún bù fù tǐ,附依附。灵魂离开了身体。形容极端惊恐|心惊胆战,xīn jīng dǎn zhàn,战通颤，发抖。形容十分害怕。|循序渐进,xún xù jiàn jìn,学习工作等按照一定的步骤逐渐深入或提|来龙去脉,lái lóng qù mài,山脉的走势和去向。现比喻一件事的前因|忍无可忍,rěn wú kě rěn,再也忍受不下去了。|偷偷摸摸,tōu tōu mō mō,形容瞒着别人做事，不敢让别人知道。|一时三刻,yī shí sān kè,指很短的时间。|变本加厉,biàn běn jiā lì,比原来更加发展。现指情况变得比本来更|埋头苦干,mái tóu kǔ gàn,专心一意地刻苦工作。|千辛万苦,qiān xīn wàn kǔ,各种各样的艰难困苦。|喜气洋洋,xǐ qì yáng yáng,洋洋得意的样子。充满了欢喜的神色或气|唉声叹气,āi shēng tàn qì,因伤感郁闷或悲痛而发出叹息的声音。|从天而降,cóng tiān ér jiàng,降下落。比喻出于意外，突然出现。|混为一谈,hùn wéi yī tán,把不同的事物混在一起，当作同样的事物|奇耻大辱,qí chǐ dà rǔ,奇异常。极大的耻辱。|转眼之间,zhuǎn yǎn zhī jiān,转眼一眨眼。一眨眼的时间。形容极短的|光明正大,guāng míng zhèng dà,明白不偏邪。现多指心怀坦白，言行正派|再接再厉,zài jiē zài lì,接接战；厉磨快，引伸为奋勉，努力。指|若有所思,ruò yǒu suǒ sī,若好像∶像在思考着什么。|水落石出,shuǐ luò shí chū,水落下去，水底的石头就露出来。比喻事|油然而生,yóu rán ér shēng,自然地产生（某种思想感情）。|安居乐业,ān jū lè yè,安安定；乐喜爱，愉快；业职业。指安定|毕恭毕敬,bì gōng bì jìng,形容态度十分恭敬。|欢天喜地,huān tiān xǐ dì,形容非常高兴。|如释重负,rú shì zhòng fù,释放下；重负重担子。象放下重担那样轻|心慌意乱,xīn huāng yì luàn,心里着慌，乱了主意。|凶多吉少,xiōng duō jí shǎo,凶不幸；吉吉利。指估计事态的发展趋势|一丝不苟,yī sī bù gǒu,苟苟且，马虎。指做事认真细致，一点儿|按兵不动,àn bīng bù dòng,按止住。使军队暂不行动。现也比喻暂不|后会有期,hòu huì yǒu qī,期时间。以后有见面的时候（用在分别时|无家可归,wú jiā kě guī,没有家可回。指流离失所。|震耳欲聋,zhèn ěr yù lóng,形容声音很大，耳朵都快震聋了。|大刀阔斧,dà dāo kuò fǔ,使用阔大的刀斧砍杀敌人◇比喻办事果断|义不容辞,yì bù róng cí,容允许；辞推托。道义上不允许推辞。|不可告人,bù kě gào rén,不能告诉别人。指见不得人。|不可开交,bù kě kāi jiāo,开打开，解开；交相错，纠缠。形容没法|处心积虑,chǔ xīn jī lǜ,处心存心；积虑经过长时间的老虎。形容|面目全非,miàn mù quán fēi,非不相似。样子完全不同了。形容改变得|议事日程,yì shì rì chéng,议事讨论或办理事情；日程时间进度表。|有识之士,yǒu shí zhī shì,具有才能和远见卓识的人。|从头至尾,cóng tóu zhì wěi,从开头至结尾。指某件事物的全过程或全|古今中外,gǔ jīn zhōng wài,从古代到现代，从国内到国外。泛指时间|泣不成声,qǐ bù chéng shēng,哭得噎住了，出不来声音。形容非常伤心|摇摇欲坠,yáo yáo yù zhuì,摇摇摇动，摇晃；坠落下。形容十分危险|一分为二,yī fēn wéi èr,哲学用语，指事物作为矛盾的统一体，都|博大精深,bó dà jīng shēn,博广，多。形容思想和学识广博高深。|胆战心惊,dǎn zhàn xīn jīng,战通颤，发抖。形容十分害怕。|身经百战,shēn jīng bǎi zhàn,亲身经历过很多次战斗。比喻况历多，经|无边无际,wú biān wú jì,际边缘处。形容范围极为广阔。|心安理得,xīn ān lǐ dé,得适合。自以为做的事情合乎道理，心里|一塌糊涂,yī tā hú tú,形容混乱或败坏到了不可收拾的程度。|阴谋诡计,yīn móu guǐ jì,诡欺诈，奸滑。指暗地里策划坏的害人的|争权夺利,zhēng quán duó lì,争夺权力和利益。|艰苦创业,jiān kǔ chuàng yè,艰难困苦地创办事业。|尽心竭力,jìn xīn jié lì,尽全部用出；竭用尽。用尽心思，使出全|怒气冲冲,nù qì chōng chōng,盛怒的样子。|失魂落魄,shī hún luò pò,人身中离开形体能存在的精神为魂，依附|四分五裂,sì fēn wǔ liè,形容不完整，不集中，不团结，不统一。|推波助澜,tuī bō zhù lán,澜大波浪。比喻从旁鼓动、助长事物（多|闻所未闻,wén suǒ wèi wén,闻听到。听到了从来没有听到过的事。形|无可厚非,wú kě hòu fēi,厚深重；非非议，否定。不能过分责备。|无所适从,wú suǒ shì cóng,适归向；从跟从。不知听从哪一个好。指|易如反掌,yì rú fǎn zhǎng,象翻一下手掌那样容易。比喻事情非常容|闭关自守,bì guān zì shǒu,关闭关口，不和外人来往。比喻因循保守|不由分说,bù yóu fēn shuō,由听从，顺便；分说辩白，解说。不容人|大相径庭,dà xiāng jìng tíng,径小路；庭院子；径庭悬殊，偏激。比喻|岂有此理,qǐ yǒu cǐ lǐ,哪有这个道理。指别人的言行或某一事物|不屈不挠,bù qū bù náo,屈屈服；挠弯曲。比喻在压力和面前不屈|顾名思义,gù míng sī yì,顾看；义意义，含义。从名称想到所包含|心狠手辣,xīn hěn shǒu là,心肠凶狠，手段毒辣。|不合时宜,bù hé shí yí,时宜当时的需要和潮流。不适合时代形势|黄金时代,huáng jīn shí dài,人一生中最为宝贵的时期。也指国家政治|恋恋不舍,liàn liàn bù shě,恋恋爱慕，留恋。原形容极其爱慕，不能|热火朝天,rè huǒ cháo tiān,形容群众性的活动情绪热烈，气氛高涨，|随时随地,suí shí suí dì,依照当时当地情形；在不同的时间、地点|相依为命,xiāng yī wéi mìng,互相依靠着过日子。泛指互相依靠，谁也|一网打尽,yī wǎng dǎ jìn,比喻一个不漏地全部抓住或彻底肃清。|作恶多端,zuò è duō duān,做了许多坏事。指罪恶累累。|不置可否,bù zhì kě fǒu,置放，立；可行；否不行。不说行，也不|惊涛骇浪,jīng tāo hài làng,涛大波浪；骇使惊怕。汹涌吓人的浪涛。|难能可贵,nán néng kě guì,难能极难做到。指不容易做到的事居然能|屈指可数,qū zhǐ kě shǔ,形容数目很少，扳着手指头就能数过来。|心烦意乱,xīn fán yì luàn,意心思。心思烦乱，不知怎样才好。|心力衰竭,xīn lì shuāi jié,也称充血性心力衰竭或心功能不全。心脏|参差不齐,cēn cī bù qí,参差长短、高低不齐。形容水平不一或很|起死回生,qǐ sǐ huí shēng,把快要死的人救活。形容医术高明。也比|生机勃勃,shēng jī bó bó,形容自然界充满生命力，或社会生活活跃|听天由命,tīng tiān yóu mìng,由听从，随顺。听任事态自然发展变化，|惴惴不安,zhuì zhuì bù ān,惴忧愁、恐惧。形容因害怕或担心而不安|归根到底,guī gēn dào dǐ,归结到根本上。|接踵而至,jiē zhǒng ér zhì,人们前脚跟着后脚，接连不断地来。形容|通情达理,tōng qíng dá lǐ,指说话、做事很讲道理。|一应俱全,yī yīng jù quán,一应一切；俱都。一切齐全，应有尽有。|有利可图,yǒu lì kě tú,图谋取。有利益可谋求。|堆积如山,duī jī rú shān,聚集成堆，如同小山。形容极多。|侃侃而谈,kǎn kǎn ér tán,侃侃理直气壮，从容不迫。理直气壮、从|琳琅满目,lín láng mǎn mù,琳琅精美的玉石。满眼都是珍贵的东西。|慢条斯理,màn tiáo sī lǐ,说话做事有条有理，不慌不忙。现也形容|人山人海,rén shān rén hǎi,人群如山似海。形容人聚集得非常多。|不伦不类,bù lún bù lèi,不伦不同类。既非这一类，又非那一类，|精疲力竭,jīng pí lì jié,竭尽。精神、力气消耗已尽。形容非常疲|哭丧着脸,kū sāng zhe liǎn,心里不愉快，脸上显出不高兴的样子。|旗帜鲜明,qí zhì xiān míng,军旗耀眼，军容整齐。现比喻立场、观点|不相上下,bù xiāng shàng xià,分不出高低好坏。形容水平相当。|大获全胜,dà huò quán shèng,获擒获俘虏，夺取敌方辎重；全完全。形|孤注一掷,gū zhù yī zhì,把所有的钱一次押上去，决一输赢。比喻|和衷共济,hé zhōng gòng jì,衷内心；济渡。大家一条心，共同渡过江|皇亲国戚,huáng qīn guó qī,皇帝的亲戚。指极有权势的人。|一门心思,yī mén xīn sī,指一心一意。|自相矛盾,zì xiāng máo dùn,矛进攻敌人的刺击武器；盾保护自己的盾|赫赫有名,hè hè yǒu míng,赫赫显著盛大的样子。声名非常显赫。|齐心协力,qí xīn xié lì,形容认识一致，共同努力。|身不由主,shēn bù yóu zhǔ,身体不由自己作主。|一年半载,yī nián bàn zǎi,一年半年。泛指一段时间。|载歌载舞,zài gē zài wǔ,边唱歌，边跳舞。形容尽情欢乐。|转危为安,zhuǎn wēi wéi ān,由危险转为平安（多指局势或病情）。|罪该万死,zuì gāi wàn sǐ,尤死处一万次死刑。形容罪恶极大。|暴跳如雷,bào tiào rú léi,暴暴烈，急躁。急怒叫跳，象打雷一样猛|汗马功劳,hàn mǎ gōng láo,汗马将士骑的马奔驰出汗，比喻征战劳苦|千载难逢,qiān zǎi nán féng,一千年里也难碰到一次。形容机会极其难|说来说去,shuō lái shuō qù,①反复阐说。②犹言总而言之。|天下无双,tiān xià wú shuāng,天下找不出第二个。形容出类拔萃，独一|危言耸听,wēi yán sǒng tīng,危言使人吃惊的话；耸惊动；耸听使听话|烟消云散,yān xiāo yún sàn,象烟云消散一样。比喻事物消失得干干净|诸如此类,zhū rú cǐ lèi,诸众多；此这，这样。象这类的各种事物|刻骨铭心,kè gǔ míng xīn,铭刻在心灵深处。形容记忆深刻，永远不|生动活泼,shēng dòng huó pō,内容和形式的丰富、活跃。|远见卓识,yuǎn jiàn zhuó shí,有远大的眼光和高明的见解。|百感交集,bǎi gǎn jiāo jí,感感想；交同时发生。各种感触交织在一|别具一格,bié jù yī gé,别另外。另有一种独特的风格。|波澜壮阔,bō lán zhuàng kuò,原形容水面辽阔。现比喻声势雄壮或规模|不可磨灭,bù kě mó miè,磨灭消失。永远消失不了。指事迹言论等|何去何从,hé qù hé cóng,去离开；从跟随。离开哪儿，走向哪儿。|平心而论,píng xīn ér lùn,平心心情平和，不动感情；论评论。平心|喜闻乐见,xǐ wén lè jiàn,喜欢听，乐意看。指很受欢迎。|装模作样,zhuāng mó zuò yàng,样模样、姿态。指故意做作，故做姿态。|雷厉风行,léi lì fēng xíng,厉猛烈。象雷那样猛烈，象风那样快。比|闷闷不乐,mèn mèn bù lè,闷闷心情不舒畅，心烦。形容心事放不下|身败名裂,shēn bài míng liè,身身分，地位；败毁坏；裂破损。地位丧|思前想后,sī qián xiǎng hòu,思考虑；前前因；后后果。对事情发生的|叹为观止,tàn wéi guān zhǐ,叹赞赏；观止看到这里就够了。指赞美所|相差无几,xiāng chā wú jǐ,彼此没有多大差别。|高谈阔论,gāo tán kuò lùn,高高深；阔广阔。多指不着边际地大发议|可见一斑,kě jiàn yī bān,斑杂色的花纹或斑点。比喻见到事物的一|克敌制胜,kè dí zhì shèng,克战胜；制胜取得胜利。制服敌人，取得|量力而行,liàng lì ér xíng,量估量；行行事。按照自己力量的大小去|另眼相看,lìng yǎn xiāng kàn,用另一种眼光看待。指看待某个人不同一|名存实亡,míng cún shí wáng,名义上还存在，实际上已消亡。|势如破竹,shì rú pò zhú,势气势，威力。形势就象劈竹子，头上几|下落不明,xià luò bù míng,下落着落，去处。指不知道要寻找的人或|按部就班,àn bù jiù bān,部、班门类，次序；就归于。按照一定的|不知所云,bù zhī suǒ yún,云说。不知道说得是些么。形容说话内容|胡里胡涂,hú lǐ hú tú,形容不明事理或对事物的认识凝。|声嘶力竭,shēng sī lì jié,嘶哑；竭尽。嗓子喊哑，气力用尽。形容|事半功倍,shì bàn gōng bèi,指做事得法，因而费力小，收效大。|风吹草动,fēng chuī cǎo dòng,风稍一吹，草就摇晃。比喻微小的变动。|格格不入,gé gé bù rù,格格阻碍，隔阂。形容彼此不协调，不相|诡计多端,guǐ jì duō duān,诡计狡诈的计谋；端项目，点。形容坏主|交头接耳,jiāo tóu jiē ěr,交头头靠着头；接耳嘴凑近耳朵。形容两|灵丹妙药,líng dān miào yào,灵灵验。非常灵验、能起死回生的奇药。|伤天害理,shāng tiān hài lǐ,伤、害损害；天天道；理伦理。形容做事|堂而皇之,táng ér huáng zhī,堂皇官署的大堂，引申为气势盛大的样子|喜怒哀乐,xǐ nù āi lè,喜欢、恼怒、悲哀、快乐。泛指人的各种|支离破碎,zhī lí pò suì,支离零散，残缺。形容事物零散破碎，不|怒目而视,nù mù ér shì,睁圆了眼睛瞪视着。形容正要大发脾气的|婆婆妈妈,pó pó mā mā,形容人动作琐细，言语罗唆。也形容人感|潜移默化,qián yí mò huà,潜暗中同，不见形迹；默不说话，没有声|自食其力,zì shí qí lì,依靠自己的劳动所得来生活。|从长计议,cóng cháng jì yì,用较长的时间慎重考虑、仔细商量。|负隅顽抗,fù yú wán kàng,负依靠；隅山势弯曲险阻的地方。凭借险|首屈一指,shǒu qū yī zhǐ,首首先。扳指头计算，首先弯下大拇指，|汪洋大海,wāng yáng dà hǎi,汪洋形容大水宽广无边。水势极其浩大。|变化多端,biàn huà duō duān,端头绪。形容变化极多。也指变化很大。|刻不容缓,kè bù róng huǎn,短暂的时间；缓延迟。指形势紧迫，一刻|面如土色,miàn rú tǔ sè,脸色呈灰白色。形容惊恐之极。|名目繁多,míng mù fán duō,指事物的花样或名称非常多。|受宠若惊,shòu chǒng ruò jīng,宠宠爱。因为得到宠爱或赏识而又高兴，|同心协力,tóng xīn xié lì,心思想；协合。团结一致，共同努力。|心平气和,xīn píng qì hé,心情平静，态度温和。指不急躁，不生气|欣欣向荣,xīn xīn xiàng róng,欣欣形容草木生长旺盛；荣茂盛。形容草|一口咬定,yī kǒu yǎo dìng,一口咬住不放。比喻坚持一个廉洁，再不|以身作则,yǐ shēn zuò zé,则准则，榜样。以自己的行动做出榜样。|异想天开,yì xiǎng tiān kāi,异奇异；天开比喻凭空的、根本没有的事|卑鄙无耻,bēi bǐ wú chǐ,形容品质恶劣，不顾羞耻。|不苟言笑,bù gǒu yán xiào,苟苟且，随便。不随便说笑。形容态度庄|不三不四,bù sān bù sì,指不正派，也指不象样子。|崇山峻岭,chóng shān jùn lǐng,崇高；峻山高而陡。高大险峻的山岭。|简明扼要,jiǎn míng é yào,指说话、写文章简单明了，能抓住要点。|皆大欢喜,jiē dà huān xǐ,皆都。人人都高兴满意。|落荒而逃,luò huāng ér táo,形容吃了败仗慌张逃跑。|希奇古怪,xī qí gǔ guài,媳奇特，古里古怪。指极不一般。|在所难免,zài suǒ nán miǎn,免避免。指由于某种限制而难于避免。|指手划脚,zhǐ shǒu huà jiǎo,，用脚划。形容说话时用手脚示意，也比|风平浪静,fēng píng làng jìng,指没有风浪。比喻平静无事。|含糊其辞,hán hú qí cí,话说得不清不楚，含含糊糊。形容有顾虑|排山倒海,pái shān dǎo hǎi,推开高山，翻倒大海。形容力量强盛，声|推心置腹,tuī xīn zhì fù,把赤诚的心交给人家。比喻真心待人。|扬眉吐气,yáng méi tǔ qì,扬起眉头，吐出怨气。形容摆脱了长期受|一气呵成,yī qì hē chéng,一口气做成。形容文章结构紧凑，文气连|真心实意,zhēn xīn shí yì,心意真实诚恳，没有虚假。|不假思索,bù jiǎ sī suǒ,假假借，依靠。形容做事答话敏捷、熟练|打抱不平,dǎ bào bù píng,遇见不公平的事，挺身而出，帮助受欺负|风云变幻,fēng yún bià huàn,象风云那样变化不定。比喻时局变化迅速|聚精会神,jù jīng huì shén,会集中。原指君臣协力，集思广益◇形容|勉为其难,miǎn wéi qí nán,勉勉强；为做。勉强去做能力所不及或不|乌合之众,wū hé zhī zhòng,象暂时聚合的一群乌鸦。比喻临时杂凑的|一笔勾销,yī bǐ gōu xiāo,把账一笔抹掉。比喻把一切全部取消。|不知好歹,bù zhī hǎo dǎi,不知道好坏。多指不能领会别人的好意。|干净利落,gān jìng lì luò,利落灵活敏捷，也指整齐，有条理。形容|高楼大厦,gāo lóu dà shà,厦高大的房子。指高耸的楼房。|励精图治,lì jīng tú zhì,砺奋勉；图设法；治治理好国家。振奋精|心乱如麻,xīn luàn rú má,心里乱得象一团乱麻。形容心里非常烦乱|休养生息,xiū yǎng shēng xī,休养何处保养；生息人口繁殖。指在战争|一望无际,yī wàng wú jì,际边。一眼望不到边。形容非常辽阔。|依依不舍,yī yī bù shě,依依依恋的样子；舍放弃。形容舍不得离|尽如人意,jìn rú rén yì,尽全；如依照，符合。事情完全符合人的|半死不活,bàn sǐ bù huó,没有生机和活力。死又死不了，活着又受|当仁不让,dāng rén bù ràng,以仁为任，无所谦让◇指遇到应该做的事|分门别类,fēn mén bié lèi,分、别分辨、区别；门一般事物的分类；|进退两难,jǐn tuì liǎng nán,前进和后退都难。比喻事情无法决定，因|料事如神,liào shì rú shén,料预料。预料事情象神仙一样准确。形容|窃窃私语,qiè qiè sī yǔ,背地里小声说话。|思潮起伏,sī cháo qǐ fú,思想活动极频繁。|所见所闻,suǒ jiàn suǒ wén,看到的和听到的。|言听计从,yán tīng jì cóng,听听从。什么话都听从，什么主意都采纳|不速之客,bù sù zhī kè,速邀请。指没有邀请突然而来的客人。|不着边际,bù zhuó biān jì,着接触；边际边界，边缘。挨不着边儿。|大发雷霆,dà fā léi tíng,霆极响的雷，比喻震怒。比喻大发脾气，|大模大样,dà mó dà yàng,形容态度傲慢，目中无人的样子。|大庭广众,dà tíng guǎng zhòng,大庭宽大的场地；广众为数很多的人群。|颠三倒四,diān sān dǎo sì,三、四表示杂乱。形容说话做事错杂紊乱|赴汤蹈火,fù tāng dǎo huǒ,赴走往；汤热水；蹈踩。沸水敢蹚，烈火|冠冕堂皇,guān miǎn táng huáng,冠冕古代帝王、官吏的帽子；堂皇很有气|欢欣鼓舞,huān xīn gǔ wǔ,欢欣欣喜；鼓舞振奋。形容高兴而振奋。|念念有词,niàn niàn yǒu cǐ,念念连续不断地念叨。旧指和尚念经，现|牛鬼蛇神,niú guǐ shé shén,牛头的鬼，蛇身的神。原形容虚幻怪诞◇|前因后果,qián yīn hòu guǒ,起因和结果。泛指事情的整个过程。|十万火急,shí wàn huǒ jí,形容事情紧急到了极点（多用于公文、电|长此以往,cháng cǐ yǐ wǎng,长期这样下去。|畅通无阻,chàng tōng wú zǔ,毫无阻碍地通行或通过。|穷凶极恶,qióng xiōng jí è,穷极端。形容极端残暴凶恶。|融会贯通,róng huì guàn tōng,融会融合领会；贯通贯穿前后。把各方面|文房四宝,wén fáng sì bǎo,俗指笔、墨、纸、砚。|无时无刻,wú shí wú kè,时时刻刻。表示毫不间断。|寻欢作乐,xún huān zuò lè,寻求欢快，设法取乐。形容追求享乐。|浴血奋战,yù xuè fèn zhàn,形容顽强地拼死战斗。|指日可待,zhǐ rì kě dài,日可以指出日期，为期不远；待期待。为|不胜枚举,bù shèng méi jǔ,胜尽；枚个。不能一个个地列举出来。形|道听途说,dào tīng tú shuō,道、途路。路上听来的、路上传播的话。|节外生枝,jié wài shēng zhī,本不应该生枝的地方生枝。比喻在原有问|似曾相识,sì céng xiāng shí,好象曾经见过。形容见过的事物再度出现|天罗地网,tiān luó dì wǎng,天罗张在空中捕鸟的网。天空地面，遍张|炙手可热,zhì shǒu kě rè,手摸上去感到热得烫人。比喻权势大，气|字里行间,zì lǐ háng jiān,文章的某种思想感情没有直接说出而是通|左右为难,zuǒ yòu wéi nán,左也不好，右也不是。形容无论怎样做都|必由之路,bì yóu zhī lù,由经由。必定要经过的道路。泛指事物必|不可多得,bù kě duō dé,形容非常稀少，很难得到（多指人才或稀|持之以恒,chí zhī yǐ héng,持坚持；恒恒心。长久坚持下去。|大风大浪,dà fēng dà làng,巨大的风浪。比喻社会的大动荡、大变化|顾全大局,gù quán dà jú,指从整体的利益着想，使不遭受损害。|和颜悦色,hé yán yuè sè,颜面容；悦愉快；色脸色。脸色和霭喜悦|明目张胆,míng mù zhāng dǎn,明目睁亮眼睛；张胆放开胆量。原指有胆|恰如其分,qià rú qí fèn,指办事或说话正合分寸。|神机妙算,shén jī miào suàn,神、妙形容高明；机、算指计谋。惊人的|数一数二,shǔ yī shǔ èr,不算第一也算第二。形容突出。|水深火热,shuǐ shēn huǒ rè,老百姓所受的灾难，象水那样越来越深，|无精打采,wú jīng dǎ cǎi,采兴致。形容精神不振，提不起劲头。|销声匿迹,xiāo shēng nì jì,销通消，消失；匿隐藏；迹踪迹。指隐藏|字斟句酌,zì zhēn jù zhuó,斟、酌反复考虑。指写文章或说话时慎重|大起大落,dà qǐ dà luò,大幅度地起落。形容变化大。|合情合理,hé qíng hé lǐ,符合情理。|艰苦卓绝,jiān kǔ zhuó jué,卓绝极不平凡。坚忍刻苦的精神超过寻常|狂风暴雨,kuáng fēng bào yǔ,指大风大雨。亦比喻猛烈的声势或处境险|千差万别,qiān chā wàn bié,形容各类多，差别大。|耸人听闻,sǒng rén tīng wén,耸惊动。夸大或捏造事实，使人听了感到|腾云驾雾,téng yún jià wù,乘着云，驾着雾。原是传说中指会法术的|同甘共苦,tóng gān gòng kǔ,甘甜。共同享受幸福，共同担当艰苦。|悬崖峭壁,xuán yá qiào bì,峭壁陡直的石壁。形容山势险峻。|意气风发,yì qì fēng fā,意气意志和气概；风发象风吹一样迅猛。|朝夕相处,zhāo xī xiāng chǔ,从早到晚都在一起。形容常生活在一起，|风云人物,fēng yún rén wù,指活跃一时，言论行为能影响大局的人物|可歌可泣,kě gē kě qì,泣不出声地流泪。值得歌颂、赞美，使人|克己复礼,kè jǐ fù lǐ,克克制。儒家指约束自己，使每件事都归|旷日持久,kuàng rì chí jiǔ,旷荒废，耽误。荒废时间，拖得很久。";
+const PY_S="主zhǔ 云yún 亢kàng 亩mǔ 什shén 仁rén 仃dīng 仄zè 仅jǐn 从cóng 仑lún 仔zǐ 付fù 仙xiān 们men 份fèn 企qǐ 伎jì 伐fá 休xiū 伕fū 众zhòng 伙huǒ 会huì 伦lún 伯bó 估gū 伶líng 伽jiā 佃diàn 但dàn 位wèi 何hé 佗tuó 佘shé 佝gōu 佞nìng 佯yáng 佳jiā 佼jiǎo 侈chǐ 侍shì 侣lǚ 侥jiǎo 侮wǔ 俎zǔ 俏qiào 俚lǐ 保bǎo 俭jiǎn 俳pái 倍bèi 倡chàng 倭wō 偈jì 偕xié 偷tōu 偻lóu 傅fù 傩nuó 催cuī 僮tóng 允yǔn 兄xiōng 克kè 全quán 公gōng 凤fèng 凰huáng 分fēn 刖yuè 则zé 刻kè 剁duò 劝quàn 办bàn 加jiā 劣liè 动dòng 助zhù 努nǔ 劫jié 劾hé 募mù 匍pú 匠jiàng 匡kuāng 匪fěi 协xié 博bó 厍shè 厕cè 去qù 县xiàn 双shuāng 取qǔ 古gǔ 句jù 只zhī 召zhào 可kě 台tái 叵pǒ 叹tàn 叽jī 名míng 吐tǔ 吕lǚ 吗ma 吡bǐ 吧bā 吩fēn 含hán 听tīng 吭kēng 吮shǔn 启qǐ 吱zhī 吵chǎo 吹chuī 呆dāi 呈chéng 呋fū 员yuán 呤lìng 呵hē 呶náo 咀jǔ 咆páo 和hé 咐fù 咒zhòu 咕gū 咖kā 咙lóng 咛níng 咪mī 咬yǎo 咯gē 咳hāi 品pǐn 哆duō 哇wa 哈hā 哉zāi 哐kuāng 哕huì 哥gē 哨shào 哩lī 哲zhé 哺bǔ 售shòu 唱chàng 唸niàn 啃kěn 啉lín 啊a 啡fēi 啥shà 啦la 啪pā 啰luō 啾jiū 喀kā 喑yīn 喝hē 喟kuì 喳zhā 喵miāo 喻yù 喽lóu 嗒dā 嗟jiē 嗨hāi 嘶sī 噶gá 囚qiú 四sì 回huí 困kùn 囷qūn 固gù 圃pǔ 圣shèng 圭guī 圻qí 址zhǐ 坎kǎn 坐zuò 坑kēng 坛tán 坝bà 坠zhuì 坦tǎn 坨tuó 坷kě 垃lā 垄lǒng 垓gāi 垚yáo 垛duǒ 垦kěn 埋mái 埔bù 埙xūn 培péi 基jī 堆duī 堋péng 堑qiàn 塌tā 塔tǎ 墓mù 多duō 夫fū 奴nú 奸jiān 好hǎo 如rú 妈mā 妒dù 妓jì 妗jìn 妙miào 妯zhóu 妾qiè 始shǐ 姐jiě 姑gū 委wěi 娃wá 娄lóu 娆ráo 娌lǐ 娑suō 娘niáng 娟juān 娴xián 娶qǔ 娼chāng 婀ē 婪lán 字zì 孜zī 孢bāo 季jì 孨zhuǎn 孩hái 宁níng 它tā 守shǒu 安ān 宋sòng 宕dàng 宗zōng 宙zhòu 宜yí 宠chǒng 客kè 宫gōng 宰zǎi 宴yàn 宵xiāo 寞mò 对duì 寺sì 封fēng 屾shēn 岁suì 岐qí 岑cén 岔chà 岘xiàn 岢kě 岣gǒu 岩yán 岫xiù 岭lǐng 峇bā 峋xún 峙zhì 峭qiào 崔cuī 崩bēng 崭zhǎn 崽zǎi 嵯cuó 差chà 庀pǐ 庄zhuāng 庇bì 床chuáng 庋guǐ 庐lú 库kù 庖páo 店diàn 庙miào 府fǔ 庞páng 庥xiū 忖cǔn 念niàn 忻xīn 怂sǒng 怒nù 怛dá 思sī 怡yí 怯qiè 恃shì 恕shù 恚huì 恪kè 恳kěn 恻cè 恿yǒng 惟wéi 惭cán 想xiǎng 愁chóu 愈yù 意yì 戏xì 战zhàn 截jié 扒bā 打dǎ 扛káng 扣kòu 扩kuò 扪mén 扮bàn 扯chě 扶fú 批pī 找zhǎo 技jì 抄chāo 把bǎ 抗kàng 折zhé 抡lūn 护hù 抬tái 抱bào 抽chōu 拄zhǔ 担dān 拈niān 拉lā 拊fǔ 拍pāi 拎līn 拐guǎi 拓tà 招zhāo 拢lǒng 拧níng 括kuò 拴shuān 拾shí 持chí 挂guà 指zhǐ 按àn 挠náo 捅tǒng 捆kǔn 捍hàn 捎shāo 捏niē 捐juān 捕bǔ 捡jiǎn 掀xiān 掂diān 排pái 接jiē 推tuī 揄yú 描miáo 揖yī 揩kāi 揪jiū 揭jiē 揿qìn 搁gē 搏bó 搓cuō 搭dā 摊tān 摧cuī 摸mō 撂liào 撕sī 撞zhuàng 擂léi 擢zhuó 支zhī 敏mǐn 数shù 斩zhǎn 斫zhuó 斯sī 旨zhǐ 早zǎo 旬xún 旱hàn 时shí 旷kuàng 旺wàng 昆kūn 昌chāng 明míng 昕xīn 昙tán 昭zhāo 晓xiǎo 晗hán 晦huì 晰xī 晶jīng 暂zàn 暗àn 暮mù 曜yào 曼màn 最zuì 朋péng 期qī 机jī 权quán 杆gān 李lǐ 村cūn 杜dù 杠gāng 杩mà 杭háng 杷pá 松sōng 枇pí 枉wǎng 析xī 林lín 枚méi 果guǒ 枝zhī 枯kū 架jià 枸gǒu 柏bǎi 柘zhè 柚yòu 柠níng 查chá 柯kē 柱zhù 柴chái 标biāo 树shù 栓shuān 校xiào 栩xǔ 样yàng 核hé 根gēn 格gé 栽zāi 桂guì 框kuāng 案àn 桡ráo 桩zhuāng 桶tǒng 梅méi 梓zǐ 梢shāo 梦mèng 检jiǎn 棋qí 棍gùn 棕zōng 棚péng 森sēn 棵kē 椤luó 椰yē 楂zhā 楫jí 楷kǎi 楸qiū 楼lóu 榆yú 榧fěi 榫sǔn 榻tà 槎chá 模mó 欢huān 欣xīn 欺qī 歆xīn 歇xiē 歌gē 歙shè 此cǐ 歧qí 毕bì 毗pí 汀tīng 汁zhī 汇huì 汉hàn 汐xī 汕shàn 汗hàn 汝rǔ 江jiāng 汨mì 汪wāng 沁qìn 沂yí 沐mù 沙shā 沦lún 沪hù 沮jǔ 沱tuó 河hé 油yóu 治zhì 沽gū 沾zhān 泊pō 法fǎ 泞nìng 泠líng 泡pào 泣qì 注zhù 泪lèi 洄huí 洋yáng 洛luò 洱ěr 洵xún 活huó 洼wā 洽qià 浇jiāo 浊zhuó 测cè 浙zhè 浦pǔ 浪làng 海hǎi 涅niè 消xiāo 涌yǒng 涓juān 涔cén 涖lì 润rùn 涧jiàn 涪fú 淅xī 淇qí 淋lín 淙cóng 淝féi 淡dàn 淮huái 混hùn 渐jiàn 渝yú 渣zhā 渭wèi 渴kě 湘xiāng 湟huáng 湫jiǎo 溥pǔ 滩tān 漠mò 潼tóng 濉suī 濯zhuó 火huǒ 灶zào 灾zāi 灿càn 炉lú 炊chuī 炎yán 炒chǎo 炕kàng 炷zhù 炽chì 烊yáng 烙lào 烛zhú 烧shāo 焊hàn 焓hán 焖mèn 焙bèi 焚fén 煌huáng 煜yù 狂kuáng 狄dí 狙jū 狠hěn 独dú 狸lí 猓guǒ 猖chāng 玑jī 玛mǎ 现xiàn 玲líng 珂kē 珈jiā 珐fà 珑lóng 珞luò 琅láng 理lǐ 琪qí 琳lín 琴qín 琵pí 琶pá 瑜yú 璀cuǐ 町tīng 略lüè 畦qí 畲shē 疝shàn 疱pào 疽jū 痿wěi 瘘lòu 瘩da 皆jiē 皇huáng 皎jiǎo 皙xī 相xiāng 眙yí 眬lóng 眯mī 睢suī 瞄miáo 瞅chǒu 瞿jù 矶jī 矸gān 矽xì 矿kuàng 码mǎ 砂shā 砍kǎn 砒pī 砗chē 砚yàn 砝fá 砣tuó 砻lóng 硅guī 硌gè 硝xiāo 硼péng 碍ài 碣jié 碧bì 碴chá 磊lěi 禁jìn 私sī 秃tū 秆gǎn 秋qiū 秒miǎo 租zū 积jī 移yí 秽huì 程chéng 稍shāo 稚zhì 稞kē 穴xué 穷qióng 站zhàn 竞jìng 竟jìng 章zhāng 童tóng 竭jié 籼xiān 籽zǐ 粑bā 粗cū 罗luō 罢bà 羚líng 羯jié 翅chì 翊yì 翎líng 翔xiáng 翕xī 翘qiào 翟dí 翡fěi 耶yé 耸sǒng 耻chǐ 耿gěng 聂niè 聆líng 聋lóng 聒guā 肋lē 肌jī 肘zhǒu 肚dù 肝gān 肢zhī 肤fū 肥féi 肩jiān 肮āng 肯kěn 胁xié 胃wèi 胄zhòu 胆dǎn 胎tāi 胞bāo 胡hú 胧lóng 胳gē 胶jiāo 胺àn 脂zhī 脏zàng 脯pú 脸liǎn 腧shù 腮sāi 膊bó 膜mó 舍shě 艰jiān 芏dù 芡qiàn 芩qín 芭bā 芯xīn 芰jì 芷zhǐ 芹qín 苁cōng 苋xiàn 苓líng 苔tái 苗miáo 苛kē 苜mù 苞bāo 苟gǒu 苦kǔ 苴jū 苻fú 茄jiā 茏lóng 茗míng 茧jiǎn 茴huí 茸rōng 茹rú 荀xún 荃quán 草cǎo 荫yīn 荷hé 荻dí 莅lì 莆pú 莒jǔ 莓méi 莘shēn 菊jú 菌jūn 菏hé 菩pú 菪dàng 菲fēi 萌méng 萎wēi 落luò 葛gé 葡pú 葩pā 葺qì 蒜suàn 蒲pú 蓦mò 蔺lìn 蔼ǎi 蕾lěi 虮jǐ 虹hóng 虽suī 蚂mǎ 蚍pí 蚬xiǎn 蚰yóu 蛀zhù 蛄gū 蛆qū 蛇shé 蛉líng 蛏chēng 蛔huí 蛘yáng 蛙wā 蛟jiāo 蛤há 蛲náo 蛹yǒng 蜇zhē 蜚fēi 蜥xī 蝎xiē 蝗huáng 蝼lóu 蟆má 计jì 订dìng 认rèn 讥jī 讧hòng 讨tǎo 讪shàn 论lùn 讼sòng 诂gǔ 诃hē 诅zǔ 识shí 诏zhào 诒yí 诓kuāng 诖guà 诗shī 话huà 诠quán 诣yì 该gāi 详xiáng 诩xǔ 诲huì 诳kuáng 诵sòng 诹zōu 诽fěi 课kè 诿wěi 谁shuí 谈tán 谊yì 谒yè 谕yù 谙ān 谟mó 贪tān 贻yí 赂lù 赅gāi 赊shē 趾zhǐ 跖zhí 跟gēn 路lù 软ruǎn 轰hōng 轲kē 轴zhóu 载zài 辂lù 辊gǔn 辑jí 辛xīn 辞cí 邓dèng 邝kuàng 邮yóu 邰tái 邻lín 郢yǐng 部bù 郴chēn 量liàng 针zhēn 钉dīng 钊zhāo 钍tǔ 钞chāo 钡bèi 钤qián 钥yào 钦qīn 钪kàng 钯bǎ 钴gǔ 钼mù 钽tǎn 钿diàn 铀yóu 铂bó 铃líng 铙náo 铝lǚ 铡zhá 铬gè 铭míng 铰jiǎo 铵ǎn 铺pù 销xiāo 锂lǐ 锃zèng 锌xīn 锏jiǎn 锕ā 锚máo 锝dé 锞kè 锟kūn 锥zhuī 锨xiān 锶sī 锹qiāo 镂lòu 镭léi 闪shǎn 问wèn 闯chuǎng 闰rùn 闲xián 间jiān 闶kāng 闷mèn 闺guī 闻wén 闽mǐn 闾lǘ 阀fá 阁gé 阂hé 阆láng 阊chāng 阔kuò 队duì 阳yáng 阴yīn 阵zhèn 阻zǔ 阿ā 陀tuó 附fù 际jì 陇lǒng 限xiàn 陛bì 险xiǎn 隍huáng 隼sǔn 难nán 集jí 雇gù 雌cí 雒luò 雠chóu 零líng 雷léi 雹báo 霄xiāo 霖lín 音yīn 食shí 香xiāng 驭yù 驴lǘ 驸fù 驻zhù 驼tuó 驾jià 骂mà 骆luò 验yàn 麻má 龛kān";
+const WCHAR_S="一1无yī 七2无qī 万3无wàn 三3无sān 上3无shàng 下3无xià 不4无bù 与3无yǔ 世5无shì 业5无yè 丝5无sī 两7无liǎng 严7无yán 丧8无sàng 中4无zhōng 丰4无fēng 丹4无dān 为4无wèi 主5无zhǔ 丽7无lì 举9无jǔ 久3无jiǔ 义3无yì 之3无zhī 乌4无wū 乎5无hū 乐5无lè 乘10无chéng 九2无jiǔ 乱7无luàn 了2无le 争6无zhēng 事8无shì 二2无èr 于3无yú 云4无yún 五4无wǔ 亡3无wáng 交6无jiāo 亲9行qīn 人2无rén 什4无shén 仁4无rén 仃4无dīng 仅4无jǐn 今4无jīn 从4无cóng 仔5无zǐ 付5无fù 仙5无xiān 代5无dài 以4无yǐ 们5无men 价6无jià 份6无fèn 企6无qǐ 伎6无jì 伏6无fú 伐6无fá 休6无xiū 众6无zhòng 伙6无huǒ 会6无huì 传6无chuán 伤6无shāng 伦6无lún 估7无gū 伶7无líng 似6无shì 伽7无jiā 佃7无diàn 位7无wèi 住7无zhù 体7无tǐ 何7无hé 佛7无fú 作7无zuò 佝7无gōu 佞7无nìng 你7无nǐ 佯8无yáng 佳8无jiā 侃8无kǎn 侈8无chǐ 侍8无shì 依8无yī 侮9无wǔ 俚9无lǐ 保9无bǎo 信9无xìn 俱10无jù 俳10无pái 倍10无bèi 倒10无dào 倭10无wō 假11无jiǎ 偷11无tōu 偻11无lóu 偿11无cháng 傩12无nuó 催13无cuī 兄5无xiōng 光6无guāng 克7无kè 免7无miǎn 兢14无jīng 入2无rù 全6无quán 八2无bā 公4无gōng 六4无liù 共6无gòng 关6无guān 兵7无bīng 其8无qí 具8无jù 养9无yǎng 再6无zài 冕11无miǎn 写5无xiě 军6行jūn 冠9无guān 冲6水chōng 决6水jué 净8水jìng 几2行jǐ 凶4无xiōng 出5无chū 刀2无dāo 分4无fēn 切4无qiè 划6锐huà 列6锐liè 则6锐zé 创6锐chuàng 利7锐lì 别7锐bié 刮8锐guā 到8锐dào 制8锐zhì 刻8锐kè 前9锐qián 副11锐fù 力2锐lì 劝4锐quàn 办4锐bàn 功5锐gōng 加5锐jiā 劣6锐liè 动6锐dòng 助7锐zhù 劫7锐jié 励7锐lì 劳7锐láo 势8锐shì 勃9锐bó 勉9锐miǎn 募12锐mù 勾4无gōu 化4锐huà 北5锐běi 匠6无jiàng 匪10无fěi 匿10无nì 十2无shí 千3无qiān 半5无bàn 协6无xié 卑8无bēi 卓8无zhuō 南9无nán 博12无bó 卧8无wò 危6无wēi 厉5土lì 厕8土cè 厚9土hòu 原10土yuán 厦12土shà 去5无qù 县7无xiàn 参8无cān 双4无shuāng 反4无fǎn 发5无fā 取8无qǔ 受8无shòu 变8无biàn 口3言kǒu 古5言gǔ 句5言jù 另5言lìng 只5言zhī 召5言zhào 可5言kě 台5言tái 右5言yòu 叵5言pǒ 叹5言tàn 各6言gè 合6言hé 吉6言jí 吊6言diào 同6言tóng 名6言míng 后6言hòu 吏6言lì 吐6言tǔ 向6言xiàng 吗6言ma 吞7言tūn 否7言fǒu 吧7言bā 吩7言fēn 含7言hán 听7言tīng 启7言qǐ 吵7言chǎo 吹7言chuī 呆7言dāi 呈7言chéng 告7言gào 员7言yuán 周8言zhōu 味8言wèi 呵8言hē 命8言mìng 和8言hé 咐8言fù 咒8言zhòu 咖8言kā 咬9言yǎo 哀9言āi 品9言pǐn 哈9言hā 响9言xiǎng 哥10言gē 哨10言shào 哭10言kū 哲10言zhé 唉10言āi 售11言shòu 唱11言chàng 啡11言fēi 喜12言xǐ 喝12言hē 喟12言kuì 喻12言yù 喽12言lóu 嗟12言jiē 嘶15言sī 囚5土qiú 四5土sì 回6土huí 因6土yīn 困7土kùn 固8土gù 国8土guó 图8土tú 土3土tǔ 圣5土shèng 在6土zài 地6土de 址7土zhǐ 坎7土kǎn 坐7土zuò 坑7土kēng 坚7土jiān 坛7土tán 坝7土bà 坠7土zhuì 坦8土tǎn 坷8土kě 垂8土chuí 垛9土duǒ 埋10土mái 培11土péi 基11土jī 堂11土táng 堆11土duī 堪12土kān 塌13土tā 塔12土tǎ 墓13土mù 壁16土bì 士3无shì 壮6无zhuàng 声7无shēng 处5无chù 备8无bèi 复9无fù 夕3无xī 外5无wài 多6无duō 大3无dà 天4无tiān 夫4无fū 失5无shī 头5无tóu 夷6无yí 夺6无duó 奇8无qí 奈8无nài 奋8无fèn 奴5无nú 奸6无jiān 好6无hǎo 如6无rú 妄6无wàng 妈6无mā 妒7无dù 妓7无jì 妙7无miào 妯8无zhóu 始8无shǐ 姐8无jiě 姑8无gū 委8无wěi 娌10无lǐ 娘10无niáng 娼11无chāng 婆11无pó 婪11无lán 字6无zì 存6无cún 季8无jì 孤8无gū 孩9无hái 宁5土níng 宇6土yǔ 守6土shǒu 安6土ān 宗8土zōng 官8土guān 宙8土zhòu 定8土dìng 宜8土yí 宝8土bǎo 实8土shí 宠8土chǒng 审8土shěn 客9土kè 宫9土gōng 宰10土zǎi 害10土hài 宴10土yàn 宵10土xiāo 家10土jiā 容10土róng 富12土fù 寞13土mò 寡14土guǎ 对5无duì 寺6无sì 寻6无xún 封9无fēng 尉11无wèi 小3无xiǎo 少4无shǎo 尝9无cháng 就12无jiù 尽6土jǐn 尾7土wěi 局7土jú 层7土céng 居8土jū 屈8土qū 山3土shān 岁6土suì 岂6土qǐ 岔7土chà 岩8土yán 岭8土lǐng 峙9土zhì 峭10土qiào 峻10土jùn 崇11土chóng 崖11土yá 崩11土bēng 工3无gōng 左5无zuǒ 巧5无qiǎo 差9无chà 己3无jǐ 已3无yǐ 布5无bù 希7无xī 帘8无lián 帜8无zhì 干3无gàn 平5土píng 年6无nián 并6无bìng 幸8无xìng 幻4无huàn 广3土guǎng 庄6土zhuāng 庇7土bì 床7土chuáng 序7土xù 庐7土lú 库7土kù 应7土yīng 底8土dǐ 店8土diàn 庙8土miào 府8土fǔ 庞8土páng 度9土dù 庭9土tíng 开4无kāi 异6无yì 式6无shì 引4无yǐn 张7无zhāng 弥8无mí 弹11无dàn 归5无guī 当6无dāng 彩11无cǎi 彻7无chè 彼8无bǐ 往8无wǎng 径8无jìng 待9无dài 得11无dé 循12无xún 德15无dé 心4心xīn 必5心bì 忍7心rěn 忖6心cǔn 忘7心wàng 忠8心zhōng 念8心niàn 怀7心huái 怂8心sǒng 怒9心nù 怕8心pà 思9心sī 怡8心yí 急9心jí 怪8心guài 怯8心qiè 恃9心shì 恋10心liàn 恐10心kǒng 恒9心héng 恪9心kè 恭10无gōng 息10心xī 恰9心qià 恶10心è 恿11心yǒng 悦10心yuè 悬11心xuán 情11心qíng 惊11心jīng 惟11心wéi 想13心xiǎng 惴12心zhuì 愁13心chóu 愈13心yù 意13心yì 感13心gǎn 愿14心yuàn 慌12心huāng 慢14心màn 懈16心xiè 戏6锐xì 成6锐chéng 我7锐wǒ 戒7锐jiè 战9锐zhàn 戚11锐qī 截14锐jié 户4土hù 房8土fáng 所8土suǒ 手4无shǒu 才3锐cái 扒5锐bā 打5锐dǎ 扣6锐kòu 扩6锐kuò 扬6锐yáng 扮7锐bàn 扯7锐chě 扶7锐fú 批7锐pī 扼7锐è 找7锐zhǎo 技7锐jì 抄7锐chāo 把7锐bǎ 投7锐tóu 抗7锐kàng 折7锐zhé 护7锐hù 抬8锐tái 抱8锐bào 抽8锐chōu 担8锐dān 拈8锐niān 拉8锐lā 拍8锐pāi 拐8锐guǎi 拓8锐tà 招8锐zhāo 拢8锐lǒng 拾9锐shí 持9锐chí 挂9锐guà 指9锐zhǐ 按9锐àn 挠9锐náo 捐10锐juān 捕10锐bǔ 捡10锐jiǎn 捧11锐pěng 捺11锐nà 掀11锐xiān 掂11锐diān 掌12无zhǎng 排11锐pái 接11锐jiē 推11锐tuī 掷11锐zhì 描11锐miáo 提12锐tí 揭12锐jiē 搏13锐bó 搭12锐dā 摇13锐yáo 摊13锐tān 摧14锐cuī 摸13锐mō 撕15锐sī 撞15锐zhuàng 擂16锐léi 支4无zhī 收6锐shōu 放8锐fàng 政9锐zhèng 敌10言dí 敏11锐mǐn 散12锐sàn 敬12锐jìng 数13锐shù 文4无wén 斑12无bān 斗4无dòu 料10无liào 斟13无zhēn 斧8锐fǔ 斩8行zhǎn 断11锐duàn 斯12锐sī 方4行fāng 施9行shī 旗14行qí 无4无wú 既9无jì 日4火rì 旨6火zhǐ 早6火zǎo 旱7火hàn 时7火shí 旷7火kuàng 旺8火wàng 明8火míng 易8火yì 星9火xīng 昭9火zhāo 是9火shì 晒10火shài 晓10火xiǎo 晦11火huì 晰12火xī 晶12火jīng 智12火zhì 暂12火zàn 暗13火àn 暴15火bào 曲6无qū 曼11火màn 曾12无céng 最12无zuì 月4水yuè 有6水yǒu 望11水wàng 朝12水cháo 期12水qī 未5木wèi 本5木běn 机6木jī 杀6木shā 权6木quán 杆7木gān 李7木lǐ 村7木cūn 杠7木gāng 条7木tiáo 来7木lái 杷8木pá 松8木sōng 极7木jí 枇8木pí 枉8木wǎng 析8木xī 林8木lín 枚8木méi 果8木guǒ 枝8木zhī 枪8木qiāng 枯9木kū 架9木jià 柏9木bǎi 查9木chá 柱9木zhù 柴10木chái 标9木biāo 树9木shù 校10木xiào 样10木yàng 核10木hé 根10木gēn 格10木gé 栽10木zāi 框10木kuāng 案10木àn 桩10木zhuāng 桶11木tǒng 梅11木méi 梓11木zǐ 梢11木shāo 梦11木mèng 检11木jiǎn 棋12木qí 棍12木gùn 棕12木zōng 棚12木péng 森12木sēn 椰12木yē 楷13木kǎi 楼13木lóu 榧14木fěi 榻14木tà 模14木mó 横15木héng 欢6言huān 欣8言xīn 欲11言yù 欺12言qī 歇13言xiē 歌14言gē 歙16言shè 止4行zhǐ 正5行zhèng 此6行cǐ 歧8行qí 歹4无dǎi 死6无sǐ 残9无cán 比4无bǐ 毕6无bì 毗9土pí 毫11无háo 民5无mín 气4无qì 水4无shuǐ 汀5水tīng 汁5水zhī 汇5水huì 汉5水hàn 汗6水hàn 江6水jiāng 污6水wū 汤6水tāng 汪7水wāng 沙7水shā 没7水méi 沦7水lún 河8水hé 油8水yóu 治8水zhì 沽8水gū 泊8水pō 法8水fǎ 波8水bō 泣8水qì 注8水zhù 泪8水lèi 泰10无tài 泼8水pō 洋9水yáng 洛9水luò 活9水huó 洼9水wā 洽9水qià 流10水liú 浇9水jiāo 浊9水zhuó 测9水cè 济9水jì 浪10水làng 浴10水yù 海10水hǎi 涂10水tú 涅10水niè 消10水xiāo 涌10水yǒng 涛10水tāo 润10水rùn 涯11水yá 淋11水lín 淡11水dàn 深11水shēn 混11水hùn 渐11水jiàn 渣12水zhā 渴12水kě 满13水mǎn 滩13水tān 漓13水lí 漠13水mò 潜15水qián 潮15水cháo 潼15水tóng 澜15水lán 火4火huǒ 灭5火miè 灵7无líng 灶7火zào 灾7火zāi 炉8火lú 炎8火yán 炕8火kàng 炙8火zhì 炬8火jù 炽9火chì 烈10无liè 烊10火yáng 烛10火zhú 烟10火yān 烦10火fán 烧10火shāo 热10无rè 焊11火hàn 焙12火bèi 焚12火fén 然12无rán 煌13火huáng 煜13火yù 熟15无shú 牙4无yá 牛4无niú 物8无wù 狂7木kuáng 狠9木hěn 独9木dú 狸10木lí 猖11木chāng 玉5无yù 现8金xiàn 玲9金líng 珈9金jiā 珍9金zhēn 珐9金fà 珑9金lóng 珞10金luò 珠10金zhū 班10金bān 琅11金láng 理11金lǐ 琳12金lín 琴12金qín 琵12金pí 琶12金pá 琼12金qióng 瑜13金yú 甘5无gān 生5无shēng 由5土yóu 畅8火chàng 略11土lüè 疲10心pí 痿13心wěi 白5视bái 百6视bǎi 皆9视jiē 皇9视huáng 盈9无yíng 盖11无gài 目5视mù 直8视zhí 相9视xiāng 盾9视dùn 眉9视méi 看9视kàn 真10视zhēn 眶11视kuàng 眼11视yǎn 着11视zhe 瞪17视dèng 矛5无máo 知8无zhī 石5土shí 矿8土kuàng 码8土mǎ 砂9土shā 砍9土kǎn 砚9土yàn 砝10土fá 砥10土dǐ 破10土pò 硅11土guī 硝12土xiāo 硼13土péng 碍13土ài 碎13土suì 碧14土bì 磊15土lěi 磨16土mó 礼5无lǐ 神9无shén 祸11无huò 禁13无jìn 离10无lí 私7木sī 秋9木qiū 秒9木miǎo 租10木zū 积10木jī 移11木yí 程12木chéng 稍12木shāo 稚13木zhì 穴5无xué 穷7无qióng 突9无tū 窃9无qiè 立5行lì 站10行zhàn 竞10行jìng 竟11行jìng 章11行zhāng 童12行tóng 竭14行jié 端14行duān 竹6木zhú 笑10无xiào 笔10无bǐ 答12无dá 简13无jiǎn 算14无suàn 类9无lèi 籽9木zǐ 粗11木cū 精14木jīng 糊15木hú 素10无sù 索10无suǒ 紧10无jǐn 繁17无fán 纯7木chún 纷7木fēn 纹7木wén 终8木zhōng 经8木jīng 结9木jié 绝9木jué 缓12木huǎn 网6无wǎng 罗8无luō 罢10无bà 罪13无zuì 置13无zhì 群13木qún 翅10行chì 翻18行fān 而6无ér 耳6视ěr 耶8视yé 耸10视sǒng 耻10视chǐ 耿10视gěng 聆11视líng 聋11视lóng 聚14视jù 聪15视cōng 肌6无jī 肘7无zhǒu 肚7无dù 肝7无gān 肠7无cháng 肢8无zhī 肤8无fū 肥8无féi 肩8无jiān 肮8无āng 胁8无xié 胃9无wèi 胆9无dǎn 胎9无tāi 胜9无shèng 胞9无bāo 胡9无hú 胳10无gē 胶10无jiāo 能10无néng 脂10无zhī 脉9无mài 脏10无zàng 脚11无jiǎo 脯11无pú 脸11无liǎn 腑12无fǔ 腧13无shù 腹13无fù 腾13无téng 膊14无bó 膜14无mó 臣6无chén 自6无zì 至6土zhì 致10土zhì 舍8言shě 舞14无wǔ 般10无bān 艰8无jiān 色6无sè 节5木jié 芭7木bā 芯7木xīn 花7木huā 苗8木miáo 苛8木kē 苟8木gǒu 若8木ruò 苦8木kǔ 茄8木jiā 茅8木máo 茗9木míng 茴9木huí 茸9木rōng 草9木cǎo 荒9木huāng 荣9木róng 荫9木yīn 药9木yào 荷10木hé 莓10木méi 莫10木mò 获10木huò 菌11木jūn 萌11木méng 萎11木wēi 落12木luò 蒂12木dì 蒜13木suàn 蒲13木pú 蕾16木lěi 薪16木xīn 虑10心lǜ 虚11无xū 虹9木hóng 蛄11木gū 蛇11木shé 蛙12木wā 蛤12木há 蛮12木mán 蜇13木zhē 蝎15木xiē 蝗15木huáng 蝼15木lóu 融16无róng 蟆16木má 血6无xuè 行6无xíng 衰10无shuāi 衷10无zhōng 裂12无liè 装12无zhuāng 要9无yào 覆18无fù 见4视jiàn 观6视guān 视8视shì 觑15视qù 角7无jiǎo 解13无jiě 言7无yán 计4言jì 订4言dìng 认4言rèn 讨5言tǎo 让5言ràng 讪5言shàn 议5言yì 论6言lùn 讼6言sòng 设6言shè 诅7言zǔ 识7言shí 词7言cí 诏7言zhào 诗8言shī 话8言huà 诡8言guǐ 该8言gāi 详8言xiáng 语9言yǔ 说9言shuō 诵9言sòng 诸10言zhū 课10言kè 诿10言wěi 谈10言tán 谋11言móu 谕11言yù 负6金fù 败8金bài 贪8金tān 贯8金guàn 贵9金guì 赊11金shē 赫14无hè 走7无zǒu 赴9无fù 起10无qǐ 足7无zú 路13无lù 跳13无tiào 踵16无zhǒng 蹈17无dǎo 身7无shēn 转8行zhuǎn 软8行ruǎn 轰8行hōng 轴9行zhóu 轻9行qīng 载10锐zài 辅11行fǔ 辉12无huī 辛7无xīn 辞13言cí 辣14无là 辱10无rǔ 边5行biān 达6行dá 还7行hái 进7行jìn 远7行yuǎn 连7行lián 迟7行chí 迩8行ěr 迫8行pò 迹9行jī 退9行tuì 适9行shì 逃9行táo 途10行tú 通10行tōng 速10行sù 逢10行féng 遏12行è 遐12行xiá 道12行dào 邦6土bāng 邮7土yóu 邻7土lín 部10土bù 鄙13土bǐ 酌10水zhuó 采8无cǎi 释12无shì 里7土lǐ 重9土zhòng 量12土liàng 金8无jīn 针7金zhēn 钉7金dīng 钞9金chāo 钦9金qīn 钼10金mù 铀10金yóu 铁10金tiě 铃10金líng 铝11金lǚ 铭11金míng 铰11金jiǎo 铺12金pù 销12金xiāo 锋12金fēng 锚13金máo 镂14金lòu 长4无zhǎng 门3土mén 闪5土shǎn 闭6土bì 问6土wèn 闲7土xián 间7土jiān 闷7土mèn 闺9土guī 闻9土wén 阁9土gé 阔12土kuò 队4土duì 阳6土yáng 阴6土yīn 阵6土zhèn 阻7土zǔ 阿7土ā 陀7土tuó 附7土fù 际7土jì 降8土jiàng 限8土xiàn 险9土xiǎn 陷10土xiàn 隅11土yú 随11土suí 难10无nán 集12木jí 雇12木gù 雨8无yǔ 零13无líng 雷13无léi 雹13无báo 雾13无wù 霄15无xiāo 霆14无tíng 震15无zhèn 露21无lù 青8无qīng 静14无jìng 非8行fēi 面9无miàn 韬14无tāo 音9无yīn 顺9视shùn 顽10视wán 顾10视gù 颂10视sòng 颜15视yán 颠16视diān 风4无fēng 食9无shí 首9无shǒu 香9无xiāng 马3木mǎ 驭5木yù 驰6木chí 驻8木zhù 驼8木tuó 驾8木jià 骂9言mà 骆9木luò 骇9木hài 验10木yàn 骨9无gǔ 高10无gāo 鬼9无guǐ 魂13无hún 魄14无pò 鲜14水xiān 麻11无má 黄11无huáng 默16无mò 鼎12无dǐng 鼓13无gǔ 齐6无qí 齿8无chǐ 龙5木lóng";
+const SET_S=[[0,"二人亻八力十厶又口可土女子宀寸广扌斤日旦月木氵禾立讠阝隹"],[0,"人亻八其十厶又口可土女宀寸广扌斤日旦月木比氵立舌讠门阝隹"],[0,"丁人亻佥匕十又口可土女宀寸广扌日旦月木止示立艮讠门阝隹马"],[0,"人亻匕十又口可各土女宀寸广扌日旦月木止氵示立耳舌讠门阝隹"],[0,"人亻其十占又口可土寸广戈扌斤日旦月木欠氵立耳讠车里门阝隹"],[0,"且亥亻儿八刀力十厶又口囗土夕女子宀寸山广扌日木禾立罒讠隹"],[1,"人亻十又口可各土女宀寸广扌日旦月木氵王白立舌莫讠里门阝隹"],[1,"且亻八力十厶又口土女宀寸少广户扌日旦月木氵火禾立莫讠里隹"],[1,"人亻匕十又口可各土女宀寸广扌日月木止氵王立耳舌艹讠门阝隹"],[1,"人亻匕十又口可各土女宀寸扌日旦月木止氵王立莫讠里门阝隹马"],[1,"二人亻八力十厶又口各土女宀寸扌日月木氵火王禾立良莫门隹马"],[1,"人亻力十又口土夕女宀寸山广户扌斤日月木氵火立耳莫门阝隹马"],[2,"亻俞其十又口可各土女宀尧山扌斤日月木欠氵火王立肖里钅门隹"],[2,"亻俞其几十又口可土女宀尧广扌斤日月木欠比氵王白石立肖钅龙"],[2,"亠几十口各土女少干户扌斤日月木欠氵火王甫白石立莫虫钅门马"],[2,"亻俞其力十又口可土女寸广扌斤日曷月木欠氵王甫立艹莫讠隹龙"],[2,"其口各土女宀少山干户扌斤日月木欠氵火王石禾肖莫虫钅门隹马"],[2,"亻令俞其十又口可各土女山扌斤日月木欠氵火王立耳艹钅门隹龙"],[3,"亠令几口可各土巴扌斤日月木止比氵王甫田白石耳艹虫钅门阝龙"],[3,"亻令十又口各合土女尧扌斤日月木欠氵火甫立羽耳艹虫钅门隹龙"],[3,"且亻令十又口可土山工扌斤日曷木欠氵火立羊羽耳艹虫讠钅隹非"],[3,"且亻其几十又口可土女心斤日木欠每氵火犭王禾立艮艹虫讠里门"],[3,"且亻令口可合土尧山扌斤日曷木欠氵火甫立羊羽耳艹虫讠隹非龙"],[3,"且人俞几口可囗土夕心扌斤日月木氵王甫甬石耳艮艹虫讠门阝龙"],[4,"且亻令几匚口可合土夕尧山斤曷木比氵王石羊羽耳艹虫见讠非龙"],[4,"丁交亻令包匕口各土子宀广扌斤日月木比氵田由白石肖艹虫钅雨"],[4,"今令包口可合土女子山巴心斤日月木氵甫田由目米耳艹虫钅阝龙"],[4,"且亻今令勹包口合囗夕女子尧山攵日木每氵甫由疒禾米耳艹虫龙"],[4,"今厶口可各土夕山忄斤日旦木欠氵火王目石禾耳艹贝车钅门隹龙"],[4,"亠亥人几刂厂口各土寸忄斤日旦月木比氵田由石示艹虫贝车钅门"]];
+
+/* ---------- 3. 五行 / 元素 ---------- */
+const WX  = {水:"水",火:"火",木:"木",金:"金",土:"土",心:"火",言:"水",视:"木",锐:"金",行:"土",无:""};
+const KE  = {水:"火",火:"金",金:"木",木:"土",土:"水"};   /* 水克火 … */
+const ECOL= {水:"--w",火:"--f",木:"--m",金:"--j",土:"--t",心:"--f",言:"--w",视:"--m",锐:"--j",行:"--t",无:"--ink2"};
+const SKILL = {
+ 水:{n:"波",d:"滞住字妖下一击"},   火:{n:"焰",d:"灼烧，持续掉血"},
+ 木:{n:"藤",d:"回气更多"},         金:{n:"刃",d:"破护体，无视相克"},
+ 土:{n:"岩",d:"击落场上煞弹"},     心:{n:"魂",d:"剥掉护体三秒"},
+ 言:{n:"诵",d:"下一字伤害加半"},   视:{n:"瞰",d:"六秒内显形提示"},
+ 锐:{n:"斩",d:"三成几率双倍"},     行:{n:"疾",d:"四秒内走得更快"},
+ 无:{n:"拙",d:"朴实，伤害加一成半"},
+};
+
+/* ---------- 4. 建索引 ---------- */
+const COMP = {};
+COMP_S.split(" ").forEach(t=>{ COMP[t[0]] = {s:+t.slice(1,-1), el:t[t.length-1]}; });
+const key = a => a.slice().sort().join("");
+const CHARS = CHAR_S.split(" ").map(t=>{
+  const c = t[0], tr = +t[t.length-1], p = Array.from(t.slice(1,-1));
+  let el = "无";
+  for(const x of p){ if(COMP[x] && COMP[x].el!=="无"){ el = COMP[x].el; break; } }
+  const s = p.reduce((a,x)=>a+(COMP[x]?COMP[x].s:3),0);
+  return {c,p,t:tr,el,s,k:key(p)};
+});
+const MAP = {};
+CHARS.forEach(o=>{ MAP[o.k] = o; });
+/* 每局抽一套部件：只有这套里的部件会掉下来 */
+const SETS = SET_S.map(([lv,ps])=>{
+  const comps = Array.from(ps), cs = new Set(comps);
+  const chars = CHARS.filter(o=>o.p.every(x=>cs.has(x)));
+  const rare  = chars.length ? chars.filter(o=>o.t===3).length/chars.length : 0;
+  return {lv, comps, cs, chars, rare};
+});
+const SETBYLV = {};
+SETS.forEach(s=>{ (SETBYLV[s.lv] = SETBYLV[s.lv]||[]).push(s); });
+/* 各档的生僻比例，用套里实际的字算，不再手填 */
+const LVRARE = {};
+Object.keys(SETBYLV).forEach(k=>{
+  const a = SETBYLV[k];
+  LVRARE[k] = a.reduce((x,s)=>x+s.rare,0)/a.length;
+});
+const WORDS = new Set(WORD_S.split(" "));
+const PYMAP = {};
+PY_S.split(" ").forEach(t=>{ if(t.length>1) PYMAP[t[0]] = t.slice(1); });
+const IDIOMS = IDIOM_S.split("|").map(t=>{
+  const a = t.split(",");
+  return {w:a[0], py:a[1]||"", d:a[2]||""};
+}).filter(x=>x.w && x.w.length===4);
+/* ---------- 道具：接到就生效，不占砚格 ---------- */
+const ITEMS = [
+  {g:"砚", n:"添砚",  good:1, w:10, d:"砚台多一格"},
+  {g:"裂", n:"砚裂",  good:0, w:7,  d:"砚台少一格"},
+  {g:"墨", n:"补墨",  good:1, w:11, d:"回十二滴血"},
+  {g:"镇", n:"镇纸",  good:1, w:8,  d:"六秒内落字减半速"},
+  {g:"朱", n:"朱笔",  good:1, w:7,  d:"下一个词双倍"},
+  {g:"典", n:"翻典",  good:1, w:7,  d:"直接补一个缺的字"},
+  {g:"漏", n:"更漏",  good:1, w:7,  d:"限时加八秒"},
+  {g:"污", n:"墨污",  good:0, w:8,  d:"糊住一格四秒"},
+];
+const ITEMW = ITEMS.reduce((a,x)=>a+x.w, 0);
+/* 拼音去声调，用来找同音干扰字 */
+const TONE = {"ā":"a","á":"a","ǎ":"a","à":"a","ē":"e","é":"e","ě":"e","è":"e",
+  "ī":"i","í":"i","ǐ":"i","ì":"i","ō":"o","ó":"o","ǒ":"o","ò":"o",
+  "ū":"u","ú":"u","ǔ":"u","ù":"u","ǜ":"v","ǘ":"v","ǚ":"v","ǖ":"v","ü":"v"};
+const flat = t => (t||"").replace(/./g, c=>TONE[c]||c).toLowerCase();
+/* 整字模式的字池：词 / 成语里出现的所有字，不受部件套限制 */
+const WCHARS = {};
+WCHAR_S.split(" ").forEach(t=>{
+  const m = /^(.)(\d+)(.)(.*)$/.exec(t);
+  if(m) WCHARS[m[1]] = {c:m[1], s:+m[2], el:m[3], py:m[4], t:1};
+});
+const WPOOL = Object.keys(WCHARS);
+const HOMO = {};                     /* 同音（不分调）-> 字列表 */
+WPOOL.forEach(c=>{
+  const k = flat(WCHARS[c].py);
+  if(!k) return;
+  (HOMO[k] = HOMO[k] || []).push(c);
+});
+const IDIOMSET = new Set(IDIOMS.map(x=>x.w));
+const WORDLIST = Array.from(WORDS);
+const SHA = ["厄","煞","噬","魘","祟","殃","凶","咒"];
+const FOEFACE = ["魑","魅","魍","魎","夔","饕","貔","螭","蜃","魈"];
+
+/* ---------- 5. 难度档 ---------- */
+const LEVELS = [
+ {n:"蒙学",d:"全是常用部件，落得慢，提示全开",         spd:.80, rate:1.05, hp:190, sha:.50, mercy:.78, drop:1, hC:1,hT:1,hF:1},
+ {n:"童试",d:"部件多了些，还报给你拼出的是什么字",         spd:.95, rate:.90,  hp:280, sha:.85, mercy:.68, drop:1, hC:1,hT:1,hF:1},
+ {n:"乡试",d:"生僻字占到四分之一。只亮灯，不报字",       spd:1.10, rate:.78,  hp:410, sha:1.15, mercy:.56, drop:2, hC:0,hT:1,hF:1},
+ {n:"会试",d:"近一半生僻，落得更快，煞弹更密",             spd:1.30, rate:.66,  hp:560, sha:1.5,mercy:.46, drop:2, hC:0,hT:1,hF:1},
+ {n:"殿试",d:"六成生僻，连哪个部件配得上都不标",     spd:1.45, rate:.60,  hp:660, sha:1.8, mercy:.40, drop:3, hC:0,hT:1,hF:0},
+];
+
+/* ---------- 5.5 声音：Web Audio 现合成，零资源 ---------- */
+const AU = {
+  ctx:null, on:true, master:null,
+  boot(){
+    if(this.ctx) { if(this.ctx.state==="suspended") this.ctx.resume(); return; }
+    try{
+      const C = window.AudioContext || window.webkitAudioContext;
+      if(!C) return;
+      this.ctx = new C();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0.5;
+      this.master.connect(this.ctx.destination);
+    }catch(e){ this.ctx = null; }
+  },
+  env(node, t0, a, d, peak){
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0001,peak), t0+a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0+a+d);
+    node.connect(g); g.connect(this.master);
+    return g;
+  },
+  tone(f, dur, type, peak, slideTo){
+    if(!this.on || !this.ctx) return;
+    const t0 = this.ctx.currentTime;
+    const o = this.ctx.createOscillator();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(f, t0);
+    if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0+dur);
+    this.env(o, t0, 0.006, dur, peak==null?0.2:peak);
+    o.start(t0); o.stop(t0+dur+0.05);
+  },
+  noise(dur, peak, lo, hi){
+    if(!this.on || !this.ctx) return;
+    const t0 = this.ctx.currentTime, sr = this.ctx.sampleRate;
+    const n = Math.max(1, Math.floor(sr*dur));
+    const buf = this.ctx.createBuffer(1, n, sr), ch = buf.getChannelData(0);
+    for(let i=0;i<n;i++) ch[i] = (Math.random()*2-1) * (1 - i/n);
+    const src = this.ctx.createBufferSource(); src.buffer = buf;
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = "bandpass"; bp.frequency.value = (lo+hi)/2; bp.Q.value = 0.8;
+    src.connect(bp);
+    this.env(bp, t0, 0.004, dur, peak==null?0.25:peak);
+    src.start(t0);
+  },
+  /* —— 具体音色 —— */
+  pick(rare){ this.tone(rare?920:620, .07, "triangle", .13, rare?1240:760); },
+  wipeS(){ this.noise(.09, .10, 500, 2600); },
+  full(){ this.tone(200, .09, "square", .08, 150); },
+  cast(el, n){
+    const base = {水:392,火:523,木:440,金:659,土:349,心:466,言:494,视:587,锐:698,行:415,无:440}[el] || 440;
+    const k = Math.pow(1.06, Math.min(n||0, 8));
+    this.tone(base*k, .16, "triangle", .20, base*k*1.5);
+    this.noise(.05, .07, 1800, 5200);                 /* 落笔的毛笔摩擦 */
+  },
+  wordS(){ [523,659,784].forEach((f,i)=>setTimeout(()=>this.tone(f,.14,"sine",.17), i*70)); },
+  idiomS(){ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>this.tone(f,.22,"sine",.2), i*95)); },
+  hit(crit){ this.noise(.14, crit?.3:.2, 90, crit?1400:800); this.tone(crit?160:120,.13,"square",.1,70); },
+  wrong(){ this.tone(170,.26,"sawtooth",.15,90); this.noise(.16,.12,120,700); },
+  shaS(){ this.noise(.3,.28,60,500); this.tone(90,.3,"square",.12,52); },
+  drop(){ this.tone(300,.07,"sine",.07,200); },
+  winS(){ [523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>this.tone(f,.3,"triangle",.2), i*110)); },
+  loseS(){ [392,330,262,196].forEach((f,i)=>setTimeout(()=>this.tone(f,.38,"sine",.18), i*160)); },
+};
+/* ---------- 5.6 念字：系统语音 ---------- */
+const TTS = {
+  mode: 2,                       /* 0 关 / 1 只念词和成语 / 2 全念 */
+  ok: (typeof speechSynthesis !== "undefined"),
+  voice: null, tried: 0,
+  pick(){
+    if(!this.ok || this.tried) return;
+    try{
+      const vs = speechSynthesis.getVoices() || [];
+      if(!vs.length) return;
+      this.tried = 1;
+      this.voice = vs.find(v=>/zh[-_]?CN|cmn|Chinese \(China\)/i.test(v.lang||"")) ||
+                   vs.find(v=>/^zh/i.test(v.lang||"")) || null;
+    }catch(e){}
+  },
+  say(text, lvl){
+    if(!this.ok || this.mode < (lvl||1) || !text) return;
+    try{
+      this.pick();
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "zh-CN"; u.rate = 1.0; u.pitch = 1.0; u.volume = 1.0;
+      if(this.voice) u.voice = this.voice;
+      speechSynthesis.speak(u);
+    }catch(e){}
+  },
+  stop(){ try{ if(this.ok) speechSynthesis.cancel(); }catch(e){} },
+};
+try{ if(TTS.ok && speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", ()=>{ TTS.tried=0; TTS.pick(); }); }catch(e){}
+
+/* ---------- 6. 画布 / 尺寸 ---------- */
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+let W=360, H=560, DPR=1, HSC=1;
+const TOPH = 118;      /* 字妖区 */
+const BOTH = 96;       /* 砚台区 */
+const HREF = 620 - 118 - 96;   /* 调平衡时的基准落差，用来把下落速度归一化 */
+function fit(){
+  const st = document.getElementById("stage");
+  const wrap = document.getElementById("wrap");
+  const w = Math.max(260, st.clientWidth);
+  /* 画布以外真正占掉多少，量出来 —— quest 条会随模式长高，猜一个常数必然裁底 */
+  const bs = getComputedStyle(document.body);
+  const padV = (parseFloat(bs.paddingTop)||0) + (parseFloat(bs.paddingBottom)||0);
+  const other = Math.max(150, wrap.scrollHeight - st.clientHeight);
+  const availH = window.innerHeight - other - padV - 4;
+  W = w; H = Math.round(Math.max(340, Math.min(640, availH)));
+  /* 窗口矮 → 落差小 → 反应时间短。按落差缩放速度，难度就跟窗口高度无关了 */
+  HSC = (H - TOPH - BOTH) / HREF;
+  DPR = Math.min(2, window.devicePixelRatio||1);
+  cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
+  cv.style.height = H+"px";
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  if(G) G.catchY = H-BOTH;
+}
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim()||"#888";
+let CO = {};
+function readColors(){
+  CO = {paper:css("--paper"),paper2:css("--paper2"),ink:css("--ink"),ink2:css("--ink2"),
+        rule:css("--rule"),red:css("--red"),red2:css("--red2"),gold:css("--gold"),
+        foe:css("--foe"),ok:css("--ok"),hp:css("--hp"),
+        w:css("--w"),f:css("--f"),m:css("--m"),j:css("--j"),t:css("--t")};
+}
+const elc = e => ({水:CO.w,火:CO.f,木:CO.m,金:CO.j,土:CO.t,心:CO.f,言:CO.w,视:CO.m,锐:CO.j,行:CO.t,无:CO.ink2}[e]||CO.ink2);
+
+/* ---------- 7. 状态 ---------- */
+let G = null;
+const RM = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
+const rnd = a => a[(Math.random()*a.length)|0];
+
+let MODE = "char";          /* char 单字 / word 词语 / idiom 成语 */
+function padW(){ return 86 + (G ? G.traySize : 3) * 8; }
+function slotFloor(){ return G.mode === "idiom" ? 4 : 2; }   /* 成语要四个字，砚台不能裂到拼不出来 */
+function setSlots(n){
+  const old = G.traySize;
+  G.traySize = Math.max(slotFloor(), Math.min(6, n));
+  if(G.traySize === old) return 0;
+  while(G.tray.length > G.traySize){
+    const p = G.tray.pop();
+    flo(G.px, G.catchY-30, "挤掉「"+p+"」", CO.ink2, 0);
+  }
+  G.pw = padW();
+  return G.traySize - old;
+}
+function newGame(li, setIdx){
+  const L = LEVELS[li];
+  const bank = SETBYLV[li] || SETS;
+  const st = bank[(setIdx!=null ? setIdx : (Math.random()*bank.length)|0) % bank.length];
+  const byt = {1:[],2:[],3:[]};
+  st.chars.forEach(o=>byt[o.t].push(o));
+  G = {
+    L, li, set:st, byt, over:0, win:0, paused:0, started:0,
+    hp:100, maxHp:100, foeHp:L.hp, foeMaxHp:L.hp,
+    px:W/2, pw:0, vx:0, dir:0, spdMul:1, spdT:0,
+    items:[], itemT:4.5, slow:0, dbl:0, smear:-1, smearT:0, nextQ:null,
+    tray:[], traySize: MODE==="idiom" ? 5 : 3,
+    tiles:[], shots:[], shas:[], parts:[], floats:[],
+    t:0, spawnT:.6, shaT:3.4, faceT:0, face:rnd(FOEFACE),
+    shield:rnd(["水","火","木","金","土"]), shieldT:7, noShield:0,
+    burn:0, burnT:0, chant:0, reveal:0, foeDelay:0,
+    combo:0, best:0, made:[], misses:0, wrongs:0, hits:0,
+    mode:MODE, whole: MODE!=="char",
+    charSet: MODE==="char" ? new Set(st.chars.map(o=>o.c)) : new Set(WPOOL),
+    prev:"", recent:[], words:[], idioms:[], quest:null, questDone:0, questT:0, bigw:null,
+    shake:0, flash:0, flashC:"", catchY:H-BOTH, wipeCd:0,
+  };
+  G.pw = padW();
+  nextQuest(); paint(); hud(); quest();
+}
+
+/* ---------- 8. 生成落下的部件 ---------- */
+function pickTier(){
+  const r = G.set.rare;                       /* 这一套里生僻字的真实占比 */
+  let t = Math.random()<r ? (Math.random()<.65?3:2) : (Math.random()<.22?2:1);
+  if(!G.byt[t].length) t = G.byt[1].length?1 : G.byt[2].length?2 : 3;
+  return t;
+}
+/* 保底：尽量落一个「和你手上的拼得起来」的部件 */
+function needed(tier){
+  const tr = G.tray;
+  if(tr.length>=G.traySize) return null;
+  const want = [];
+  for(const o of G.set.chars){
+    if(o.p.length !== tr.length+1) continue;
+    const pool = o.p.slice();
+    let ok = true;
+    for(const x of tr){ const i=pool.indexOf(x); if(i<0){ok=false;break;} pool.splice(i,1); }
+    if(ok && pool.length===1) want.push({part:pool[0],t:o.t});
+  }
+  if(!want.length) return null;
+  const same = want.filter(x=>x.t===tier);
+  return rnd(same.length?same:want).part;
+}
+/* 成语模式：把「补那个字还缺的部件」优先掉下来 */
+function questPart(){
+  if(!G.quest) return null;
+  const o = MAP[key(Array.from(G.quest.need))] ||
+            CHARS.find(x=>x.c===G.quest.need);
+  if(!o) return null;
+  const pool = o.p.slice();
+  for(const x of G.tray){ const i = pool.indexOf(x); if(i>=0) pool.splice(i,1); }
+  if(!pool.length || pool.length > G.traySize - G.tray.length) return null;
+  return pool[(Math.random()*pool.length)|0];
+}
+/* 连词：优先落「能跟上一个字接成词」的那个字缺的部件 */
+function wordPart(){
+  if(!G.recent || !G.recent.length || G.tray.length >= G.traySize) return null;
+  const near = [], far = [];
+  const room = G.traySize - G.tray.length;
+  for(const o of G.set.chars){
+    if(!pairWith(o.c)) continue;
+    const pool = o.p.slice();
+    let ok = true;
+    for(const x of G.tray){ const i = pool.indexOf(x); if(i<0){ ok = false; break; } pool.splice(i,1); }
+    if(!ok || !pool.length || pool.length > room) continue;
+    (pool.length === 1 ? near : far).push(pool[(Math.random()*pool.length)|0]);
+  }
+  const pick = near.length ? near : far;
+  return pick.length ? pick[(Math.random()*pick.length)|0] : null;
+}
+/* 词/成语模式：掉下来的是整字，不是偏旁 */
+function spawnWhole(){
+  const q = G.quest;
+  /* 优先掉目标词/成语里还没接到的字 */
+  if(q && Math.random() < .82){
+    const have = G.tray.slice();
+    const miss = [];
+    for(const ch of q.w){
+      const i = have.indexOf(ch);
+      if(i >= 0) have.splice(i,1); else miss.push(ch);
+    }
+    if(miss.length && G.tray.length < G.traySize) return rnd(miss);
+  }
+  /* 同音干扰字：跟目标里某个字同音不同形，逼你看清楚再接 */
+  if(q && Math.random() < .26){
+    const ch = q.w[(Math.random()*q.w.length)|0];
+    const grp = HOMO[flat((WCHARS[ch]||{}).py)];
+    if(grp && grp.length > 1){
+      const alt = grp[(Math.random()*grp.length)|0];
+      if(alt !== ch && q.w.indexOf(alt) < 0) return alt;
+    }
+  }
+  /* 词语模式：能跟砚里已有的接成别的词的字 */
+  if(G.mode === "word" && Math.random() < .30){
+    const alt = altChar();
+    if(alt) return alt;
+  }
+  return rnd(WPOOL);
+}
+/* 能跟砚里现有的字接成另一个真词的字（给玩家额外出路） */
+function altChar(){
+  if(!G.tray.length || G.tray.length >= G.traySize) return null;
+  const last = G.tray[G.tray.length-1], first = G.tray[0];
+  const out = [];
+  for(const w of WORDLIST){
+    if(w[0] === last) out.push(w[1]);
+    else if(w[1] === first) out.push(w[0]);
+    if(out.length > 40) break;
+  }
+  return out.length ? rnd(out) : null;
+}
+function spawnTile(){
+  const tier = pickTier();
+  let part = null;
+  if(G.whole){
+    part = spawnWhole();
+  }else{
+    if(Math.random() < .50) part = wordPart();
+    if(!part && Math.random() < G.L.mercy) part = needed(tier);
+    if(!part){
+      const pool = G.byt[tier].length ? G.byt[tier] : G.set.chars;
+      part = rnd(rnd(pool).p);
+    }
+  }
+  const co = G.whole ? WCHARS[part] : null;
+  const rare = G.whole ? (co ? co.s>=13 : false)
+                       : (!!(COMP[part] && COMP[part].s>=7) || tier===3);
+  G.tiles.push({
+    x: 26 + Math.random()*(W-52), y: TOPH-10,
+    vy: (78 + Math.random()*38) * G.L.spd * HSC,
+    vx: (Math.random()-.5)*26,
+    p: part, rare, whole: G.whole?1:0,
+    rot:(Math.random()-.5)*(G.whole?.16:.3), spin:(Math.random()-.5)*(G.whole?.3:.6),
+    r: G.whole?22:19,
+  });
+}
+function spawnItem(){
+  let r = Math.random() * ITEMW, it = ITEMS[0];
+  for(const x of ITEMS){ r -= x.w; if(r <= 0){ it = x; break; } }
+  G.items.push({
+    x: 28 + Math.random()*(W-56), y: TOPH-8,
+    vy: (70 + Math.random()*26) * G.L.spd * HSC, vx: (Math.random()-.5)*30,
+    it, rot:0, r:16,
+  });
+}
+function useItem(it){
+  switch(it.g){
+    case "砚": { const d = setSlots(G.traySize+1);
+      flo(G.px, G.catchY-56, d?"砚台宽了一格":"砚台到头了", CO.ok, 1); break; }
+    case "裂": { const d = setSlots(G.traySize-1);
+      flo(G.px, G.catchY-56, d?"砚台裂了一格":"砚台已是最窄", CO.red, 1); break; }
+    case "墨": heal(12); flo(G.px, G.catchY-56, "补墨 +12", CO.ok, 1); break;
+    case "镇": G.slow = 6; flo(G.px, G.catchY-56, "镇纸：落字变慢", CO.ok, 1); break;
+    case "朱": G.dbl = 1; flo(G.px, G.catchY-56, "朱笔：下一个词双倍", CO.gold, 1); break;
+    case "典": {
+      let got = "";
+      if(G.quest && G.tray.length < G.traySize){
+        const have = G.tray.slice();
+        for(const ch of G.quest.w){
+          const i = have.indexOf(ch);
+          if(i>=0) have.splice(i,1); else { got = ch; break; }
+        }
+      }
+      if(got){ G.tray.push(got); flo(G.px, G.catchY-56, "翻典得「"+got+"」", CO.ok, 1); paint(); }
+      else flo(G.px, G.catchY-56, "典里没写", CO.ink2, 0);
+      break; }
+    case "漏": G.questT += 8; flo(G.px, G.catchY-56, "更漏 +8 秒", CO.ok, 1); break;
+    case "污": {
+      if(G.tray.length){ G.smear = (Math.random()*G.tray.length)|0; G.smearT = 4;
+        flo(G.px, G.catchY-56, "糊住一格", CO.red, 1); }
+      else { hurt(4, "墨污"); }
+      break; }
+  }
+  AU.tone(it.good ? 880 : 260, .18, it.good?"sine":"sawtooth", .2, it.good?1320:170);
+  hud();
+}
+function spawnSha(){
+  G.shas.push({
+    x: 30 + Math.random()*(W-60), y: TOPH-6,
+    vy: (112+Math.random()*40)*G.L.spd*HSC, vx:(Math.random()-.5)*40,
+    g: rnd(SHA), r:18, rot:0,
+  });
+}
+
+/* ---------- 9. 粒子 / 飘字 ---------- */
+function splash(x,y,col,n,pw){
+  if(RM) n = Math.min(n,4);
+  for(let i=0;i<n;i++){
+    const a = Math.random()*Math.PI*2, v = 40+Math.random()*(pw||130);
+    G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-30,r:1.4+Math.random()*3.4,life:1,col});
+  }
+}
+function flo(x,y,txt,col,big){
+  G.floats.push({x,y,txt,col,life:1,big:big||0});
+}
+
+/* ---------- 10. 接 / 拼 / 射 ---------- */
+function tryCatch(ti){
+  G.tray.push(ti.p);
+  AU.pick(ti.rare);
+  splash(ti.x,ti.y,ti.rare?CO.gold:CO.ink,7,60);
+  paint();
+}
+function cast(){
+  if(!G||G.over||!G.started||G.paused) return;
+  if(!G.tray.length) return;
+  const pick = bestPick();
+  const m = pick && pick.m;
+  if(!m){
+    G.wrongs++; G.combo = 0; G.prev = ""; G.recent = [];
+    AU.wrong();
+    hurt(G.whole?6:8, G.whole?"不成词":"讹字");
+    const bad = G.tray.join("");
+    splash(G.px, G.catchY-20, CO.red, 20, 170);
+    flo(G.px, G.catchY-46, (G.whole?"不成词「":"讹字「")+bad+"」", CO.red, 1);
+    G.tray = []; G.shake = Math.max(G.shake,9); paint(); return;
+  }
+  /* 命中 */
+  G.combo++; G.best = Math.max(G.best,G.combo);
+  if(pick.whole){ m.p.forEach(c=>{ const o = CHARS.find(x=>x.c===c); if(o) G.made.push(o); }); }
+  else G.made.push(m);
+  const wx = WX[m.el];
+  const sw = G.noShield>0 ? "" : WX[G.shield];
+  let mult = 1, tagE = "";
+  if(wx && sw){
+    if(KE[wx]===sw){ mult = 1.6; tagE="克"; }
+    else if(KE[sw]===wx){ mult = .6; tagE="被克"; }
+  }
+  if(m.el==="金" && mult<1){ mult = 1; tagE="破"; }        /* 刃：破相克 */
+  if(m.el==="无") mult *= 1.15;                              /* 拙 */
+  const tierB = m.t===3 ? 1.7 : m.t===2 ? 1.3 : 1;
+  let dmg = m.s * tierB * mult * (1 + Math.min(G.combo-1,5)*.08) * (G.chant?1.5:1);
+  if(pick.whole) dmg *= 0.6;                                   /* 整字笔画多，压一下 */
+  if(G.dbl){ dmg *= 2; G.dbl = 0; flo(G.px, G.catchY-120, "朱笔双倍", CO.gold, 1); }
+  let crit = 0;
+  if(m.el==="锐" && Math.random()<.3){ dmg *= 2; crit = 1; }
+  G.chant = 0;
+
+  /* —— 连词：上一个字 + 这个字凑成一个真词 —— */
+  let gotWord = pick.whole ? "" : pairWith(m.c);
+  if(gotWord){
+    dmg *= 1.8; G.words.push(gotWord); heal(3);
+    G.recent = G.recent.filter(x=>x !== gotWord[0]);       /* 用过的不再复用 */
+    AU.wordS(); TTS.say(gotWord, 1);
+    flo(G.px, G.catchY-74, "连词「"+gotWord+"」", CO.gold, 1);
+    bigWord(gotWord, CO.gold);
+  }
+  /* —— 整字模式：成词 / 成语 —— */
+  let gotIdiom = null;
+  if(pick.whole){
+    const isW = pick.kind === "word";
+    const onQuest = G.quest && pick.text === G.quest.w;
+    dmg *= onQuest ? (isW ? 2.2 : 3) : (isW ? 1.25 : 1.7);
+    (isW ? G.words : G.idioms).push(pick.text);
+    heal(onQuest ? (isW?5:8) : (isW?2:4));
+    AU.idiomS(); TTS.say(pick.text, 1);
+    bigWord(pick.text, isW ? CO.gold : CO.red);
+    flo(G.px, G.catchY-96,
+        (onQuest?"★ ":"")+(isW?"成词「":"成语「")+pick.text+"」", isW?CO.gold:CO.red, 1);
+    if(onQuest){ gotIdiom = G.quest; G.questDone = isW ? 1.2 : 2.0; nextQuest(); }
+  }
+  G.prev = m.c;
+  if(!pick.whole){ G.recent.push(m.c); if(G.recent.length>3) G.recent.shift(); }
+  dmg = Math.round(dmg);
+  AU.cast(m.el, G.combo);
+  if(!gotWord && !pick.whole) TTS.say(m.c, 2);
+
+  /* 技能 */
+  switch(m.el){
+    case "水": G.shaT += 1.7; G.foeDelay = 1.0; break;
+    case "火": G.burn += 6; G.burnT = 2; break;
+    case "木": heal(6); break;
+    case "土": G.shas.forEach(s=>splash(s.x,s.y,CO.t,10,100)); G.shas=[]; break;
+    case "心": G.noShield = 3; break;
+    case "言": G.chant = 1; break;
+    case "视": G.reveal = 6; break;
+    case "行": G.spdMul = 1.55; G.spdT = 4; break;
+  }
+
+  G.shots.push({x:G.px, y:G.catchY-30, vy:-(460+m.s*7)*HSC, c:m.c, el:m.el, dmg, crit, tagE, trail:[]});
+  /* 只用掉参与成字 / 成词的格子，余下的留在砚里 */
+  pick.idx.slice().sort((a,b)=>b-a).forEach(i=>G.tray.splice(i,1));
+  splash(G.px, G.catchY-26, elc(m.el), 14, 120);
+  paint(); quest();
+}
+/* 成语模式：挑一条「有一个字这套能拼出来」的成语，挖掉那个字 */
+const QTIME = {word:18, idiom:31};
+function rollQuest(){
+  if(G.mode === "word"){
+    const w = WORDLIST[(Math.random()*WORDLIST.length)|0];
+    return {kind:"word", w, at:-1, need:"",
+            py:((WCHARS[w[0]]||{}).py||"")+" "+((WCHARS[w[1]]||{}).py||""), d:""};
+  }
+  const it = IDIOMS[(Math.random()*IDIOMS.length)|0];
+  return {kind:"idiom", w:it.w, py:it.py, d:it.d, at:-1, need:""};
+}
+function nextQuest(){
+  if(!G || G.mode === "char"){ if(G) G.quest = null; return; }
+  G.questT = (QTIME[G.mode] || 20) * (G.L.spd < 1 ? 1.25 : G.L.spd > 1.3 ? 0.85 : 1);
+  /* 预告的那个转正，再抽一个新预告 —— 可以提前囤字 */
+  G.quest = G.nextQ || rollQuest();
+  for(let i=0;i<8;i++){
+    G.nextQ = rollQuest();
+    if(G.nextQ.w !== G.quest.w) break;
+  }
+}
+/* 词语模式：挂一个两字词，两个字都要拼出来，按顺序 */
+function bigWord(t, col){ G.bigw = {t, col, life:1.2}; }
+function wipe(){
+  if(!G||G.over||!G.started||G.paused) return;
+  if(G.wipeCd>0 || !G.tray.length) return;
+  /* 整字模式：先拂掉不在目标词里的那个杂字，不然它会一直占着格子 */
+  let wi = G.tray.length - 1;
+  if(G.whole && G.quest){
+    const need = G.quest.w.split("");
+    for(let i=0;i<G.tray.length;i++){
+      const j = need.indexOf(G.tray[i]);
+      if(j < 0){ wi = i; break; }
+      need.splice(j,1);
+    }
+  }
+  const p = G.tray.splice(wi,1)[0];
+  G.wipeCd = .22; AU.wipeS();
+  splash(G.px, G.catchY-24, CO.ink2, 6, 50);
+  flo(G.px, G.catchY-40, "拂「"+p+"」", CO.ink2, 0);
+  paint();
+}
+function hurt(n,why){
+  if(G.over) return;
+  G.hp -= n;
+  G.flash = .22; G.flashC = CO.red;
+  if(n>=5) G.shake = Math.max(G.shake, n*.9);
+  if(why) flo(G.px, G.catchY+28, "−"+n+" "+why, CO.red, 0);
+  if(G.hp<=0){ G.hp=0; finish(0); }
+  hud();
+}
+function heal(n){ G.hp = Math.min(G.maxHp, G.hp+n); hud(); }
+function foeHurt(n){
+  G.foeHp -= n; G.hits++;
+  if(G.foeHp<=0){ G.foeHp=0; finish(1); }
+  hud();
+}
+
+/* ---------- 11. 主循环 ---------- */
+let last = 0, raf = 0;
+function loop(ts){
+  raf = requestAnimationFrame(loop);
+  const dt = Math.min(.05, (ts-last)/1000 || 0); last = ts;
+  if(G && G.started && !G.paused && !G.over) step(dt);
+  draw(dt);
+}
+function step(dt){
+  G.t += dt;
+  if(G.wipeCd>0) G.wipeCd -= dt;
+  if(G.spdT>0){ G.spdT-=dt; if(G.spdT<=0) G.spdMul=1; }
+  if(G.reveal>0) G.reveal-=dt;
+  if(G.noShield>0) G.noShield-=dt;
+  if(G.foeDelay>0) G.foeDelay-=dt;
+  if(G.shake>0) G.shake = Math.max(0, G.shake-dt*22);
+  if(G.bigw){ G.bigw.life -= dt; if(G.bigw.life<=0) G.bigw = null; }
+  if(G.questDone>0){ G.questDone -= dt; if(G.questDone<=0) quest(); }
+  /* 目标限时：到点没接齐，字妖收回去，挨一下 */
+  if(G.quest && G.questDone<=0 && G.questT>0){
+    G.questT -= dt;
+    if(G.questT <= 0){
+      const lost = G.quest.w;
+      G.combo = 0;
+      AU.wrong();
+      flo(W/2, TOPH+40, "「"+lost+"」跑了", CO.red, 1);
+      hurt(G.mode==="idiom"?6:5, "走神");
+      nextQuest(); quest();
+    }
+  }
+  if(G.flash>0) G.flash -= dt;
+
+  /* 灼烧 */
+  if(G.burnT>0 && G.burn>0){
+    const d = G.burn * dt / 2;
+    G.burnT -= dt;
+    G.foeHp -= d;
+    if(G.foeHp<=0){ G.foeHp=0; finish(1); return; }
+    if(Math.random()<dt*14) splash(W/2+(Math.random()-.5)*60, 56+(Math.random()-.5)*30, CO.f, 2, 40);
+    hud();
+    if(G.burnT<=0) G.burn = 0;
+  }
+
+  /* 护体轮换 */
+  G.shieldT -= dt;
+  if(G.shieldT<=0){
+    const ks = ["水","火","木","金","土"].filter(x=>x!==G.shield);
+    G.shield = rnd(ks); G.shieldT = 6 + Math.random()*3;
+  }
+  G.faceT -= dt;
+  if(G.faceT<=0){ G.face = rnd(FOEFACE); G.faceT = 1.1+Math.random()*1.6; }
+
+  /* 移动 */
+  const sp = 470 * G.spdMul;
+  if(G.drag!=null){ G.px += (G.drag - G.px) * Math.min(1, dt*18); }
+  else G.px += G.dir * sp * dt;
+  const half = G.pw/2;
+  G.px = Math.max(half+4, Math.min(W-half-4, G.px));
+
+  /* 生成 */
+  G.spawnT -= dt;
+  if(G.spawnT<=0){ spawnTile(); G.spawnT = G.L.rate * (.72+Math.random()*.6); }
+  G.itemT -= dt;
+  if(G.itemT<=0){ spawnItem(); G.itemT = 7.5 + Math.random()*6; }
+  if(G.slow>0) G.slow -= dt;
+  if(G.smearT>0){ G.smearT -= dt; if(G.smearT<=0) G.smear = -1; }
+  G.shaT -= dt;
+  if(G.shaT<=0){ spawnSha(); G.shaT = (3.1/(G.L.sha*(G.whole?1.1:1))) * (.7+Math.random()*.7); }
+
+  /* 部件下落 */
+  for(let i=G.tiles.length-1;i>=0;i--){
+    const t = G.tiles[i];
+    const sl = G.slow>0 ? .5 : 1;
+    t.y += t.vy*dt*sl; t.x += t.vx*dt*sl; t.rot += t.spin*dt;
+    if(t.x<22||t.x>W-22){ t.vx*=-1; t.x=Math.max(22,Math.min(W-22,t.x)); }
+    if(t.y >= G.catchY-16 && t.y <= G.catchY+22 && Math.abs(t.x-G.px) < half+10){
+      if(G.tray.length < G.traySize){
+        tryCatch(t); G.tiles.splice(i,1); continue;
+      }else if(!t.pass && !t.up){        /* 砚满，弹开一下，提醒你清砚 */
+        t.bonks = (t.bonks||0)+1;
+        if(t.bonks>2){ t.pass = 1; }
+        else{
+          t.up = 1; t.vy = -Math.abs(t.vy)*.5; t.vx = (t.x<G.px?-1:1)*80; AU.full();
+          splash(t.x,t.y,CO.ink2,5,50); flo(t.x,t.y-16,"砚满","--",0);
+        }
+      }
+    }
+    if(t.up && t.y < G.catchY-64){ t.up = 0; t.vy = Math.abs(t.vy)*1.35; }
+    if(t.y > H+28){
+      G.tiles.splice(i,1);
+      /* 整字模式：满天都是你用不上的字，只有漏掉目标词里的字才算失手 */
+      const wanted = !G.whole || (G.quest && G.quest.w.indexOf(t.p) >= 0);
+      if(wanted){
+        G.misses++;
+        if(G.combo>1) flo(t.x, H-26, "断连击", CO.ink2, 0);
+        G.combo = 0; G.prev = ""; G.recent = []; AU.drop();
+        splash(t.x, H-6, CO.ink2, 5, 50);
+        hurt(G.whole ? G.L.drop+1 : G.L.drop, G.whole?"漏字":"漏笔");
+      }else{
+        splash(t.x, H-6, CO.ink2, 2, 24);
+      }
+    }
+  }
+  /* 道具 */
+  const sm = G.slow>0 ? .5 : 1;
+  for(let i=G.items.length-1;i>=0;i--){
+    const o = G.items[i];
+    o.y += o.vy*dt*sm; o.x += o.vx*dt*sm; o.rot += dt*1.6;
+    if(o.x<20||o.x>W-20){ o.vx*=-1; o.x=Math.max(20,Math.min(W-20,o.x)); }
+    if(o.y >= G.catchY-16 && o.y <= G.catchY+22 && Math.abs(o.x-G.px) < half+10){
+      G.items.splice(i,1);
+      splash(o.x, o.y, o.it.good?CO.ok:CO.red, 12, 110);
+      useItem(o.it);
+      continue;
+    }
+    if(o.y > H+28) G.items.splice(i,1);
+  }
+  /* 煞弹 */
+  for(let i=G.shas.length-1;i>=0;i--){
+    const s = G.shas[i];
+    s.y += s.vy*dt; s.x += s.vx*dt; s.rot += dt*2.4;
+    if(s.x<22||s.x>W-22){ s.vx*=-1; s.x=Math.max(22,Math.min(W-22,s.x)); }
+    if(s.y >= G.catchY-16 && s.y <= G.catchY+22 && Math.abs(s.x-G.px) < half+10){
+      G.shas.splice(i,1); G.combo = 0; G.prev = ""; G.recent = []; AU.shaS();
+      splash(s.x, s.y, CO.red, 22, 180);
+      flo(G.px, G.catchY-40, "中「"+s.g+"」", CO.red, 1);
+      if(G.tray.length) G.tray.pop();
+      hurt(12,"中煞"); paint(); continue;
+    }
+    if(s.y > H+28) G.shas.splice(i,1);
+  }
+  /* 字弹 */
+  for(let i=G.shots.length-1;i>=0;i--){
+    const s = G.shots[i];
+    s.trail.push({x:s.x,y:s.y});
+    if(s.trail.length>9) s.trail.shift();
+    s.y += s.vy*dt;
+    /* 字弹撞落煞弹 */
+    for(let j=G.shas.length-1;j>=0;j--){
+      const q=G.shas[j];
+      if(Math.hypot(q.x-s.x,q.y-s.y)<30){ splash(q.x,q.y,elc(s.el),10,90); G.shas.splice(j,1); }
+    }
+    if(s.y < 72){
+      G.shots.splice(i,1);
+      foeHurt(s.dmg); AU.hit(s.crit);
+      G.shake = Math.max(G.shake, s.crit?12:7);
+      splash(W/2+(Math.random()-.5)*40, 60, elc(s.el), s.crit?26:16, 160);
+      const lab = (s.crit?"双倍 ":"") + (s.tagE?s.tagE+" ":"") + "−"+s.dmg;
+      flo(W/2, 86, lab, s.crit?CO.red:elc(s.el), 1);
+    }
+  }
+  /* 粒子 */
+  for(let i=G.parts.length-1;i>=0;i--){
+    const p=G.parts[i];
+    p.vy += 300*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.life -= dt*1.5;
+    if(p.life<=0) G.parts.splice(i,1);
+  }
+  for(let i=G.floats.length-1;i>=0;i--){
+    const f=G.floats[i]; f.y -= 26*dt; f.life -= dt*1.05;
+    if(f.life<=0) G.floats.splice(i,1);
+  }
+}
+
+/* ---------- 12. 绘制 ---------- */
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  const sh = G && G.shake>0 ? G.shake : 0;
+  ctx.save();
+  if(sh) ctx.translate((Math.random()-.5)*sh, (Math.random()-.5)*sh);
+  if(!G){ ctx.restore(); return; }
+
+  /* 字妖区底色 */
+  const gr = ctx.createLinearGradient(0,0,0,TOPH);
+  gr.addColorStop(0, CO.foe); gr.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.globalAlpha = .9; ctx.fillStyle = gr; ctx.fillRect(0,0,W,TOPH); ctx.globalAlpha = 1;
+
+  /* 字妖本体 */
+  const cxm = W/2, cym = 56;
+  const pulse = 1 + Math.sin(G.t*2.4)*.03;
+  const hpR = G.foeHp/G.foeMaxHp;
+  ctx.save(); ctx.translate(cxm,cym); ctx.scale(pulse,pulse);
+  /* 墨团 */
+  ctx.fillStyle = CO.ink; ctx.globalAlpha = .92;
+  ctx.beginPath();
+  for(let a=0;a<Math.PI*2;a+=Math.PI/14){
+    const r = 40 + Math.sin(a*3+G.t*1.6)*5 + Math.sin(a*5-G.t)*3;
+    const x=Math.cos(a)*r*1.25, y=Math.sin(a)*r*.82;
+    a===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
+  /* 脸 = 一个生僻字 */
+  ctx.font = '600 44px "Ma Shan Zheng","Noto Serif SC","Songti SC",SimSun,serif';
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillStyle = CO.paper;
+  ctx.fillText(G.face, 0, 2);
+  ctx.restore();
+
+  /* 护体环 */
+  const shEl = G.noShield>0 ? null : G.shield;
+  ctx.save(); ctx.translate(cxm,cym);
+  if(shEl){
+    const c = elc(shEl);
+    ctx.strokeStyle = c; ctx.lineWidth = 2.4; ctx.globalAlpha = .55 + Math.sin(G.t*3)*.15;
+    ctx.setLineDash([9,7]); ctx.lineDashOffset = -G.t*26;
+    ctx.beginPath(); ctx.ellipse(0,0,62,46,0,0,Math.PI*2); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha=1;
+    ctx.font='600 17px "Noto Serif SC","Songti SC",SimSun,serif'; ctx.fillStyle=c;
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText(shEl, 0, -52);
+    ctx.font='400 9px "Noto Serif SC","Songti SC",SimSun,serif'; ctx.globalAlpha=.7;
+    ctx.fillText("护体", 0, -40); ctx.globalAlpha=1;
+  }else{
+    ctx.font='400 10px "Noto Serif SC","Songti SC",SimSun,serif'; ctx.fillStyle=CO.red;
+    ctx.textAlign="center"; ctx.fillText("护体已破", 0, -48);
+  }
+  ctx.restore();
+  /* 字妖血条弧 */
+  ctx.save(); ctx.translate(cxm,cym);
+  ctx.strokeStyle = CO.rule; ctx.lineWidth=3; ctx.globalAlpha=.4;
+  ctx.beginPath(); ctx.arc(0,0,74,Math.PI*.18,Math.PI*.82); ctx.stroke();
+  ctx.globalAlpha=1; ctx.strokeStyle = CO.red; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.arc(0,0,74,Math.PI*.82-Math.PI*.64*hpR,Math.PI*.82); ctx.stroke();
+  ctx.restore();
+
+  /* 分界线 */
+  ctx.strokeStyle = CO.rule; ctx.globalAlpha=.6; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(0,TOPH); ctx.lineTo(W,TOPH); ctx.stroke(); ctx.globalAlpha=1;
+
+  /* 煞弹 */
+  for(const s of G.shas){
+    ctx.save(); ctx.translate(s.x,s.y); ctx.rotate(s.rot);
+    ctx.fillStyle = CO.ink;
+    ctx.beginPath();
+    for(let i=0;i<11;i++){
+      const a = i/11*Math.PI*2, r = i%2? 11:21;
+      const x=Math.cos(a)*r,y=Math.sin(a)*r;
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.rotate(-s.rot);
+    ctx.font='900 17px "Noto Serif SC","Songti SC",SimSun,serif'; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillStyle = CO.red2; ctx.fillText(s.g,0,1);
+    ctx.restore();
+  }
+
+  /* 道具 */
+  for(const o of G.items){
+    const c = o.it.good ? CO.ok : CO.red;
+    ctx.save(); ctx.translate(o.x,o.y);
+    ctx.fillStyle = CO.paper; ctx.strokeStyle = c; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0,0,o.r,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.globalAlpha = .15; ctx.fillStyle = c;
+    ctx.beginPath(); ctx.arc(0,0,o.r,0,Math.PI*2); ctx.fill();
+    ctx.globalAlpha = 1;
+    /* 好的顺时针慢转，坏的逆时针快转，远远就能分辨 */
+    ctx.rotate(o.it.good ? o.rot*.3 : -o.rot*.9);
+    ctx.font='600 17px "Noto Serif SC","Songti SC",SimSun,serif';
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillStyle = c; ctx.fillText(o.it.g, 0, 1);
+    ctx.restore();
+  }
+  /* 落下的部件 */
+  const needHint = G.L.hF || G.reveal>0;
+  const nextWant = needHint ? wantSet() : null;
+  for(const t of G.tiles){
+    const want = nextWant && nextWant.has(t.p);
+    ctx.save(); ctx.translate(t.x,t.y); ctx.rotate(t.rot);
+    ctx.fillStyle = CO.paper;
+    ctx.strokeStyle = want ? CO.ok : (t.rare ? CO.gold : CO.rule);
+    ctx.lineWidth = want ? 2.4 : 1.4;
+    rrect(-t.r,-t.r,t.r*2,t.r*2,4); ctx.fill(); ctx.stroke();
+    if(want){ ctx.globalAlpha=.14; ctx.fillStyle=CO.ok; rrect(-t.r,-t.r,t.r*2,t.r*2,4); ctx.fill(); ctx.globalAlpha=1; }
+    ctx.font = t.whole ? '400 29px "Ma Shan Zheng","Songti SC",SimSun,serif'
+                       : '600 22px "Noto Serif SC","Songti SC",SimSun,serif';
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillStyle = t.rare ? CO.gold : CO.ink;
+    ctx.fillText(t.p, 0, t.whole?2:1);
+    ctx.restore();
+  }
+
+  /* 字弹 */
+  for(const s of G.shots){
+    const c = elc(s.el);
+    s.trail.forEach((p,i)=>{
+      ctx.globalAlpha = (i/s.trail.length)*.42;
+      ctx.fillStyle = c; ctx.beginPath();
+      ctx.arc(p.x,p.y, 4+i*1.5, 0, Math.PI*2); ctx.fill();
+    });
+    ctx.globalAlpha=1;
+    ctx.save(); ctx.translate(s.x,s.y);
+    ctx.font='400 42px "Ma Shan Zheng","Noto Serif SC","Songti SC",SimSun,serif';
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.shadowColor = c; ctx.shadowBlur = RM?0:16;
+    ctx.fillStyle = CO.ink; ctx.fillText(s.c,0,0);
+    ctx.shadowBlur = 0;
+    ctx.restore();
+  }
+
+  /* 粒子 */
+  for(const p of G.parts){
+    ctx.globalAlpha = Math.max(0,p.life);
+    ctx.fillStyle = p.col;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+
+  /* 砚台 */
+  const half = G.pw/2, by = G.catchY;
+  ctx.save();
+  /* 接线 */
+  ctx.strokeStyle = CO.ok; ctx.globalAlpha = .22; ctx.lineWidth=1;
+  ctx.setLineDash([4,5]); ctx.beginPath(); ctx.moveTo(0,by); ctx.lineTo(W,by); ctx.stroke();
+  ctx.setLineDash([]); ctx.globalAlpha=1;
+  /* 托盘 */
+  const bp = bestPick(); const pv = bp && bp.m;
+  ctx.fillStyle = CO.ink;
+  rrect(G.px-half, by, G.pw, 16, 5); ctx.fill();
+  ctx.fillStyle = CO.paper2;
+  rrect(G.px-half+6, by+3, G.pw-12, 7, 3); ctx.fill();
+  /* 格子 */
+  for(let i=0;i<G.traySize;i++){
+    const sx = G.px - half + 10 + i*((G.pw-20)/G.traySize);
+    const sw = (G.pw-20)/G.traySize - 4;
+    const p = G.tray[i];
+    const smeared = (G.smear === i);
+    const inPick = !smeared && bp && bp.idx.indexOf(i)>=0 && (G.L.hT || G.reveal>0);
+    const pr = p ? (G.whole ? ((WCHARS[p]||{}).s>=13) : (COMP[p]&&COMP[p].s>=7)) : false;
+    ctx.strokeStyle = p ? (inPick?CO.ok:(pr?CO.gold:CO.ink)) : CO.rule;
+    ctx.lineWidth = inPick ? 2.2 : 1.2; ctx.fillStyle = p ? CO.paper : "rgba(0,0,0,0)";
+    rrect(sx, by-sw-5, sw, sw, 3);
+    if(p) ctx.fill();
+    ctx.stroke();
+    if(p){
+      ctx.font = (G.whole?'400 ':'600 ')+Math.round(sw*(G.whole?.82:.72))+'px "'+(G.whole?'Ma Shan Zheng':'Noto Serif SC')+'","Songti SC",SimSun,serif';
+      ctx.textAlign="center"; ctx.textBaseline="middle";
+      ctx.fillStyle = smeared ? CO.red : (inPick?CO.ok:(pr?CO.gold:CO.ink));
+      ctx.fillText(smeared ? "✱" : p, sx+sw/2, by-sw/2-5);
+    }
+  }
+  /* 可成字光环 */
+  if(pv && (G.L.hT || G.reveal>0)){
+    ctx.globalAlpha = .5+Math.sin(G.t*7)*.3;
+    ctx.strokeStyle = CO.ok; ctx.lineWidth = 2.4;
+    rrect(G.px-half-4, by-44, G.pw+8, 62, 7); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  if(pv && (G.L.hC || G.reveal>0)){
+    ctx.font='400 '+(G.whole?21:30)+'px "Ma Shan Zheng","Noto Serif SC","Songti SC",SimSun,serif';
+    ctx.textAlign="center"; ctx.textBaseline="bottom";
+    ctx.fillStyle = CO.ok;
+    ctx.fillText(pv.c, G.px, by-50);
+    ctx.font='400 9px "Noto Serif SC","Songti SC",SimSun,serif';
+    ctx.fillStyle = elc(pv.el);
+    const pyv = G.whole ? "" : (PYMAP[pv.c] || "");
+    ctx.fillText(pv.el+"·"+SKILL[pv.el].n+(pyv?"  "+pyv:""), G.px, by-38);
+  }
+  ctx.restore();
+
+  /* 飘字 */
+  for(const f of G.floats){
+    ctx.globalAlpha = Math.min(1,f.life*1.6);
+    ctx.font = (f.big?'600 16px':'400 12px')+' "Noto Serif SC","Songti SC",SimSun,serif';
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillStyle = f.col==="--"?CO.ink2:f.col;
+    ctx.fillText(f.txt, Math.max(40,Math.min(W-40,f.x)), f.y);
+  }
+  ctx.globalAlpha=1;
+
+  /* 连击 */
+  if(G.combo>1){
+    ctx.font='400 11px "Noto Serif SC","Songti SC",SimSun,serif'; ctx.textAlign="right"; ctx.textBaseline="top";
+    ctx.fillStyle = CO.red; ctx.globalAlpha=.85;
+    ctx.fillText("连 "+G.combo+" 字　×"+(1+Math.min(G.combo-1,5)*.08).toFixed(2), W-8, TOPH+6);
+    ctx.globalAlpha=1;
+  }
+  /* buff 行 */
+  const bf=[];
+  if(G.chant) bf.push("诵");
+  if(G.reveal>0) bf.push("瞰");
+  if(G.spdT>0) bf.push("疾");
+  if(G.burnT>0) bf.push("焰");
+  if(G.noShield>0) bf.push("魂");
+  if(bf.length){
+    ctx.font='400 11px "Noto Serif SC","Songti SC",SimSun,serif'; ctx.textAlign="left"; ctx.textBaseline="top";
+    ctx.fillStyle=CO.gold; ctx.fillText(bf.join(" "), 8, TOPH+6);
+  }
+
+  /* 连词 / 成语 的大字 */
+  if(G.bigw && G.bigw.life>0){
+    const b = G.bigw, k = 1 - b.life/1.2;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, b.life*1.4);
+    ctx.font = '400 '+Math.round(40+k*16)+'px "Ma Shan Zheng","Songti SC",SimSun,serif';
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillStyle = b.col || CO.gold;
+    ctx.fillText(b.t, W/2, H*0.42 - k*30);
+    ctx.restore();
+  }
+  /* 暂停 */
+  if(G.paused && G.started && !G.over){
+    ctx.globalAlpha=.82; ctx.fillStyle=CO.paper; ctx.fillRect(0,0,W,H); ctx.globalAlpha=1;
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.font='400 46px "Ma Shan Zheng","Noto Serif SC","Songti SC",SimSun,serif'; ctx.fillStyle=CO.ink;
+    ctx.fillText("歇", W/2, H/2-14);
+    ctx.font='400 12px "Noto Serif SC","Songti SC",SimSun,serif'; ctx.fillStyle=CO.ink2;
+    ctx.fillText("按 P 或点一下继续", W/2, H/2+22);
+  }
+  /* 受击闪白 */
+  if(G.flash>0){
+    ctx.globalAlpha = G.flash*.9; ctx.fillStyle = G.flashC;
+    ctx.fillRect(0,0,W,H); ctx.globalAlpha=1;
+  }
+  ctx.restore();
+}
+function rrect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+/* ---- 子集匹配：砚里任意几格凑成字都算 ---- */
+function subsets(n){            /* [[0],[1],[0,1],...] 1..n */
+  const out=[];
+  for(let m=1;m<(1<<n);m++){ const a=[]; for(let i=0;i<n;i++) if(m&(1<<i)) a.push(i); out.push(a); }
+  return out;
+}
+function elMult(el){
+  const wx = WX[el], sw = G.noShield>0 ? "" : WX[G.shield];
+  let mult = 1;
+  if(wx && sw){
+    if(KE[wx]===sw) mult = 1.6;
+    else if(KE[sw]===wx) mult = .6;
+  }
+  if(el==="金" && mult<1) mult = 1;
+  if(el==="无") mult *= 1.15;
+  return mult;
+}
+function pairWith(c){            /* 最近几个字里，谁能和 c 接成词 */
+  if(!G.recent) return "";
+  for(let i=G.recent.length-1;i>=0;i--){
+    const w = G.recent[i] + c;
+    if(WORDS.has(w)) return w;
+  }
+  return "";
+}
+function score(m){
+  let v = m.s * (m.t===3?1.7:m.t===2?1.3:1) * elMult(m.el);
+  if(pairWith(m.c)) v *= 1.8;                              /* 连词 */
+  if(G.quest && m.c === G.quest.need) v *= 5;              /* 目标字优先 */
+  return v;
+}
+/* 砚里能凑出的最好的一个字 */
+/* 整字模式：砚里按顺序取连续一段，看是不是真词 / 真成语 */
+function perms(a){
+  if(a.length<=1) return [a];
+  const out=[];
+  for(let i=0;i<a.length;i++){
+    const rest=a.slice(0,i).concat(a.slice(i+1));
+    for(const r of perms(rest)) out.push([a[i]].concat(r));
+  }
+  return out;
+}
+function bestPickWhole(){
+  const tr = G.tray;
+  if(G.smear>=0) return null;        /* 砚格糊住时拼不了 */
+  if(tr.length < 2) return null;
+  let best = null;
+  /* 砚里任取几格，顺序随便排，能排成真词 / 真成语就算 */
+  const want = G.mode === "idiom" ? 4 : 2;   /* 成语模式只认成语，否则二字词会一直抢格子 */
+  for(const idx of subsets(tr.length)){
+    const n = idx.length;
+    if(n !== want) continue;
+    const chars = idx.map(i=>tr[i]);
+    let text = null;
+    for(const pm of perms(chars)){
+      const t = pm.join("");
+      if(n===2 ? WORDS.has(t) : IDIOMSET.has(t)){ text = t; break; }
+    }
+    if(!text) continue;
+    const chs = chars.map(c=>WCHARS[c]).filter(Boolean);
+    if(chs.length !== n) continue;
+    const strokes = chs.reduce((x,o)=>x+o.s, 0);
+    const tier = Math.max.apply(null, chs.map(o=>o.t));
+    const el = chs[0].el;
+    const kind = n===2 ? "word" : "idiom";
+    let v = strokes * (tier===3?1.5:tier===2?1.2:1) * elMult(el) * (kind==="idiom"?1.9:1);
+    if(G.quest && text === G.quest.w) v *= 3;
+    if(!best || v > best.v)
+      best = {whole:1, kind, text, idx:idx.slice(), v, el, strokes, tier,
+              m:{c:text, el, s:strokes, t:tier, p:chars}};
+  }
+  return best;
+}
+function bestPick(){
+  if(G.whole) return bestPickWhole();
+  if(G.smear>=0) return null;
+  const tr = G.tray; if(!tr.length) return null;
+  let best = null;
+  for(const idx of subsets(tr.length)){
+    const m = MAP[key(idx.map(i=>tr[i]))];
+    if(!m) continue;
+    const v = score(m) + idx.length*.01;
+    if(!best || v > best.v) best = {m, idx, v};
+  }
+  return best;
+}
+/* 哪些落下的部件能跟手上的拼成字（高亮用） */
+function wantSet(){
+  const s = new Set();
+  const tr = G.tray;
+  if(tr.length >= G.traySize) return s;
+  if(G.whole){
+    /* 目标词/成语里还缺的字 */
+    if(G.quest){
+      const have = tr.slice();
+      for(const ch of G.quest.w){
+        const i = have.indexOf(ch);
+        if(i>=0) have.splice(i,1); else s.add(ch);
+      }
+    }
+    /* 以及能跟砚里现有的接成别的词的字 */
+    if(tr.length){
+      const last = tr[tr.length-1], first = tr[0];
+      for(const o of G.set.chars){
+        if(WORDS.has(last + o.c) || WORDS.has(o.c + first)) s.add(o.c);
+      }
+    }
+    return s;
+  }
+  const subs = [[]].concat(subsets(tr.length));
+  for(const o of G.set.chars){
+    for(const idx of subs){
+      if(o.p.length !== idx.length+1) continue;
+      const pool = o.p.slice(); let ok = true;
+      for(const i of idx){ const j = pool.indexOf(tr[i]); if(j<0){ok=false;break;} pool.splice(j,1); }
+      if(ok && pool.length===1) s.add(pool[0]);
+    }
+  }
+  return s;
+}
+
+/* ---------- 13. HUD ---------- */
+function hud(){
+  if(!G) return;
+  document.getElementById("hpf").style.width = (G.hp/G.maxHp*100)+"%";
+  document.getElementById("ffF").style.width = (Math.max(0,G.foeHp)/G.foeMaxHp*100)+"%";
+  document.getElementById("hpN").textContent = Math.round(G.hp)+" / "+G.maxHp;
+  document.getElementById("ffN").textContent = Math.max(0,Math.round(G.foeHp))+" / "+G.foeMaxHp;
+  document.getElementById("lvtag").textContent = G.L.n+"　生僻 "+Math.round(G.L.rare*100)+"%";
+}
+function paint(){
+  if(!G) return;
+  const el = document.getElementById("tray");
+  const bp = bestPick(); const pv = bp && bp.m;
+  let h = "<b>"+(G.whole?"砚中·整字":"砚中")+"</b>";
+  for(let i=0;i<G.traySize;i++){
+    const p = G.tray[i];
+    const hit = bp && bp.idx.indexOf(i)>=0 && (G.L.hT || G.reveal>0);
+    const rr2 = p ? (G.whole ? ((WCHARS[p]||{}).s>=13) : (COMP[p]&&COMP[p].s>=7)) : false;
+    h += p ? '<span class="chip'+(hit?' pick':(rr2?' rare':''))+'">'+p+"</span>"
+           : '<span class="chip empty">空</span>';
+  }
+  if(pv && (G.L.hC || G.reveal>0)){
+    h += '<span class="pv">'+pv.c+"</span>";
+    if(PYMAP[pv.c]) h += '<span class="pyk">'+PYMAP[pv.c]+"</span>";
+    const pw = pairWith(pv.c);
+    if(pw) h += '<span class="pyk" style="color:var(--gold)">连词 '+pw+'</span>';
+    h += '<span class="pv no" style="margin-left:2px">'+pv.el+"·"+SKILL[pv.el].n+"："+SKILL[pv.el].d+"</span>";
+  }else if(pv && G.L.hT){
+    h += '<span class="pv">可成字</span>';
+  }else if(G.tray.length){
+    h += '<span class="pv no">—</span>';
+  }
+  el.innerHTML = h;
+}
+
+function quest(){
+  const el = document.getElementById("quest");
+  if(!G || G.mode === "char" || !G.quest){ el.className = "off"; el.innerHTML = ""; return; }
+  const q = G.quest, done = G.questDone > 0;
+  let w = "";
+  const n = q.kind === "word" ? 2 : 4;
+  const have = G.tray.slice();
+  for(let i=0;i<n;i++){
+    const ch = q.w[i], j = have.indexOf(ch);
+    if(done) w += ch;
+    else if(j >= 0){ have.splice(j,1); w += "<u>"+ch+"</u>"; }   /* 已接到 */
+    else w += "<i>"+ch+"</i>";                                    /* 还差 */
+  }
+  el.className = done ? "done" : "";
+  const hint = "";
+  const tl = Math.max(0, G.questT);
+  const tot = (QTIME[G.mode]||20) * (G.L.spd<1?1.25:G.L.spd>1.3?0.85:1);
+  el.innerHTML = '<span class="lab">'+(done?"成了":q.kind==="word"?"接齐这两个字":"接齐这四个字")+'</span>'+
+    (done?"":'<span class="qt"><b style="width:'+Math.round(tl/tot*100)+'%"></b></span>')+
+    '<span class="w">'+w+'</span>'+ hint +
+    '<span class="py">'+q.py+'</span>'+
+    (G.nextQ?'<span class="nx">下一个　'+G.nextQ.w+'</span>':'')+
+    (q.d?'<span class="df">'+q.d+'</span>':'');
+}
+
+/* ---------- 13.5 存档：字卷收集 + 各档最佳 ---------- */
+const SKEY = "jiezi.save.v1";
+let SAVE = {seen:{}, best:{}, plays:0};
+function loadSave(){
+  try{
+    const raw = localStorage.getItem(SKEY);
+    if(raw){
+      const o = JSON.parse(raw);
+      if(o && typeof o==="object"){
+        SAVE.seen  = (o.seen  && typeof o.seen==="object")  ? o.seen  : {};
+        SAVE.best  = (o.best  && typeof o.best==="object")  ? o.best  : {};
+        SAVE.plays = typeof o.plays==="number" ? o.plays : 0;
+        if(o.opt && typeof o.opt==="object"){
+          AU.on = o.opt.s !== 0;
+          TTS.mode = (o.opt.t===0||o.opt.t===1||o.opt.t===2) ? o.opt.t : 2;
+        }
+      }
+    }
+  }catch(e){ SAVE = {seen:{}, best:{}, plays:0}; }
+}
+function saveNow(){ try{ localStorage.setItem(SKEY, JSON.stringify(SAVE)); }catch(e){} }
+function collected(){ return CHARS.filter(o=>SAVE.seen[o.c]).length; }
+function recordRun(){
+  let fresh = 0;
+  G.made.forEach(m=>{ if(!SAVE.seen[m.c]) fresh++; SAVE.seen[m.c] = (SAVE.seen[m.c]||0)+1; });
+  SAVE.plays++;
+  const k = String(G.li), b = SAVE.best[k] || {win:0, t:0, made:0, combo:0};
+  if(G.win && (!b.win || G.t < b.t)) b.t = G.t;
+  b.win = b.win || (G.win?1:0);
+  b.made  = Math.max(b.made||0,  G.made.length);
+  b.combo = Math.max(b.combo||0, G.best);
+  SAVE.best[k] = b;
+  saveNow();
+  return fresh;
+}
+
+/* ---------- 14. 画面：开场 / 字卷 / 结算 ---------- */
+const veil = document.getElementById("veil");
+function title(){
+  if(raf) { /* keep looping for idle draw */ }
+  veil.classList.remove("off");
+  veil.innerHTML =
+    '<h2>接字斩妖</h2>'+
+    '<p>字妖在上头把偏旁一个个掷下来。拖动或按方向键移砚去接，砚里攒满三格以内，'+
+    '按<b>落笔</b>拼成一个真字——字就化成兵器打回去。<br>'+
+    '漏掉偏旁要掉血<b>并且断连击</b>，<b>拼出讹字</b>掉八滴，被黑乎乎的<b>煞弹</b>砸中掉十二滴（那个要躲，不要接）。<br>血只靠「木」旁的字回。<br>'+
+    '偏旁决定招式：氵成波、火成焰、钅成刃破护体、忄成魂剥护体。字妖有五行护体，相克打出一点六倍。</p>'+
+    '<div id="modes">'+
+      '<span class="md'+(MODE==="char"?" on":"")+'" data-m="char">单字</span>'+
+      '<span class="md'+(MODE==="word"?" on":"")+'" data-m="word">词语</span>'+
+      '<span class="md'+(MODE==="idiom"?" on":"")+'" data-m="idiom">成语填空</span>'+
+    '</div>'+
+    '<p style="font-size:11px;opacity:.8;margin-top:-4px">'+
+      (MODE==="idiom"
+        ? '掉下来的是整字。限时接齐四个字凑成一句成语，顺序随便。砚台五格，容得下一个杂字。'
+        : MODE==="word"
+        ? '掉下来的是整字。限时接齐两个字凑成一个词，顺序随便。还会掉同音字诓你。'
+        : '掉下来的是偏旁。接偏旁拼成字，字化成兵器。连着两个字刚好成词，算连词。')+
+      '</p>'+
+    '<div id="lvs"></div>'+
+    '<p style="font-size:11px;opacity:.75">难度就是生僻字的比例。往后生僻字越多、落得越快；提示也一级一级收走：先不报字，最后连「哪个部件配得上」都不标了。</p>'+
+    '<div class="items">'+ITEMS.map(it=>
+        '<span class="it '+(it.good?"g":"b")+'"><b>'+it.g+'</b>'+it.d+'</span>').join("")+
+      '<span class="itn">圆的是道具，顺时针转的是好事，逆时针是坏事</span></div>'+
+    '<div class="prog">字卷 <b>'+collected()+' / '+CHARS.length+'</b>'+
+      '　部件 <b>'+Object.keys(COMP).length+'</b>'+
+      (SAVE.plays?'　对局 <b>'+SAVE.plays+'</b>':'')+
+      '　<a href="#" id="tCodex">翻字卷</a></div>';
+  const box = document.getElementById("lvs");
+  LEVELS.forEach((L,i)=>{
+    const b = document.createElement("button");
+    b.className = "lv";
+    const bb = SAVE.best[String(i)];
+    let rec = "";
+    const rr = Math.round((LVRARE[i]||0)*100);
+    if(bb && bb.win) rec = '<span class="rec">已破・最快 '+bb.t.toFixed(0)+'s</span>';
+    else if(bb) rec = '<span class="rec">最好 '+bb.made+' 字</span>';
+    b.innerHTML = '<span class="n">'+L.n+'</span>'+
+      '<span><span style="font-size:11.5px">生僻约 '+rr+'%</span>'+rec+
+      '<br><span class="d">'+L.d+'</span></span>';
+    b.onclick = ()=>start(i);
+    box.appendChild(b);
+  });
+  document.getElementById("tCodex").onclick = e=>{ e.preventDefault(); codex(); };
+  Array.prototype.forEach.call(veil.querySelectorAll(".md"), el=>{
+    el.onclick = ()=>{ MODE = el.getAttribute("data-m"); title(); };
+  });
+}
+/* 字卷：收过的字显出来，没收过的只给部件，自己猜 */
+const ELNAME = {水:"水",火:"火",木:"木",金:"金",土:"土",心:"心",言:"言",视:"视",锐:"锐",行:"行",无:"拙"};
+const ELORDER = ["水","火","木","金","土","心","言","视","锐","行","无"];
+let cxFilter = "all";
+function codex(){
+  veil.classList.remove("off");
+  const groups = {};
+  CHARS.forEach(o=>{ (groups[o.el] = groups[o.el]||[]).push(o); });
+  let body = "";
+  ELORDER.forEach(e=>{
+    const grp = groups[e]; if(!grp) return;
+    if(cxFilter!=="all" && cxFilter!==e) return;
+    grp.sort((a,b)=>a.t-b.t || a.s-b.s);
+    const got = grp.filter(o=>SAVE.seen[o.c]).length;
+    body += '<div class="cxh"><span style="color:'+elc(e)+'">'+ELNAME[e]+'·'+SKILL[e].n+'</span>　'+got+' / '+grp.length+
+            '　<span style="opacity:.6">'+SKILL[e].d+'</span></div><div class="cxg">';
+    grp.forEach(o=>{
+      const has = !!SAVE.seen[o.c];
+      body += '<span class="cx'+(has?(o.t===3?" got r":" got"):"")+'" title="'+o.p.join("+")+'">'+
+        '<span class="z">'+(has?o.c:"〇")+'</span>'+
+        '<span class="p">'+(has&&PYMAP[o.c]?PYMAP[o.c]:o.p.join(""))+'</span></span>';
+    });
+    body += '</div>';
+  });
+  const tabs = ['<span class="cxt'+(cxFilter==="all"?" on":"")+'" data-e="all">全部</span>'].concat(
+    ELORDER.filter(e=>groups[e]).map(e=>{
+      const g=groups[e], got=g.filter(o=>SAVE.seen[o.c]).length;
+      return '<span class="cxt'+(cxFilter===e?" on":"")+'" data-e="'+e+'">'+ELNAME[e]+' '+got+'/'+g.length+'</span>';
+    })).join("");
+  veil.innerHTML =
+    '<h2>字　卷</h2>'+
+    '<p style="font-size:12px">收过的字留在卷上。没收过的只留部件 —— 拼得出来，它自己会显形。</p>'+
+    '<div class="cxtabs">'+tabs+'</div>'+
+    '<div id="scroll">'+body+'</div>'+
+    '<div class="prog">共 <b>'+collected()+' / '+CHARS.length+'</b></div>'+
+    '<button class="primary mini" id="cxBack">回去</button>';
+  document.getElementById("cxBack").onclick = title;
+  Array.prototype.forEach.call(veil.querySelectorAll(".cxt"), el=>{
+    el.onclick = ()=>{ cxFilter = el.getAttribute("data-e"); codex(); };
+  });
+}
+function start(i, setIdx){
+  newGame(i, setIdx);
+  veil.classList.add("off");
+  G.started = 1;
+  last = performance.now();
+}
+function finish(win){
+  G.over = 1; G.win = win;
+  TTS.stop(); if(win) AU.winS(); else AU.loseS();
+  const fresh = recordRun();
+  const uniq = {};
+  G.made.forEach(m=>{ uniq[m.c] = (uniq[m.c]||0)+1; });
+  const list = Object.keys(uniq).map(c=>{
+    const o = CHARS.find(x=>x.c===c);
+    return '<span style="display:inline-block;margin-right:12px;white-space:nowrap">'+
+      '<span class="z'+(o.t===3?' r':'')+'">'+c+'</span>'+
+      '<span class="p">'+o.p.join("+")+(uniq[c]>1?" ×"+uniq[c]:"")+'</span></span>';
+  }).join("");
+  const rare = G.made.filter(m=>m.t===3).length;
+  veil.classList.remove("off");
+  veil.innerHTML =
+    '<h2 style="color:'+(win?"var(--ok)":"var(--red)")+'">'+(win?"字妖散了":"墨尽人亡")+'</h2>'+
+    '<div class="stats">'+
+      '<span>成字 <b>'+G.made.length+'</b></span>'+
+      '<span>生僻 <b>'+rare+'</b></span>'+
+      '<span>最高连击 <b>'+G.best+'</b></span>'+
+      '<span>讹字 <b>'+G.wrongs+'</b></span>'+
+      '<span>漏笔 <b>'+G.misses+'</b></span>'+
+      '<span>用时 <b>'+G.t.toFixed(0)+'s</b></span>'+
+      (G.traySize!==(G.mode==="idiom"?5:3)?'<span>终局砚格 <b>'+G.traySize+'</b></span>':'')+
+      (G.words.length?'<span>连词 <b>'+G.words.length+'</b></span>':'')+
+      (G.idioms.length?'<span>成语 <b>'+G.idioms.length+'</b></span>':'')+
+    '</div>'+
+    (G.words.length||G.idioms.length
+      ? '<div class="prog" style="line-height:1.8">'+
+        (G.idioms.length?'<span style="color:var(--red)">'+Array.from(new Set(G.idioms)).join("　")+'</span><br>':'')+
+        (G.words.length?'<span style="color:var(--gold)">'+Array.from(new Set(G.words)).join(" ")+'</span>':'')+
+        '</div>' : '')+
+    '<div class="prog">'+(fresh?'新收 <b>'+fresh+'</b> 字　':'')+'字卷 <b>'+collected()+' / '+CHARS.length+'</b></div>'+
+    (list?'<div id="scroll"><div style="font-size:11px;opacity:.7;margin-bottom:4px">—— 字卷 ——</div>'+list+'</div>'
+         :'<p>一个字也没拼成。</p>')+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">'+
+      '<button class="primary mini" id="vAgain">再来一局 '+G.L.n+'</button>'+
+      (win && G.li<LEVELS.length-1 ? '<button class="mini" id="vUp">升一档 '+LEVELS[G.li+1].n+'</button>' : '')+
+      '<button class="mini" id="vMenu">换难度</button>'+
+      '<button class="mini" id="vCx">字卷</button>'+
+    '</div>';
+  document.getElementById("vAgain").onclick = ()=>start(G.li);
+  const up = document.getElementById("vUp"); if(up) up.onclick = ()=>start(G.li+1);
+  document.getElementById("vMenu").onclick = title;
+  document.getElementById("vCx").onclick = codex;
+  hud();
+}
+
+/* ---------- 15. 输入 ---------- */
+const keys = {};
+addEventListener("keydown", e=>{
+  if(e.key===" "||e.key==="Spacebar"){ e.preventDefault(); cast(); return; }
+  const k = e.key.toLowerCase();
+  if(k==="x"||k==="backspace"||k==="shift"){ e.preventDefault(); wipe(); return; }
+  if(k==="p"){ if(G&&G.started&&!G.over){ G.paused=!G.paused; if(!G.paused) last=performance.now(); } return; }
+  if(k==="r"){ if(G) start(G.li); return; }
+  if(k==="arrowleft"||k==="a"){ keys.l=1; e.preventDefault(); }
+  if(k==="arrowright"||k==="d"){ keys.r=1; e.preventDefault(); }
+  if(k==="arrowup"||k==="arrowdown") e.preventDefault();
+  if(G && (keys.l||keys.r)){ G.drag=null; G.dir = (keys.r?1:0)-(keys.l?1:0); }
+});
+addEventListener("keyup", e=>{
+  const k = e.key.toLowerCase();
+  if(k==="arrowleft"||k==="a") keys.l=0;
+  if(k==="arrowright"||k==="d") keys.r=0;
+  if(G) G.dir = (keys.r?1:0)-(keys.l?1:0);
+});
+let pid=null, downX=0, downT=0, moved=0;
+const stage = document.getElementById("stage");
+function px(e){ const r = cv.getBoundingClientRect(); return (e.clientX-r.left)*(W/r.width); }
+stage.addEventListener("pointerdown", e=>{
+  if(!G||!G.started||G.over) return;
+  if(G.paused){ G.paused=0; last=performance.now(); return; }
+  pid = e.pointerId; stage.setPointerCapture(pid);
+  downX = px(e); downT = performance.now(); moved = 0;
+  G.drag = downX; G.dir = 0;
+});
+stage.addEventListener("pointermove", e=>{
+  if(pid!==e.pointerId||!G) return;
+  const x = px(e);
+  if(Math.abs(x-downX)>8) moved = 1;
+  G.drag = x;
+});
+stage.addEventListener("pointerup", e=>{
+  if(pid!==e.pointerId) return;
+  pid = null;
+  if(G) G.drag = null;
+  if(!moved && performance.now()-downT < 320) cast();
+});
+stage.addEventListener("pointercancel", ()=>{ pid=null; if(G) G.drag=null; });
+document.getElementById("bCast").onclick = cast;
+document.getElementById("bWipe").onclick = wipe;
+document.getElementById("bNew").onclick = ()=>title();
+const bSnd = document.getElementById("bSnd"), bTts = document.getElementById("bTts");
+const TTSLAB = ["关","词","全"];
+function syncBtns(){
+  bSnd.textContent = "音效 " + (AU.on?"开":"关");
+  bTts.textContent = TTS.ok ? ("念字 " + TTSLAB[TTS.mode]) : "念字 不支持";
+  bTts.disabled = !TTS.ok;
+}
+bSnd.onclick = ()=>{ AU.on = !AU.on; if(AU.on){ AU.boot(); AU.pick(0); } syncBtns(); saveOpts(); };
+bTts.onclick = ()=>{ TTS.mode = (TTS.mode+1)%3; if(TTS.mode) TTS.say("落笔",1); else TTS.stop(); syncBtns(); saveOpts(); };
+function saveOpts(){ try{ SAVE.opt = {s:AU.on?1:0, t:TTS.mode}; saveNow(); }catch(e){} }
+/* 浏览器要求先有用户动作才能出声 */
+function firstGesture(){ AU.boot(); }
+addEventListener("pointerdown", firstGesture, {once:true});
+addEventListener("keydown", firstGesture, {once:true});
+
+/* ---------- 16. 起 ---------- */
+let ro;
+function boot(){
+  loadSave(); readColors(); fit(); syncBtns();
+  newGame(2); G.started = 0;
+  title();
+  last = performance.now();
+  if(!raf) raf = requestAnimationFrame(loop);
+}
+addEventListener("resize", ()=>{ fit(); });
+
+/* ---------- PWA ----------
+   只在顶层页面注册 SW。itch 把游戏塞在 iframe 里，那里既装不了桌面，
+   也不该留缓存 —— 否则我一更新，玩家还卡在旧版本上。 */
+try{
+  if("serviceWorker" in navigator && window.top === window.self
+     && location.protocol.slice(0,4) === "http"){
+    addEventListener("load", ()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
+  }
+}catch(e){}
+
+/* 安卓/桌面 Chrome 会给安装机会，给就接着；iOS 只能手动「添加到主屏幕」 */
+let IP = null;
+const bIns = document.getElementById("bIns");
+addEventListener("beforeinstallprompt", ev=>{
+  ev.preventDefault(); IP = ev;
+  if(bIns) bIns.style.display = "";
+});
+addEventListener("appinstalled", ()=>{ IP = null; if(bIns) bIns.style.display = "none"; });
+if(bIns) bIns.onclick = ()=>{
+  if(!IP) return;
+  bIns.style.display = "none";
+  try{ IP.prompt(); }catch(e){}
+  IP = null;
+};
+/* quest 条 / 砚台行 / 底栏换行都会改变可用高度，跟着重算一次 */
+try{
+  if(window.ResizeObserver){
+    const ro = new ResizeObserver(()=>{ fit(); });
+    ["quest","tray","pads","foot"].forEach(id=>{ const e=document.getElementById(id); if(e) ro.observe(e); });
+  }
+}catch(e){}
+document.addEventListener("visibilitychange", ()=>{
+  if(document.hidden && G && G.started && !G.over) G.paused = 1;
+  else if(!document.hidden) last = performance.now();
+});
+addEventListener("blur", ()=>{ if(G && G.started && !G.over) G.paused = 1; keys.l=keys.r=0; if(G) G.dir=0; });
+if(window.matchMedia) matchMedia("(prefers-color-scheme:dark)").addEventListener?.("change", readColors);
+const go = ()=>{ try{ boot(); }catch(err){ console.error(err); } };
+if(document.fonts && document.fonts.load){
+  Promise.race([
+    Promise.all([document.fonts.load('400 40px "Ma Shan Zheng"'), document.fonts.load('600 22px "Noto Serif SC"')]),
+    new Promise(r=>setTimeout(r,1400))
+  ]).then(go, go);
+}else go();
+
+/* 热更新保存进度 */
+try{
+  if(window.claude && window.claude.hot){
+    window.claude.hot.snapshot = ()=> G ? {li:G.li} : null;
+    window.claude.hot.ready = s => { if(s && typeof s.li==="number"){ /* 回到同档开场 */ } };
+  }
+}catch(e){}
+</script>
+</body>
+</html>
