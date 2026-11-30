@@ -1328,7 +1328,8 @@ function hud(){
   document.getElementById("ffF").style.width = (Math.max(0,G.foeHp)/G.foeMaxHp*100)+"%";
   document.getElementById("hpN").textContent = Math.round(G.hp)+" / "+G.maxHp;
   document.getElementById("ffN").textContent = Math.max(0,Math.round(G.foeHp))+" / "+G.foeMaxHp;
-  document.getElementById("lvtag").textContent = G.L.n+"　生僻 "+Math.round(G.L.rare*100)+"%";
+  /* 生僻比例在抽到的那一套部件上，LEVELS 里没有这个字段 —— 写 G.L.rare 会得到 NaN */
+  document.getElementById("lvtag").textContent = G.L.n+"　生僻 "+Math.round((G.set?G.set.rare:0)*100)+"%";
 }
 function paint(){
   if(!G) return;
