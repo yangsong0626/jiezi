@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<title>拼字</title>
+<meta name="description" content="偏旁堆在砚池里，划一下换位置，两个偏旁拼成真字就消掉。拼出来的字进字卷，随时回去复习。">
+<meta name="theme-color" content="#f4ece0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15120f" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4ece0; --paper2:#eadfcd; --ink:#1b1714; --ink2:#413731;
+  --rule:#c9bda4; --red:#a8322a; --red2:#c8564a; --gold:#9a7a3e;
+  --ok:#3d6b4f; --bad:#9c3a30;
+  --w:#3f6f94; --f:#b4523a; --m:#4e7d4a; --j:#8d8370; --t:#8a6a44;
+  --tile:#f8f2e7; --shadow:0 2px 0 rgba(27,23,20,.13);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#15120f; --paper2:#1e1a16; --ink:#ece2d2; --ink2:#bdb0a0;
+    --rule:#3a332b; --red:#d9604f; --red2:#e8806f; --gold:#c6a263;
+    --ok:#6fa983; --bad:#d0574a;
+    --w:#79b1d6; --f:#e08a6e; --m:#8cc08a; --j:#cfc5ae; --t:#c9a471;
+    --tile:#241f1a; --shadow:0 2px 0 rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#15120f; --paper2:#1e1a16; --ink:#ece2d2; --ink2:#bdb0a0;
+  --rule:#3a332b; --red:#d9604f; --red2:#e8806f; --gold:#c6a263;
+  --ok:#6fa983; --bad:#d0574a;
+  --w:#79b1d6; --f:#e08a6e; --m:#8cc08a; --j:#cfc5ae; --t:#c9a471;
+  --tile:#241f1a; --shadow:0 2px 0 rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;overscroll-behavior:none}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,"宋体",ui-serif,Georgia,serif;
+  min-height:100svh; display:flex; flex-direction:column; align-items:center;
+  padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  -webkit-user-select:none; user-select:none; touch-action:manipulation;
+}
+#wrap{width:100%;max-width:420px;display:flex;flex-direction:column;gap:7px}
+
+header{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+h1{font-family:"Ma Shan Zheng","Songti SC",SimSun,"宋体",serif;font-weight:400;
+   font-size:clamp(22px,7vw,30px);margin:0;letter-spacing:.1em}
+#lvtag{font-size:12px;color:var(--ink2);letter-spacing:.08em}
+
+/* 墨条：划一次掉一格，拼成字还回来。见底就收摊 */
+#bars{display:flex;flex-direction:column;gap:4px}
+.bar{height:9px;background:var(--paper2);border:1px solid var(--rule);border-radius:2px;overflow:hidden;position:relative}
+.bar>i{display:block;height:100%;transition:width .18s}
+#riseb>i{background:var(--red);opacity:.65}
+.lab{display:flex;justify-content:space-between;font-size:11px;color:var(--ink2);letter-spacing:.06em}
+.lab b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+#combo{color:var(--red);font-weight:600;margin-left:7px}
+#combo.big{font-size:14px}
+
+/* 下一个凑什么 —— 永远挑一个「现在这盘上真能凑出来」的，卡住时有个抓手 */
+#goal{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--ink2);
+      letter-spacing:.08em;height:26px}
+#goal b{font-family:"Ma Shan Zheng","Songti SC",SimSun,serif;font-size:23px;font-weight:400;color:var(--red);line-height:1}
+#goal i{font-style:normal;font-size:10.5px;color:var(--rule)}
+#goal.hit b{animation:gh .5s}
+@keyframes gh{0%{transform:scale(1)}40%{transform:scale(1.5)}100%{transform:scale(1)}}
+
+/* 砚池 */
+#pool{position:relative;background:var(--paper2);border:1px solid var(--rule);border-radius:4px;
+      overflow:hidden;touch-action:none;box-shadow:inset 0 1px 6px rgba(27,23,20,.07)}
+#pool.over{opacity:.55}
+#pool.tight{box-shadow:inset 0 0 0 2px var(--red),inset 0 1px 6px rgba(27,23,20,.07)}
+.ruleline{position:absolute;left:0;right:0;height:1px;background:var(--rule);opacity:.5}
+
+.tl{position:absolute;display:flex;align-items:center;justify-content:center;
+    background:var(--tile);border:1px solid var(--rule);border-radius:3px;
+    font-size:calc(var(--ts) * .58);line-height:1;box-shadow:var(--shadow);
+    transition:transform .13s cubic-bezier(.2,.8,.3,1);will-change:transform}
+.tl.sel{border-color:var(--red);box-shadow:0 0 0 2px var(--red) inset}
+.tl.hint{animation:hint 1.1s ease-in-out infinite}
+@keyframes hint{0%,100%{box-shadow:var(--shadow)}50%{box-shadow:0 0 0 2px var(--gold) inset}}
+.tl.pop{animation:pop .22s ease-out forwards}
+.tl.bad{animation:shake .22s}
+.tl.rise{animation:rise .22s ease-out}
+.el-水{color:var(--w)} .el-火{color:var(--f)} .el-木{color:var(--m)}
+.el-金{color:var(--j)} .el-土{color:var(--t)} .el-无{color:var(--ink)}
+@keyframes pop{to{transform:scale(.3);opacity:0}}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes rise{from{opacity:0}}
+
+/* 成字时那个字飞出来 */
+#fly{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fz{position:absolute;font-family:"Ma Shan Zheng","Songti SC",SimSun,serif;
+    font-size:46px;color:var(--ink);animation:fz 1s ease-out forwards;white-space:nowrap}
+.fz s{display:block;font-family:inherit;font-size:13px;text-decoration:none;color:var(--ink2);text-align:center;letter-spacing:.04em}
+@keyframes fz{0%{opacity:0;transform:translate(-50%,0) scale(.5)}
+              22%{opacity:1;transform:translate(-50%,-14px) scale(1.12)}
+              100%{opacity:0;transform:translate(-50%,-72px) scale(1)}}
+
+#tick{height:18px;font-size:12px;color:var(--ink2);letter-spacing:.05em;
+      display:flex;align-items:center;gap:7px;overflow:hidden;white-space:nowrap}
+#tick b{color:var(--ink);font-family:"Ma Shan Zheng","Songti SC",SimSun,serif;font-size:17px;font-weight:400}
+
+#foot{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+button{font-family:inherit;font-size:14px;padding:11px 6px;border:1px solid var(--ink);
+       background:var(--paper);color:var(--ink);border-radius:3px;cursor:pointer;letter-spacing:.1em;
+       transition:background .12s,transform .06s}
+button:active{transform:translateY(1px)}
+button:hover{background:var(--paper2)}
+button.p{background:var(--ink);color:var(--paper)}
+button.p:hover{background:var(--ink2)}
+button:disabled{opacity:.4;cursor:default}
+.mini{font-size:12px;padding:8px 4px;letter-spacing:.06em}
+
+/* 盖板：开场 / 结算 / 字卷 */
+#veil{position:fixed;inset:0;background:var(--paper);display:flex;align-items:center;justify-content:center;
+      padding:16px;z-index:9;overflow-y:auto}
+#veil.hide{display:none}
+#vbox{width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px}
+#veil h2{font-family:"Ma Shan Zheng","Songti SC",SimSun,serif;font-weight:400;
+         font-size:clamp(24px,8vw,34px);margin:0;letter-spacing:.08em}
+#veil p{margin:0;font-size:13px;line-height:1.75;color:var(--ink2)}
+#veil p b{color:var(--ink)}
+.lv{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid var(--rule);
+    border-radius:3px;cursor:pointer;background:var(--paper)}
+.lv:hover{background:var(--paper2)}
+.lv .n{font-family:"Ma Shan Zheng","Songti SC",SimSun,serif;font-size:19px;width:2.4em;flex:none;color:var(--red)}
+.lv .d{font-size:11.5px;color:var(--ink2);line-height:1.5}
+.lv .d i{font-style:normal;color:var(--ink)}
+
+/* 字卷 */
+#scroll{display:flex;flex-direction:column;gap:9px}
+.grp{border-top:1px solid var(--rule);padding-top:7px}
+.grp>h3{margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.1em;color:var(--ink2)}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:5px}
+.cx{border:1px solid var(--rule);border-radius:3px;padding:5px 4px;text-align:center;background:var(--paper)}
+.cx .z{font-family:"Ma Shan Zheng","Songti SC",SimSun,serif;font-size:22px;line-height:1.15;display:block}
+.cx .y{font-size:10px;color:var(--ink2);letter-spacing:.02em}
+.cx .q{font-size:10px;color:var(--rule);letter-spacing:.14em}
+.cx.no{opacity:.55}
+.cx.no .z{color:var(--rule)}
+
+@media (max-height:720px){ #tick{display:none} .lv .d{display:none} }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header><h1>拼&#8201;字</h1><span id="lvtag">—</span></header>
+
+  <div id="bars">
+    <div class="lab">
+      <span>本局 <b id="mn">0</b> 字<span id="combo"></span></span>
+      <span><b id="scoren">0</b> 分　字卷 <b id="cn">0</b></span>
+    </div>
+    <div class="bar" id="riseb"><i style="width:0%"></i></div>
+    <div id="goal">凑一个 <b>—</b></div>
+  </div>
+
+  <div id="pool"><div id="fly"></div></div>
+  <div id="tick"></div>
+
+  <div id="foot">
+    <button id="bShuf" class="mini">换&#8201;池<br><span style="font-size:10px;color:var(--ink2)">墨 3</span></button>
+    <button id="bScroll" class="mini">字&#8201;卷</button>
+    <button id="bQuit" class="mini">收&#8201;摊</button>
+  </div>
+</div>
+
+<div id="veil"><div id="vbox"></div></div>
+
+<script>
+/* ============================================================
+   拼字 —— 偏旁拼字消除
+   玩法：砚池里堆着偏旁。划一下交换相邻两块，只要换完之后有哪两块
+   挨在一起能拼成真字，就一起消掉，字进字卷。
+   每划一次扣一格墨，拼成一个字还两格 —— 乱划会把墨耗干。
+   ============================================================ */
+
+/* 数据：跟主游戏同一份（CHISE IDS 拆字 + jieba 字频 + 拼音） */
+const COMP_S="丁2无 且5无 二2无 亠2无 交6无 亥6无 人2无 亻2无 今4无 令5无 佥7金 俞9无 儿2无 八2无 其8无 几2行 刀2无 刂2锐 力2锐 勹2无 包5无 匕2锐 匚2无 十2无 占5火 厂2土 厶2无 又2无 口3言 可5言 各6言 合6言 囗3土 土3土 夕3无 女3无 子3无 宀3土 寸3无 少4无 尧6土 山3土 工3无 巴4无 干3无 广3土 心4心 忄3心 戈4锐 户4土 扌3锐 攵4锐 斤4锐 日4火 旦5火 曷9无 月4水 木4木 欠4言 止4行 每7水 比4无 氵3水 火4火 犭3木 王4金 甫7无 甬7水 田5土 由5土 疒5心 白5视 目5视 石5土 示5无 禾5木 立5行 米6木 罒5无 羊6木 羽6行 耳6视 肖7无 舌6言 艮6心 良7木 艹3木 莫10木 虫6木 见4视 讠2言 贝4金 车4行 里7土 钅5金 门3土 阝2土 隹8木 雨8无 非8行 马3木 龙5木";
+const CHAR_S="和禾口1 会人二厶1 时日寸1 们亻门1 对又寸1 主亠土1 可丁口1 分八刀1 多夕夕1 部立口阝1 全人王1 公八厶1 法氵土厶1 动二厶力1 去土厶1 如女口1 现王见1 理王里1 机木几1 好女子1 只口八1 明日月1 从人人1 此止匕1 员口贝1 名夕口1 最日耳又1 间门日1 安宀女1 相木目1 但亻旦1 想木目心1 加力口1 战占戈1 位亻立1 海氵每1 意立日心1 治氵厶口1 数米女攵1 样木羊1 问门口1 把扌巴1 路口止各1 量旦里1 江氵工1 委禾女1 期其月1 回囗口1 汉氵又1 品口口口1 四囗儿1 基其土1 队阝人1 计讠十1 权木又1 话讠舌1 打扌丁1 果日木1 活氵舌1 程禾口王1 府广亻寸1 保亻口木1 河氵可1 接扌立女1 县且厶1 它宀匕1 什亻十1 听口斤1 指扌匕日1 论讠人匕1 取耳又1 技扌十又1 斯其斤1 何亻可1 集隹木1 古十口1 阳阝日1 难又隹1 认讠人1 台厶口1 林木木1 皇白王1 李木子1 众人人人1 该讠亥1 持扌土寸1 始女厶口1 克十口儿1 拉扌立1 思田心1 根木艮1 格木各1 际阝示1 校木交1 字宀子1 则贝刂1 积禾口八1 火八人1 办力八1 夫二人1 支十又1 早日十1 推扌隹1 双又又1 企人止1 标木示1 站立占1 消氵肖1 客宀各1 落艹氵各1 罗罒夕1 护扌户1 食人良1 虽口虫1 村木寸1 跟口止艮1 识讠口八1 宫宀口口1 音立日1 案宀女木1 批扌比1 按扌宀女1 查木旦1 模木莫1 仅亻又1 招扌刀口1 找扌戈1 独犭虫1 脸月佥1 楼木米女1 协十力八1 检木佥1 宗宀示1 章立日十1 注氵亠土1 阿阝可1 抗扌亠几1 坐土人人1 验马佥1 封土土寸1 排扌非1 哥可可1 油氵由1 刻亥刂1 念今心1 云二厶1 沙氵少1 助且力1 闻门耳1 略田各1 限阝艮1 竟立日儿1 香禾日1 差羊工1 树木又寸1 份亻八刀1 草艹日十1 谁讠隹1 核木亥1 辑车口耳1 吧口巴1 谈讠火火1 孩子亥1 洋氵羊1 架力口木1 括扌舌1 昌日日1 胡十口月1 苦艹十口1 担扌旦1 句勹口1 岁山夕1 娘女良1 守宀寸1 宜宀且1 欢又欠1 阵阝车1 销钅肖1 测氵贝刂1 宁宀丁1 宋宀木1 含今口1 啊口阝可1 矿石广1 兄口儿1 险阝佥1 吗口马1 哈口合1 松木八厶1 渐氵车斤1 毕比十1 姑女十口1 伯亻白1 季禾子1 召刀口1 暗日立日1 扩扌广1 移禾夕夕1 诗讠土寸1 喝口曷1 博十甫寸1 固囗十口1 禁木木示1 妈女马1 载戈十车1 附阝亻寸1 软车欠1 雷雨田1 针钅十1 折扌斤1 付亻寸1 肯止月1 库广车1 罢罒土厶1 培土立口1 困囗木1 店广占1 圣又土1 戏又戈1 岩山石1 歌可可欠1 烧火尧1 析木斤1 讨讠寸1 仙亻山1 秋禾火1 姐女且1 麻广木木1 私禾厶1 驻马亠土1 坦土旦1 阴阝月1 床广木1 墓莫土1 庙广由1 售隹口1 怒女又心1 课讠日木1 庄广土1 混氵日比1 奴女又1 童立里1 址土止1 洛氵各1 休亻木1 汇氵匚1 森木木木1 塔土艹合1 拍扌白1 润氵门王1 涓氵口月1 岭山令1 寺土寸1 码石马1 坛土二厶1 伦亻人匕1 挂扌土土1 竞立口儿1 铺钅甫1 抱扌包1 朋月月1 呈口王1 胞月包1 订讠丁1 阻阝且1 梅木每1 柱木亠土1 啦口扌立1 淡氵火火1 捕扌甫1 截戈十隹1 梦木木夕1 伙亻火1 唱口日日1 佳亻土土1 闪门人1 泪氵目1 零雨令1 骂口口马1 汗氵干1 努女又力1 启户口1 阁门各1 倍亻立口1 胆月旦1 抬扌厶口1 闯门马1 苗艹田1 叹口又1 凤几又1 肥月巴1 仁亻二1 辛立十1 敏每攵1 浪氵良1 抽扌由1 荷艹亻可1 湘氵木目1 亩亠田1 皆比白1 桂木土土1 晶日日日1 摸扌莫1 舍人舌1 辞舌立十1 穷宀八力1 杜木土1 闲门木1 侍亻土寸1 灾宀火1 租禾且2 邓又阝2 诏讠刀口2 妙女少2 旨匕日2 阔门氵舌2 吹口欠2 晓日尧2 穴宀八2 粗米且2 炎火火2 肩户月2 枝木十又2 狂犭王2 泊氵白2 估亻十口2 杭木亠几2 哲扌斤口2 偷亻俞2 琴王王今2 炒火少2 稍禾肖2 愈俞心2 吐口土2 呆口木2 撞扌立里2 堆土隹2 曼日罒又2 描扌艹田2 驾力口马2 菌艹囗禾2 肚月土2 扶扌二人2 暂车斤日2 涌氵甬2 邻令阝2 劝又力2 轰车又又2 傅亻甫寸2 昆日比2 棋木其2 详讠羊2 揭扌曷2 娃女土土2 邮由阝2 伐亻戈2 枚木攵2 搭扌艹合2 胶月交2 埋土里2 脏月广土2 浙氵扌斤2 膜月莫2 杆木干2 泡氵包2 咬口交2 漠氵莫2 狠犭艮2 菲艹非2 蛇虫宀匕2 炉火户2 奸女干2 淮氵隹2 脂月匕日2 柴止匕木2 碍石旦寸2 肌月几2 肝月干2 秒禾少2 允厶儿2 胁月力八2 耶耳阝2 艰又艮2 匠匚斤2 柏木白2 拾扌合2 轴车由2 歇曷欠2 肤月二人2 愁禾火心2 扣扌口2 哩口里2 欺其欠2 汪氵王2 胎月厶口2 扯扌止2 滩氵又隹2 砍石欠2 催亻山隹2 欣斤欠2 汝氵女2 咐口亻寸2 阀门亻戈2 宴宀日女2 胃田月2 仔亻子2 贪今贝2 斩车斤2 闷门心2 拓扌石2 扮扌八刀2 砂石少2 啥口人舌2 吕口口2 玛王马2 钦钅欠2 庞广龙2 坝土贝2 葡艹勹甫2 坑土亠几2 碧王白石2 喀口宀各2 旱日干2 惟忄隹2 劫土厶力2 哨口肖2 葛艹曷2 杩木马2 陀阝宀匕2 呵口可2 摊扌又隹2 倡亻日日2 浦氵甫2 煌火白王2 劣少力2 拐扌口力2 枯木十口2 棍木日比2 宙宀由2 吩口八刀2 昭日刀口2 捐扌口月2 淋氵木木2 钉钅丁2 宰宀立十2 翅十又羽2 霖雨木木2 涔氵山今2 铭钅夕口2 旺日王2 沪氵户2 雇户隹2 竭立曷2 屾山山2 棚木月月2 抄扌少2 肢月十又2 瑜王俞2 娶耳又女2 柯木可2 烛火虫2 栽戈十木2 谊讠宀且2 吵口少2 珞王各2 耻耳止2 硅石土土2 崩山月月2 雌止匕隹2 陛阝比土2 汁氵十2 渴氵曷2 掀扌斤欠2 咳口亥2 宠宀龙2 虹虫工2 讼讠八厶2 芯艹心2 旬勹日2 喻口俞2 焚木木火2 铃钅令2 粑米巴2 捏扌日土2 蒲艹氵甫2 驼马宀匕2 匪匚非2 撕扌其斤2 搏扌甫寸2 垄龙土2 旷日广2 募莫力2 啡口非2 仑人匕2 哇口土土2 凰几白王2 歧止十又2 驴马户2 铝钅口口2 桶木甬2 塌土日羽2 咖口力口2 框木匚王2 翔羊羽2 锥钅隹2 怡忄厶口2 灶火土2 硝石肖2 晰日木斤2 庐广户2 谕讠俞2 菩艹立口2 琳王木木2 圭土土2 棵木日木2 锌钅立十2 沦氵人匕2 咕口十口2 搁扌门各2 炕火亠几2 菊艹勹米2 诵讠甬2 灿火山2 摧扌山隹2 怯忄土厶2 梢木肖2 暮莫日2 钊钅刂2 崔山隹2 拢扌龙2 沾氵占2 渝氵俞2 枉木王2 坠阝人土2 棕木宀示2 泣氵立2 胺月宀女2 瞅目禾火2 耸人人耳2 囚囗人2 芷艹止2 沐氵木2 膊月甫寸2 恕女口心2 闽门虫2 坎土欠2 狄犭火2 沽氵十口2 侮亻每2 妾立女2 埔土甫2 揪扌禾火2 荫艹阝月2 桩木广土2 咀口且2 玲王令2 恳艮心2 秃禾几2 垃土立2 挠扌尧2 瞄目艹田2 胳月各2 咒口口几2 涅氵日土2 娟女口月2 扒扌八2 翊立羽2 妓女十又2 郢口王阝2 伽亻力口2 耿耳火2 浇氵尧2 钞钅少2 宵宀肖2 庇广比2 捡扌佥2 拈扌占2 洼氵土土2 捆扌囗木2 岔八刀山2 俭亻佥2 蛙虫土土2 聂耳又又2 骆马各2 苔艹厶口2 厕厂贝刂2 矶石几2 哺口甫2 浊氵虫2 萌艹日月2 焖火门心2 揖扌口耳2 亢亠几2 垦艮土2 佃亻田2 梓木立十2 啪口扌白2 惭忄车斤2 娴女门木2 孢子包2 哉戈十口2 峭山肖2 咯口各3 眯目米3 珂王可3 诲讠每3 钥钅月3 肘月寸3 嘶口其斤3 榻木日羽3 侣亻口口3 趾口止止3 吭口亠几3 翘尧羽3 渣氵木旦3 娌女里3 闺门土土3 茸艹耳3 晦日每3 蓦莫马3 渭氵田月3 铀钅由3 茄艹力口3 蕾艹雨田3 扛扌工3 苟艹勹口3 俏亻肖3 稚禾隹3 毗田比3 倭亻禾女3 楷木比白3 杠木工3 妒女户3 孜子攵3 沁氵心3 侈亻夕夕3 噶口艹曷3 芭艹巴3 娑氵少女3 胧月龙3 琅王良3 洽氵合3 圻土斤3 蒜艹示示3 寞宀莫3 腮月田心3 聋龙耳3 吱口十又3 霄雨肖3 劾亥力3 剁几木刂3 搓扌羊工3 狸犭里3 讥讠几3 擂扌雨田3 伶亻令3 苛艹可3 垛土几木3 捎扌肖3 讧讠工3 榆木俞3 峙山土寸3 萎艹禾女3 赂贝各3 蚂虫马3 肋月力3 陇阝龙3 椰木耳阝3 恃忄土寸3 蛟虫交3 铬钅各3 潼氵立里3 驸马亻寸3 匡匚王3 啃口止月3 拴扌人王3 淙氵宀示3 羚羊令3 沮氵且3 侥亻尧3 栓木人王3 秽禾山夕3 焊火日干3 琵王王比3 诣讠匕日3 拧扌宀丁3 砚石见3 炊火欠3 瞿目目隹3 琶王王巴3 琪王其3 炽火口八3 贻贝厶口3 崭山车斤3 堑车斤土3 恪忄各3 捅扌甬3 谟讠莫3 镂钅米女3 涧氵门日3 珑王龙3 茧艹虫3 瘩疒艹合3 烙火各3 籽米子3 咙口龙3 钴钅十口3 圃囗甫3 汀氵丁3 蝎虫曷3 哆口夕夕3 咪口米3 叽口几3 蛤虫合3 淇氵其3 蝗虫白王3 拎扌令3 槎木羊工3 脯月甫3 谒讠曷3 珈王力口3 喽口米女3 捍扌日干3 锏钅门日3 沂氵斤3 揩扌比白3 蟆虫莫3 喵口艹田3 锚钅艹田3 畲人示田3 苓艹令3 婪木木女3 蛔虫囗口3 钡钅贝3 汕氵山3 楂木木旦3 偕亻比白3 宕宀石3 猖犭日日3 葺艹口耳3 苞艹包3 岑山今3 驭马又3 伎亻十又3 昕日斤3 嗟口羊工3 嗒口艹合3 娆女尧3 昙日二厶3 忖忄寸3 秆禾干3 溥氵甫寸3 菏艹氵可3 娼女日日3 蔼艹讠曷3 硼石月月3 沱氵宀匕3 讪讠山3 锂钅里3 撂扌田各3 洄氵囗口3 佯亻羊3 胄由月3 恻忄贝刂3 磊石石石3 椤木罒夕3 柠木宀丁3 谙讠立日3 荃艹人王3 喳口木旦3 怂人人心3 钯钅巴3 嗨口氵每3 肮月亠几3 荀艹勹日3 歆立日欠3 钼钅目3 擢扌羽隹3 诠讠人王3 蛹虫甬3 皎白交3 芹艹斤3 掂扌广占3 翡非羽3 铂钅白3 抡扌人匕3 诃讠可3 吮口厶儿3 汐氵夕3 拄扌亠土3 栩木羽3 狙犭且3 苻艹亻寸3 娄米女3 埙土口贝3 龛合龙3 蜥虫木斤3 佼亻交3 荻艹犭火3 焙火立口3 雹雨包3 翟羽隹3 诅讠且3 啰口罒夕3 妗女今3 岘山见3 俚亻里3 闾门口口3 聆耳令3 闰门王3 诽讠非3 垚土土土3 枸木勹口3 茗艹夕口3 邰厶口阝3 茹艹女口3 恿甬心3 僮亻立里3 吡口比3 岐山十又3 坷土可3 涪氵立口3 咆口包3 芰艹十又3 崽山田心3 佞亻二女3 庖广包3 叵匚口3 铵钅宀女3 疱疒包3 莆艹甫3 莅艹亻立3 隼隹十3 柚木由3 锹钅禾火3 诳讠犭王3 铡钅贝刂3 睢目隹3 蛀虫亠土3 疽疒且3 羯羊曷3 偻亻米女3 雒各隹3 庋广十又3 匍勹甫3 翎令羽3 辂车各3 斫石斤3 蛆虫且3 婀女阝可3 洱氵耳3 蜚非虫3 铰钅交3 湟氵白王3 猓犭日木3 仄厂人3 岫山由3 诩讠羽3 曜日羽隹3 阂门亥3 腧月俞3 玑王几3 璀王山隹3 钤钅今3 煜火日立3 忻忄斤3 佝亻勹口3 町田丁3 啾口禾火3 诿讠禾女3 阊门日日3 咛口宀丁3 砻龙石3 泞氵宀丁3 隍阝白王3 诂讠十口3 恚土土心3 偈亻曷3 炷火亠土3 诓讠匚王3 濉氵目隹3 赊贝人示3 锟钅日比3 呤口令3 枇木比3 淅氵木斤3 锨钅斤欠3 莓艹每3 硌石各3 苋艹见3 稞禾日木3 坨土宀匕3 垓土亥3 榫木隹十3 痿疒禾女3 哐口匚王3 厍厂车3 岣山勹口3 峇山合3 砝石土厶3 钽钅旦3 仃亻丁3 峋山勹日3 孨子子子3 岢山可3 珐王土厶3 碣石曷3 囷囗禾3 郴木木阝3 淝氵月巴3 呋口二人3 歙合羽欠3 砒石比3 钍钅土3 杷木巴3 苁艹人人3 楸木禾火3 佗亻宀匕3 榧木匚非3 镭钅雨田3 桡木尧3 啉口木木3 锶钅田心3 蛏虫又土3 碴石木旦3 扪扌门3 莘艹立十3 雠隹讠隹3 俎人人且3 傩亻又隹3 聒耳舌3 俳亻非3 茏艹龙3 皙木斤白3 妯女由3 畦田土土3 诒讠厶口3 蜇扌斤虫3 瘘疒米女3 蛉虫令3 濯氵羽隹3 蚰虫由3 阆门良3 晗日今口3 莒艹口口3 呶口女又3 庀广匕3 喟口田月3 眬目龙3 矽石夕3 芡艹欠3 揿扌钅欠3 唸口今心3 诖讠土土3 蛄虫十口3 蝼虫米女3 菪艹宀石3 钪钅亠几3 蔺艹门隹3 钿钅田3 堋土月月3 湫氵禾火3 轲车可3 芩艹今3 泠氵令3 矸石干3 赅贝亥3 柘木石3 苜艹目3 楫木口耳3 拊扌亻寸3 茴艹囗口3 佘人示3 烊火羊3 伕亻二人3 铙钅尧3 砣石宀匕3 辊车日比3 翕合羽3 涖氵亻立3 焓火今口3 哕口山夕3 虮虫几3 蛲虫尧3 喑口立日3 刖月刂3 葩艹白巴3 锞钅日木3 洵氵勹日3 锃钅口王3 闶门亠几3 蚬虫见3 锝钅旦寸3 揄扌俞3 蚍虫比3 籼米山3 砗石车3 苴艹且3 蛘虫羊3 疝疒山3 庥广亻木3 汨氵日3 眙目厶口3 芏艹土3 邝广阝3 诹讠耳又3 跖口止石3 锕钅阝可3 嵯山羊工3 怛忄旦3";
+const PY_S="主zhǔ 云yún 亢kàng 亩mǔ 什shén 仁rén 仃dīng 仄zè 仅jǐn 从cóng 仑lún 仔zǐ 付fù 仙xiān 们men 份fèn 企qǐ 伎jì 伐fá 休xiū 伕fū 众zhòng 伙huǒ 会huì 伦lún 伯bó 估gū 伶líng 伽jiā 佃diàn 但dàn 位wèi 何hé 佗tuó 佘shé 佝gōu 佞nìng 佯yáng 佳jiā 佼jiǎo 侈chǐ 侍shì 侣lǚ 侥jiǎo 侮wǔ 俎zǔ 俏qiào 俚lǐ 保bǎo 俭jiǎn 俳pái 倍bèi 倡chàng 倭wō 偈jì 偕xié 偷tōu 偻lóu 傅fù 傩nuó 催cuī 僮tóng 允yǔn 兄xiōng 克kè 全quán 公gōng 凤fèng 凰huáng 分fēn 刖yuè 则zé 刻kè 剁duò 劝quàn 办bàn 加jiā 劣liè 动dòng 助zhù 努nǔ 劫jié 劾hé 募mù 匍pú 匠jiàng 匡kuāng 匪fěi 协xié 博bó 厍shè 厕cè 去qù 县xiàn 双shuāng 取qǔ 古gǔ 句jù 只zhī 召zhào 可kě 台tái 叵pǒ 叹tàn 叽jī 名míng 吐tǔ 吕lǚ 吗ma 吡bǐ 吧bā 吩fēn 含hán 听tīng 吭kēng 吮shǔn 启qǐ 吱zhī 吵chǎo 吹chuī 呆dāi 呈chéng 呋fū 员yuán 呤lìng 呵hē 呶náo 咀jǔ 咆páo 和hé 咐fù 咒zhòu 咕gū 咖kā 咙lóng 咛níng 咪mī 咬yǎo 咯gē 咳hāi 品pǐn 哆duō 哇wa 哈hā 哉zāi 哐kuāng 哕huì 哥gē 哨shào 哩lī 哲zhé 哺bǔ 售shòu 唱chàng 唸niàn 啃kěn 啉lín 啊a 啡fēi 啥shà 啦la 啪pā 啰luō 啾jiū 喀kā 喑yīn 喝hē 喟kuì 喳zhā 喵miāo 喻yù 喽lóu 嗒dā 嗟jiē 嗨hāi 嘶sī 噶gá 囚qiú 四sì 回huí 困kùn 囷qūn 固gù 圃pǔ 圣shèng 圭guī 圻qí 址zhǐ 坎kǎn 坐zuò 坑kēng 坛tán 坝bà 坠zhuì 坦tǎn 坨tuó 坷kě 垃lā 垄lǒng 垓gāi 垚yáo 垛duǒ 垦kěn 埋mái 埔bù 埙xūn 培péi 基jī 堆duī 堋péng 堑qiàn 塌tā 塔tǎ 墓mù 多duō 夫fū 奴nú 奸jiān 好hǎo 如rú 妈mā 妒dù 妓jì 妗jìn 妙miào 妯zhóu 妾qiè 始shǐ 姐jiě 姑gū 委wěi 娃wá 娄lóu 娆ráo 娌lǐ 娑suō 娘niáng 娟juān 娴xián 娶qǔ 娼chāng 婀ē 婪lán 字zì 孜zī 孢bāo 季jì 孨zhuǎn 孩hái 宁níng 它tā 守shǒu 安ān 宋sòng 宕dàng 宗zōng 宙zhòu 宜yí 宠chǒng 客kè 宫gōng 宰zǎi 宴yàn 宵xiāo 寞mò 对duì 寺sì 封fēng 屾shēn 岁suì 岐qí 岑cén 岔chà 岘xiàn 岢kě 岣gǒu 岩yán 岫xiù 岭lǐng 峇bā 峋xún 峙zhì 峭qiào 崔cuī 崩bēng 崭zhǎn 崽zǎi 嵯cuó 差chà 庀pǐ 庄zhuāng 庇bì 床chuáng 庋guǐ 庐lú 库kù 庖páo 店diàn 庙miào 府fǔ 庞páng 庥xiū 忖cǔn 念niàn 忻xīn 怂sǒng 怒nù 怛dá 思sī 怡yí 怯qiè 恃shì 恕shù 恚huì 恪kè 恳kěn 恻cè 恿yǒng 惟wéi 惭cán 想xiǎng 愁chóu 愈yù 意yì 戏xì 战zhàn 截jié 扒bā 打dǎ 扛káng 扣kòu 扩kuò 扪mén 扮bàn 扯chě 扶fú 批pī 找zhǎo 技jì 抄chāo 把bǎ 抗kàng 折zhé 抡lūn 护hù 抬tái 抱bào 抽chōu 拄zhǔ 担dān 拈niān 拉lā 拊fǔ 拍pāi 拎līn 拐guǎi 拓tà 招zhāo 拢lǒng 拧níng 括kuò 拴shuān 拾shí 持chí 挂guà 指zhǐ 按àn 挠náo 捅tǒng 捆kǔn 捍hàn 捎shāo 捏niē 捐juān 捕bǔ 捡jiǎn 掀xiān 掂diān 排pái 接jiē 推tuī 揄yú 描miáo 揖yī 揩kāi 揪jiū 揭jiē 揿qìn 搁gē 搏bó 搓cuō 搭dā 摊tān 摧cuī 摸mō 撂liào 撕sī 撞zhuàng 擂léi 擢zhuó 支zhī 敏mǐn 数shù 斩zhǎn 斫zhuó 斯sī 旨zhǐ 早zǎo 旬xún 旱hàn 时shí 旷kuàng 旺wàng 昆kūn 昌chāng 明míng 昕xīn 昙tán 昭zhāo 晓xiǎo 晗hán 晦huì 晰xī 晶jīng 暂zàn 暗àn 暮mù 曜yào 曼màn 最zuì 朋péng 期qī 机jī 权quán 杆gān 李lǐ 村cūn 杜dù 杠gāng 杩mà 杭háng 杷pá 松sōng 枇pí 枉wǎng 析xī 林lín 枚méi 果guǒ 枝zhī 枯kū 架jià 枸gǒu 柏bǎi 柘zhè 柚yòu 柠níng 查chá 柯kē 柱zhù 柴chái 标biāo 树shù 栓shuān 校xiào 栩xǔ 样yàng 核hé 根gēn 格gé 栽zāi 桂guì 框kuāng 案àn 桡ráo 桩zhuāng 桶tǒng 梅méi 梓zǐ 梢shāo 梦mèng 检jiǎn 棋qí 棍gùn 棕zōng 棚péng 森sēn 棵kē 椤luó 椰yē 楂zhā 楫jí 楷kǎi 楸qiū 楼lóu 榆yú 榧fěi 榫sǔn 榻tà 槎chá 模mó 欢huān 欣xīn 欺qī 歆xīn 歇xiē 歌gē 歙shè 此cǐ 歧qí 毕bì 毗pí 汀tīng 汁zhī 汇huì 汉hàn 汐xī 汕shàn 汗hàn 汝rǔ 江jiāng 汨mì 汪wāng 沁qìn 沂yí 沐mù 沙shā 沦lún 沪hù 沮jǔ 沱tuó 河hé 油yóu 治zhì 沽gū 沾zhān 泊pō 法fǎ 泞nìng 泠líng 泡pào 泣qì 注zhù 泪lèi 洄huí 洋yáng 洛luò 洱ěr 洵xún 活huó 洼wā 洽qià 浇jiāo 浊zhuó 测cè 浙zhè 浦pǔ 浪làng 海hǎi 涅niè 消xiāo 涌yǒng 涓juān 涔cén 涖lì 润rùn 涧jiàn 涪fú 淅xī 淇qí 淋lín 淙cóng 淝féi 淡dàn 淮huái 混hùn 渐jiàn 渝yú 渣zhā 渭wèi 渴kě 湘xiāng 湟huáng 湫jiǎo 溥pǔ 滩tān 漠mò 潼tóng 濉suī 濯zhuó 火huǒ 灶zào 灾zāi 灿càn 炉lú 炊chuī 炎yán 炒chǎo 炕kàng 炷zhù 炽chì 烊yáng 烙lào 烛zhú 烧shāo 焊hàn 焓hán 焖mèn 焙bèi 焚fén 煌huáng 煜yù 狂kuáng 狄dí 狙jū 狠hěn 独dú 狸lí 猓guǒ 猖chāng 玑jī 玛mǎ 现xiàn 玲líng 珂kē 珈jiā 珐fà 珑lóng 珞luò 琅láng 理lǐ 琪qí 琳lín 琴qín 琵pí 琶pá 瑜yú 璀cuǐ 町tīng 略lüè 畦qí 畲shē 疝shàn 疱pào 疽jū 痿wěi 瘘lòu 瘩da 皆jiē 皇huáng 皎jiǎo 皙xī 相xiāng 眙yí 眬lóng 眯mī 睢suī 瞄miáo 瞅chǒu 瞿jù 矶jī 矸gān 矽xì 矿kuàng 码mǎ 砂shā 砍kǎn 砒pī 砗chē 砚yàn 砝fá 砣tuó 砻lóng 硅guī 硌gè 硝xiāo 硼péng 碍ài 碣jié 碧bì 碴chá 磊lěi 禁jìn 私sī 秃tū 秆gǎn 秋qiū 秒miǎo 租zū 积jī 移yí 秽huì 程chéng 稍shāo 稚zhì 稞kē 穴xué 穷qióng 站zhàn 竞jìng 竟jìng 章zhāng 童tóng 竭jié 籼xiān 籽zǐ 粑bā 粗cū 罗luō 罢bà 羚líng 羯jié 翅chì 翊yì 翎líng 翔xiáng 翕xī 翘qiào 翟dí 翡fěi 耶yé 耸sǒng 耻chǐ 耿gěng 聂niè 聆líng 聋lóng 聒guā 肋lē 肌jī 肘zhǒu 肚dù 肝gān 肢zhī 肤fū 肥féi 肩jiān 肮āng 肯kěn 胁xié 胃wèi 胄zhòu 胆dǎn 胎tāi 胞bāo 胡hú 胧lóng 胳gē 胶jiāo 胺àn 脂zhī 脏zàng 脯pú 脸liǎn 腧shù 腮sāi 膊bó 膜mó 舍shě 艰jiān 芏dù 芡qiàn 芩qín 芭bā 芯xīn 芰jì 芷zhǐ 芹qín 苁cōng 苋xiàn 苓líng 苔tái 苗miáo 苛kē 苜mù 苞bāo 苟gǒu 苦kǔ 苴jū 苻fú 茄jiā 茏lóng 茗míng 茧jiǎn 茴huí 茸rōng 茹rú 荀xún 荃quán 草cǎo 荫yīn 荷hé 荻dí 莅lì 莆pú 莒jǔ 莓méi 莘shēn 菊jú 菌jūn 菏hé 菩pú 菪dàng 菲fēi 萌méng 萎wēi 落luò 葛gé 葡pú 葩pā 葺qì 蒜suàn 蒲pú 蓦mò 蔺lìn 蔼ǎi 蕾lěi 虮jǐ 虹hóng 虽suī 蚂mǎ 蚍pí 蚬xiǎn 蚰yóu 蛀zhù 蛄gū 蛆qū 蛇shé 蛉líng 蛏chēng 蛔huí 蛘yáng 蛙wā 蛟jiāo 蛤há 蛲náo 蛹yǒng 蜇zhē 蜚fēi 蜥xī 蝎xiē 蝗huáng 蝼lóu 蟆má 计jì 订dìng 认rèn 讥jī 讧hòng 讨tǎo 讪shàn 论lùn 讼sòng 诂gǔ 诃hē 诅zǔ 识shí 诏zhào 诒yí 诓kuāng 诖guà 诗shī 话huà 诠quán 诣yì 该gāi 详xiáng 诩xǔ 诲huì 诳kuáng 诵sòng 诹zōu 诽fěi 课kè 诿wěi 谁shuí 谈tán 谊yì 谒yè 谕yù 谙ān 谟mó 贪tān 贻yí 赂lù 赅gāi 赊shē 趾zhǐ 跖zhí 跟gēn 路lù 软ruǎn 轰hōng 轲kē 轴zhóu 载zài 辂lù 辊gǔn 辑jí 辛xīn 辞cí 邓dèng 邝kuàng 邮yóu 邰tái 邻lín 郢yǐng 部bù 郴chēn 量liàng 针zhēn 钉dīng 钊zhāo 钍tǔ 钞chāo 钡bèi 钤qián 钥yào 钦qīn 钪kàng 钯bǎ 钴gǔ 钼mù 钽tǎn 钿diàn 铀yóu 铂bó 铃líng 铙náo 铝lǚ 铡zhá 铬gè 铭míng 铰jiǎo 铵ǎn 铺pù 销xiāo 锂lǐ 锃zèng 锌xīn 锏jiǎn 锕ā 锚máo 锝dé 锞kè 锟kūn 锥zhuī 锨xiān 锶sī 锹qiāo 镂lòu 镭léi 闪shǎn 问wèn 闯chuǎng 闰rùn 闲xián 间jiān 闶kāng 闷mèn 闺guī 闻wén 闽mǐn 闾lǘ 阀fá 阁gé 阂hé 阆láng 阊chāng 阔kuò 队duì 阳yáng 阴yīn 阵zhèn 阻zǔ 阿ā 陀tuó 附fù 际jì 陇lǒng 限xiàn 陛bì 险xiǎn 隍huáng 隼sǔn 难nán 集jí 雇gù 雌cí 雒luò 雠chóu 零líng 雷léi 雹báo 霄xiāo 霖lín 音yīn 食shí 香xiāng 驭yù 驴lǘ 驸fù 驻zhù 驼tuó 驾jià 骂mà 骆luò 验yàn 麻má 龛kān";
+
+/* ---------- 建索引 ---------- */
+const COMP = {};
+COMP_S.split(" ").forEach(t=>{ COMP[t[0]] = {s:+t.slice(1,-1), el:t[t.length-1]}; });
+const WX = {水:"水",火:"火",木:"木",金:"金",土:"土",心:"火",言:"水",视:"木",锐:"金",行:"土",无:"无"};
+const el5 = c => WX[(COMP[c]||{}).el || "无"] || "无";
+
+const PYMAP = {};
+PY_S.split(" ").forEach(t=>{ if(t.length>1) PYMAP[t[0]] = t.slice(1); });
+
+/* 只要两件的字 —— 三件的拼不进「两块相邻」这个规则里。
+   索引按【有序】的部件对建：键是 p[0]+p[1]，顺序反了就查不到。
+   氵可 是河，可氵 什么都不是。CHAR_S 里的部件顺序就是书写顺序，
+   「氵在左、日在上」这类信息全在里头。 */
+const PAIR = {};            /* "第一个部件第二个部件" -> {c,t,el,py} */
+const PRODUCT = {};         /* 部件 -> 它能参与的对数，用来加权出块 */
+const ALL2 = [];
+CHAR_S.split(" ").forEach(t=>{
+  const c = t[0], tr = +t[t.length-1], p = Array.from(t.slice(1,-1));
+  if(p.length !== 2) return;
+  const k = p[0] + p[1];
+  if(PAIR[k]) return;    /* 同一个有序对撞上两个字，留先出现的那个（表是按字频排的） */
+  let e = "无";
+  for(const x of p){ const q = el5(x); if(q !== "无"){ e = q; break; } }
+  PAIR[k] = {c, t:tr, el:e, p, py:PYMAP[c]||""};
+  ALL2.push(PAIR[k]);
+  p.forEach(x=>{ PRODUCT[x] = (PRODUCT[x]||0) + 1; });
+});
+const BYPROD = Object.keys(PRODUCT).sort((a,b)=>PRODUCT[b]-PRODUCT[a]);
+
+/* ---------- 难度：靠部件池的大小调，不靠手填数字 ----------
+   池子越大，随手两块凑成字的概率越低 —— 这个比例是实测出来的，
+   20 件约 27%，140 件约 19%。顺带生僻字也跟着多起来。 */
+const LEVELS = [
+  {n:"蒙学", np:20,  tiers:[1,2],   rise:18, d:"最常用的那几个部件，拼出来全是熟字"},
+  {n:"童试", np:30,  tiers:[1,2],   rise:16, d:"部件多了些，还是只认常用字"},
+  {n:"乡试", np:52,  tiers:[1,2,3], rise:14, d:"生僻字开始算数，池子也宽了"},
+  {n:"会试", np:88,  tiers:[1,2,3], rise:12, d:"能凑的组合稀疏了，得找"},
+  {n:"殿试", np:999, tiers:[1,2,3], rise:10, d:"全部部件都在池子里。看你认得多少"},
+];
+
+/* 菜单里报的数字要跟开局后真实的池子一致 —— 剔掉在这个池子里
+   一个字都凑不出来的死部件，剩下多少就说多少 */
+const LVSTAT = LEVELS.map(L=>{
+  const inPool = new Set(L.np >= BYPROD.length ? BYPROD : BYPROD.slice(0, L.np));
+  const w = {}; let np = 0;
+  Object.keys(PAIR).forEach(k=>{
+    const o = PAIR[k];
+    if(L.tiers.indexOf(o.t) < 0 || !o.p.every(x=>inPool.has(x))) return;
+    np++; o.p.forEach(x=>{ w[x] = 1; });
+  });
+  return {parts:Object.keys(w).length, pairs:np};
+});
+
+/* ---------- 存档 ---------- */
+const SKEY = "pinzi.v1";
+let SAVE = {seen:{}, best:0, plays:0};
+try{
+  const raw = localStorage.getItem(SKEY);
+  if(raw){ const o = JSON.parse(raw); if(o && typeof o === "object"){
+    SAVE.seen = o.seen || {}; SAVE.best = +o.best || 0; SAVE.plays = +o.plays || 0;
+  } }
+}catch(e){}
+function save(){ try{ localStorage.setItem(SKEY, JSON.stringify(SAVE)); }catch(e){} }
+
+/* ---------- 棋盘 ---------- */
+const W = 7, H = 9;
+/* 没有血条也没有墨 —— 唯一的压力就是偏旁一直往上顶。
+   消得比顶得快就活着，慢了就堆满。划错不扣任何东西，只是白费了一点时间。 */
+const HINT_AFTER = 7000;     /* 多久没动就把一步可走的轻轻点亮 */
+let G = null;
+
+const pool = document.getElementById("pool");
+const flyL = document.getElementById("fly");
+let TS = 44;                                  /* 一块多大，fit() 里算 */
+
+function fit(){
+  const avail = Math.min(pool.parentElement.clientWidth, 420) - 2;
+  /* 也不能高得挤掉下面的按钮 —— 两头都夹一下 */
+  const hRoom = window.innerHeight - 210;
+  TS = Math.max(30, Math.floor(Math.min(avail / W, hRoom / H)));
+  document.documentElement.style.setProperty("--ts", TS + "px");
+  pool.style.width  = (TS * W + 2) + "px";
+  pool.style.height = (TS * H + 2) + "px";
+  pool.style.margin = "0 auto";
+  [...pool.querySelectorAll(".ruleline")].forEach(e=>e.remove());
+  for(let y = 1; y < H; y++){
+    const d = document.createElement("div");
+    d.className = "ruleline"; d.style.top = (y * TS) + "px"; pool.appendChild(d);
+  }
+  if(G) layout(true);
+}
+addEventListener("resize", fit);
+
+/* y=0 是最底下一行。升上来的新行插在 y=0，整摞往上顶。 */
+const idx = (x,y) => y * W + x;
+function at(x,y){ return (x<0||x>=W||y<0||y>=H) ? null : G.b[idx(x,y)]; }
+function put(x,y,t){ G.b[idx(x,y)] = t; }
+
+/* 两个部件凑不凑得成字，要看【谁在前面】。
+   上下左右四个方向都能合，但顺序是死的：
+     横着 —— 左边的算第一个
+     竖着 —— 上边的算第一个（y 越大越靠上）
+   所以 氵 得在 可 的左边或上边，倒过来不算。 */
+function pairCC(first, second){
+  if(!first || !second) return null;
+  const o = PAIR[first + second];
+  if(!o) return null;
+  return G.tiers.indexOf(o.t) >= 0 ? o : null;
+}
+/* 按两格的位置判方向，再查 */
+function pairAt(x1,y1,x2,y2){
+  const A = at(x1,y1), B = at(x2,y2);
+  if(!A || !B) return null;
+  const aFirst = (y1 === y2) ? (x1 < x2) : (y1 > y2);
+  return pairCC(aFirst ? A.c : B.c, aFirst ? B.c : A.c);
+}
+
+function mkTile(ch){
+  const e = document.createElement("div");
+  e.className = "tl el-" + el5(ch);
+  e.textContent = ch;
+  e.style.width = e.style.height = TS + "px";
+  pool.insertBefore(e, flyL);
+  return {c:ch, e, x:0, y:0};
+}
+
+function layout(instant){
+  for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){
+    const t = at(x,y); if(!t) continue;
+    t.x = x; t.y = y;
+    if(instant) t.e.style.transition = "none";
+    t.e.style.transform = "translate(" + (x*TS) + "px," + ((H-1-y)*TS) + "px)";
+    if(instant){ t.e.offsetHeight; t.e.style.transition = ""; }
+  }
+}
+
+/* 出块：按「这个部件能参与多少对」加权，纯随机的话一半部件是死子 */
+function pick(){
+  const p = G.parts, w = G.wts;
+  let r = Math.random() * G.wsum;
+  for(let i = 0; i < p.length; i++){ r -= w[i]; if(r <= 0) return p[i]; }
+  return p[p.length-1];
+}
+/* 放一块，尽量不跟已有的邻居直接凑成字 —— 一开局就满屏现成的对，
+   「划一下让它们碰上」这件事就没意义了。试不出来就算了，不死循环。 */
+function pickFree(x,y){
+  for(let i = 0; i < 40; i++){
+    const c = pick();
+    const L = at(x-1,y), R = at(x+1,y), U = at(x,y+1), D = at(x,y-1);
+    /* 四个方向、两种顺序都不能现成成字 */
+    if(!(L && pairCC(L.c, c)) && !(R && pairCC(c, R.c)) &&
+       !(U && pairCC(U.c, c)) && !(D && pairCC(c, D.c))) return c;
+  }
+  return pick();
+}
+
+function newGame(lv){
+  const L = LEVELS[lv];
+  const parts = (L.np >= BYPROD.length) ? BYPROD.slice() : BYPROD.slice(0, L.np);
+  [...pool.querySelectorAll(".tl")].forEach(e=>e.remove());
+  G = {
+    lv, L, tiers:L.tiers, b:new Array(W*H).fill(null),
+    parts, wts:[], wsum:0,
+    score:0, made:[], combo:0, best:0, news:0,
+    goal:null, shuf:3,
+    riseEvery:L.rise, riseT:0, over:false, idle:performance.now(), busy:false
+  };
+  /* 权重只算「在这个池子里」有用的对数 */
+  const inPool = new Set(parts);
+  const w = {};
+  Object.keys(PAIR).forEach(k=>{
+    const o = PAIR[k];
+    if(G.tiers.indexOf(o.t) < 0) return;
+    if(!o.p.every(x=>inPool.has(x))) return;
+    o.p.forEach(x=>{ w[x] = (w[x]||0) + 1; });
+  });
+  G.parts = parts.filter(x=>w[x] > 0);
+  G.wts = G.parts.map(x=>w[x]);
+  G.wsum = G.wts.reduce((a,b)=>a+b, 0);
+  G.pairsInPool = Object.keys(PAIR).filter(k=>{
+    const o = PAIR[k];
+    return G.tiers.indexOf(o.t) >= 0 && o.p.every(x=>inPool.has(x));
+  }).length;
+
+  fit();
+  for(let y = 0; y < 5; y++) for(let x = 0; x < W; x++) put(x, y, mkTile(pickFree(x,y)));
+  layout(true);
+  newGoal();
+  document.getElementById("lvtag").textContent =
+    L.n + "　部件 " + G.parts.length + "　能拼 " + G.pairsInPool + " 字";
+  hud();
+  document.getElementById("tick").textContent = "";
+  document.getElementById("veil").classList.add("hide");
+  pool.classList.remove("over", "tight");
+  tickLoop();
+}
+
+/* ---------- 这一盘现在还能凑出哪些字 ----------
+   97 个相邻位置各试换一次，一轮不到八百次查表，随便算。
+   有了这张表，目标字和提示都有了着落，也不会给出一个其实凑不出来的目标。 */
+function allMoves(){
+  const out = [];
+  for(let y = 0; y < H; y++) for(let x = 0; x < W; x++) for(const d of [[1,0],[0,1]]){
+    const bx = x+d[0], by = y+d[1];
+    const A = at(x,y), B = at(bx,by);
+    if(!A || !B) continue;
+    put(x,y,B); put(bx,by,A);
+    const got = [];
+    for(const [cx,cy] of [[x,y],[bx,by]]){
+      if(!at(cx,cy)) continue;
+      for(const e of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const o = pairAt(cx, cy, cx+e[0], cy+e[1]);
+        if(o && got.indexOf(o) < 0) got.push(o);
+      }
+    }
+    put(x,y,A); put(bx,by,B);
+    if(got.length) out.push({a:{x,y}, b:{x:bx,y:by}, got});
+  }
+  return out;
+}
+
+/* 目标字只从「这一步就能凑出来的」里面挑，而且优先挑你字卷里还没有的。
+   凑不出来的目标比没有目标更让人烦。 */
+function newGoal(){
+  const mv = allMoves();
+  const pool2 = [];
+  mv.forEach(m => m.got.forEach(o => { if(pool2.indexOf(o) < 0) pool2.push(o); }));
+  if(!pool2.length){ G.goal = null; drawGoal(); return; }
+  const fresh = pool2.filter(o => !SAVE.seen[o.c]);
+  const from = fresh.length ? fresh : pool2;
+  G.goal = from[(Math.random() * from.length) | 0];
+  drawGoal();
+}
+function drawGoal(){
+  const g = document.getElementById("goal");
+  if(!G || !G.goal){ g.innerHTML = '凑一个 <b>—</b>'; return; }
+  g.innerHTML = '凑一个 <b>' + G.goal.c + '</b> <i>' + (G.goal.py||"") +
+                '　' + G.goal.p.join(" → ") + '　+150</i>' +
+                (SAVE.seen[G.goal.c] ? '' : ' <i style="color:var(--red)">新字</i>');
+}
+/* 目标被别的办法弄没了（比如顶上来一行把它拆了），立刻换一个能凑的 */
+function checkGoal(){
+  if(!G.goal) return newGoal();
+  const mv = allMoves();
+  for(const m of mv) if(m.got.indexOf(G.goal) >= 0) return;
+  newGoal();
+}
+
+let hintT = null;
+function clearHint(){ [...pool.querySelectorAll(".tl.hint")].forEach(e=>e.classList.remove("hint")); }
+function showHint(){
+  clearHint();
+  const mv = allMoves(); if(!mv.length) return;
+  /* 先指向目标字那一步 */
+  const m = mv.find(v => G.goal && v.got.indexOf(G.goal) >= 0) || mv[(Math.random()*mv.length)|0];
+  [at(m.a.x,m.a.y), at(m.b.x,m.b.y)].forEach(t => { if(t) t.e.classList.add("hint"); });
+}
+
+/* ---------- 交换 ---------- */
+function swap(a, b){
+  if(G.over || G.busy) return;
+  G.idle = performance.now(); clearHint();
+  const A = at(a.x,a.y), B = at(b.x,b.y);
+  if(!A || !B) return;
+  put(a.x, a.y, B); put(b.x, b.y, A);
+  layout(false);
+  setTimeout(()=>{
+    /* 只认跟这两块有关的相邻对。整盘扫的话，底下那些本来就挨着的
+       也会被一起吃掉，玩家什么都没做就清场了。 */
+    const cells = [a, b];
+    const seen = {}, hits = [];
+    cells.forEach(p=>{
+      const t = at(p.x, p.y); if(!t) return;
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(d=>{
+        const q = {x:p.x+d[0], y:p.y+d[1]};
+        if(!at(q.x, q.y)) return;
+        const o = pairAt(p.x, p.y, q.x, q.y); if(!o) return;
+        const k = [idx(p.x,p.y), idx(q.x,q.y)].sort((m,n)=>m-n).join(",");
+        if(seen[k]) return; seen[k] = 1;
+        hits.push({o, a:{x:p.x,y:p.y}, b:{x:q.x,y:q.y}});
+      });
+    });
+    if(!hits.length){
+      /* 划错不扣任何东西 —— 代价只是这一下没清出空位，而偏旁还在往上顶。
+         连击断了，就是全部的惩罚。 */
+      flash(a); flash(b);
+      G.combo = 0;
+      say("不成字");
+      hud(); checkGoal();
+      return;
+    }
+    fuse(hits);
+  }, 80);
+}
+function flash(p){ const t = at(p.x,p.y); if(!t) return; t.e.classList.add("bad"); setTimeout(()=>t.e.classList.remove("bad"), 230); }
+
+function fuse(hits){
+  G.busy = true;
+  const used = {};
+  const real = [];
+  hits.forEach(h=>{
+    const ka = idx(h.a.x,h.a.y), kb = idx(h.b.x,h.b.y);
+    if(used[ka] || used[kb]) return;           /* 一块只能用一次 */
+    used[ka] = used[kb] = 1; real.push(h);
+  });
+  /* 连击按「连续几次划对」算，不看时间 —— 休闲游戏不该逼人手快。
+     划错一次清零，这是唯一的惩罚。 */
+  G.combo++;
+  if(G.combo > G.best) G.best = G.combo;
+  const mult = Math.min(8, G.combo);
+  let shout = "";
+
+  real.forEach(h=>{
+    const base = 10 * (h.o.t === 3 ? 4 : h.o.t === 2 ? 2 : 1);
+    G.score += base * mult;
+    const fresh = !SAVE.seen[h.o.c];
+    if(fresh){ G.score += 100; G.news++; shout = "新字"; }
+    if(G.goal && h.o === G.goal){
+      G.score += 150;
+      document.getElementById("goal").classList.add("hit");
+      setTimeout(()=>document.getElementById("goal").classList.remove("hit"), 500);
+      G.goal = null;
+      if(!shout) shout = "正是它";
+    }
+    G.made.push(h.o.c);
+    if(fresh) SAVE.seen[h.o.c] = 1; else SAVE.seen[h.o.c]++;
+    [h.a, h.b].forEach(p=>{
+      const t = at(p.x,p.y); if(!t) return;
+      t.e.classList.add("pop");
+      const te = t.e; setTimeout(()=>te.remove(), 230);
+      put(p.x, p.y, null);
+    });
+    showFly(h, shout);
+  });
+  save(); hud();
+  setTimeout(()=>{
+    gravity(); layout(false); G.busy = false;
+    /* 手快的人消得比顶上来的快，池子会见底 —— 空着没法玩，补一行。
+       全清了额外给分，这是奖励不是惩罚。 */
+    const left = G.b.filter(Boolean).length;
+    if(left === 0){ G.score += 300; say("清池 +300"); }
+    if(left < W * 2){ G.riseT = 0; riseRow(); }
+    checkGoal(); warn(); hud();
+  }, 120);
+}
+
+function showFly(h, shout){
+  const d = document.createElement("div");
+  d.className = "fz el-" + h.o.el;
+  d.style.left = ((h.a.x + .5) * TS) + "px";
+  d.style.top  = ((H - 1 - h.a.y) * TS - 8) + "px";
+  d.innerHTML = h.o.c + "<s>" + (shout ? shout + "　" : "") + (h.o.py||"") + "</s>";
+  flyL.appendChild(d);
+  setTimeout(()=>d.remove(), 1000);
+  const tk = document.getElementById("tick");
+  tk.innerHTML = "<b>" + h.o.c + "</b> " + (h.o.py||"") +
+    "　" + h.o.p.join(" → ") + (G.combo > 1 ? "　连击 ×" + Math.min(8, G.combo) : "");
+}
+
+function say(s){ document.getElementById("tick").innerHTML = "<b>" + s + "</b>"; }
+
+function gravity(){
+  for(let x = 0; x < W; x++){
+    const col = [];
+    for(let y = 0; y < H; y++){ const t = at(x,y); if(t) col.push(t); put(x,y,null); }
+    col.forEach((t,i)=>put(x,i,t));
+  }
+}
+
+/* ---------- 升行 ---------- */
+/* 一列一列地顶，不是整排一起顶。
+   整排顶的话，玩家消哪列哪列就矮，没被消的那列一路长到头 —— 实测会出现
+   [4,1,7,5,6,4,8] 这种盘面：屏幕才半满，却因为一列冒顶就判输，很冤。
+   改成「顶满了的列就跳过」，于是只有真的塞满整屏才结束，跟说好的一样。 */
+function colH(x){ let h = 0; for(let y = 0; y < H; y++) if(at(x,y)) h++; return h; }
+function riseRow(){
+  /* 结束条件按「整屏还剩多少空」算，不按某一列 —— 高手会把一列晾着不管，
+     那列迟早顶到头，可屏幕其实才半满，按列判输就太冤了。
+     剩不下一整行的位置（63 格里占了 56），就算堆满。 */
+  if(G.b.filter(Boolean).length >= W*H - W) return gameOver("堆满了");
+  let added = 0;
+  for(let x = 0; x < W; x++){
+    const h = colH(x);
+    if(h >= H) continue;
+    for(let y = h; y > 0; y--) put(x, y, at(x, y-1));
+    put(x, 0, null);
+    const t = mkTile(pickFree(x, 0));
+    t.e.classList.add("rise");
+    put(x, 0, t);
+    added++;
+  }
+  layout(false);
+  clearHint(); checkGoal();
+  if(!added) return gameOver("堆满了");
+  warn();
+  if(G.b.filter(Boolean).length >= W*H - W*2) say("快堆满了");
+}
+/* 快满了就把砚池染一下，不用再加一条血条 */
+function warn(){
+  const full = G.b.filter(Boolean).length / (W*H);
+  pool.classList.toggle("tight", full > 0.78);
+}
+
+function shuffle(){
+  if(!G || G.over || G.busy) return;
+  if(G.shuf <= 0) return;
+  G.shuf--;
+  G.idle = performance.now(); clearHint();
+  const all = [];
+  for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){ const t = at(x,y); if(t){ all.push(t); put(x,y,null); } }
+  for(let i = all.length-1; i > 0; i--){ const j = (Math.random()*(i+1))|0; const s = all[i]; all[i] = all[j]; all[j] = s; }
+  let k = 0;
+  for(let y = 0; y < H && k < all.length; y++) for(let x = 0; x < W && k < all.length; x++) put(x, y, all[k++]);
+  layout(false); checkGoal(); hud();
+}
+
+function hud(){
+  if(!G) return;
+  document.getElementById("mn").textContent = G.made.length;
+  document.getElementById("scoren").textContent = G.score;
+  document.getElementById("cn").textContent = Object.keys(SAVE.seen).length;
+  const cb = document.getElementById("combo");
+  cb.textContent = G.combo > 1 ? "　连击 ×" + Math.min(8, G.combo) : "";
+  cb.className = G.combo >= 5 ? "big" : "";
+  document.getElementById("riseb").firstElementChild.style.width = Math.round(100*G.riseT/G.riseEvery) + "%";
+  const sb = document.getElementById("bShuf");
+  sb.disabled = G.shuf <= 0;
+  sb.innerHTML = '换&#8201;池<br><span style="font-size:10px;color:var(--ink2)">还剩 ' + G.shuf + '</span>';
+}
+
+let raf = 0, last = 0;
+function tickLoop(){
+  cancelAnimationFrame(raf);
+  last = performance.now();
+  const step = ()=>{
+    const now = performance.now(), dt = Math.min(.1, (now - last)/1000); last = now;
+    if(G && !G.over){
+      if(!G.busy){
+        G.riseT += dt;
+        /* 分数越高顶得越快，但不低于 7 秒。
+           实测：顶到 2 步一行的时候，再准的人也撑不过二十来步，
+           所以这条曲线决定一局多长 —— 现在大概两到四分钟。 */
+        G.riseEvery = Math.max(7, G.L.rise - G.score/1400);
+        if(G.riseT >= G.riseEvery){ G.riseT = 0; riseRow(); }
+        /* 愣住太久就把一步可走的轻轻点亮。休闲游戏不该让人卡死在那儿。 */
+        if(now - G.idle > HINT_AFTER){ showHint(); G.idle = now - HINT_AFTER + 2500; }
+      }
+      hud();
+      raf = requestAnimationFrame(step);
+    }
+  };
+  raf = requestAnimationFrame(step);
+}
+
+/* ---------- 输入：拖一块到邻格 ---------- */
+let drag = null;
+pool.addEventListener("pointerdown", ev=>{
+  if(!G || G.over || G.busy) return;
+  const r = pool.getBoundingClientRect();
+  const x = Math.floor((ev.clientX - r.left) / TS);
+  const y = H - 1 - Math.floor((ev.clientY - r.top) / TS);
+  const t = at(x,y); if(!t) return;
+  drag = {x, y, sx:ev.clientX, sy:ev.clientY, t};
+  t.e.classList.add("sel");
+  pool.setPointerCapture(ev.pointerId);
+});
+pool.addEventListener("pointermove", ev=>{
+  if(!drag) return;
+  const dx = ev.clientX - drag.sx, dy = ev.clientY - drag.sy;
+  if(Math.abs(dx) < TS*.45 && Math.abs(dy) < TS*.45) return;
+  let nx = drag.x, ny = drag.y;
+  if(Math.abs(dx) > Math.abs(dy)) nx += dx > 0 ? 1 : -1;
+  else                            ny += dy > 0 ? -1 : 1;   /* 屏幕往下 = y 变小 */
+  if(nx < 0 || nx >= W || ny < 0 || ny >= H || !at(nx,ny)){ return; }
+  drag.t.e.classList.remove("sel");
+  const a = {x:drag.x, y:drag.y}, b = {x:nx, y:ny};
+  drag = null;
+  swap(a, b);
+});
+function endDrag(){ if(drag){ drag.t.e.classList.remove("sel"); drag = null; } }
+pool.addEventListener("pointerup", endDrag);
+pool.addEventListener("pointercancel", endDrag);
+
+/* 键盘：方向键移光标，空格拿起/放下 */
+let cur = {x:3, y:0}, held = null;
+addEventListener("keydown", ev=>{
+  if(!G || G.over) return;
+  const k = ev.key;
+  if(k === "ArrowLeft")  { cur.x = Math.max(0, cur.x-1); }
+  else if(k === "ArrowRight"){ cur.x = Math.min(W-1, cur.x+1); }
+  else if(k === "ArrowUp")   { cur.y = Math.min(H-1, cur.y+1); }
+  else if(k === "ArrowDown") { cur.y = Math.max(0, cur.y-1); }
+  else if(k === " " || k === "Enter"){
+    if(!held){ if(at(cur.x,cur.y)) held = {x:cur.x, y:cur.y}; }
+    else{
+      const d = Math.abs(held.x-cur.x) + Math.abs(held.y-cur.y);
+      if(d === 1) swap(held, {x:cur.x, y:cur.y});
+      held = null;
+    }
+  }
+  else if(k === "s" || k === "S"){ shuffle(); }
+  else return;
+  ev.preventDefault();
+  markCur();
+});
+function markCur(){
+  [...pool.querySelectorAll(".tl.sel")].forEach(e=>e.classList.remove("sel"));
+  const t = at(cur.x, cur.y); if(t) t.e.classList.add("sel");
+  if(held){ const u = at(held.x, held.y); if(u) u.e.classList.add("sel"); }
+}
+
+/* ---------- 盖板 ---------- */
+const veil = document.getElementById("veil"), vbox = document.getElementById("vbox");
+function show(html){ vbox.innerHTML = html; veil.classList.remove("hide"); }
+
+function title(){
+  const tot = ALL2.length, got = Object.keys(SAVE.seen).length;
+  show(
+    '<h2>拼&#8201;字</h2>' +
+    '<p>砚池里堆着偏旁。<b>划一下</b>把一块跟旁边那块换位置——换完之后，' +
+    '只要有哪两块挨在一起<b>正好拼成一个真字</b>，它们就一起化掉，字落进字卷。</p>' +
+    '<p><b>上下左右都能合，但顺序是死的：横着要左边那个在前，竖着要上边那个在前。</b><br>' +
+    '氵 在 可 的<b>左边或上边</b> → 河。倒过来，不成字。</p>' +
+    '<p>偏旁<b>一直往上顶</b>，一行接一行，越往后越快。' +
+    '<b>消得比顶得快就活着，堆到顶就收摊</b>——没有血条，没有次数，就这一条。</p>' +
+    '<p>划错不扣任何东西，只是断了<b>连击</b>。连着拼对，分数最高翻八倍。<br>' +
+    '上面那行<b>「凑一个 ×」</b>是现在这盘<b>确实能凑出来的字</b>，照着凑有额外分。' +
+    '愣住七秒，游戏会把一步可走的轻轻点给你看。</p>' +
+    '<p style="color:var(--ink2);font-size:12px">字卷 <b>' + got + '</b> / ' + tot +
+    '　最好 <b>' + SAVE.best + '</b> 分</p>' +
+    LEVELS.map((l,i)=>
+      '<div class="lv" data-lv="' + i + '"><span class="n">' + l.n + '</span>' +
+      '<span class="d"><i>部件 ' + LVSTAT[i].parts + '　能拼 ' + LVSTAT[i].pairs + ' 字</i><br>' + l.d + '</span></div>'
+    ).join("") +
+    '<button id="bSee" class="mini">翻&#8201;字&#8201;卷</button>' +
+    '<p style="text-align:center;font-size:12px;margin-top:2px">' +
+    '想打字妖？<a href="../" style="color:var(--red)">接字斩妖</a></p>'
+  );
+  vbox.querySelectorAll(".lv").forEach(e=>e.onclick = ()=>newGame(+e.dataset.lv));
+  document.getElementById("bSee").onclick = scrollView;
+}
+
+function gameOver(why){
+  if(G.over) return;
+  G.over = true; pool.classList.add("over");
+  cancelAnimationFrame(raf);
+  SAVE.plays++;
+  if(G.score > SAVE.best) SAVE.best = G.score;
+  save();
+  const uniq = [...new Set(G.made)];
+  show(
+    '<h2>' + why + '</h2>' +
+    '<p>这一局 <b>' + G.score + '</b> 分，拼出 <b>' + G.made.length + '</b> 个字（' +
+    uniq.length + ' 个不重样）。最长连击 <b>' + G.best + '</b>。' +
+    (G.news ? '　<b style="color:var(--red)">' + G.news + ' 个字是头一回拼出来</b>' : '') +
+    (G.score >= SAVE.best ? '　<b style="color:var(--red)">新高</b>' : '　最好 ' + SAVE.best) + '</p>' +
+    (uniq.length ?
+      '<div class="cells">' + uniq.map(c=>{
+        const o = PAIR[Object.keys(PAIR).find(k=>PAIR[k].c === c)];
+        return '<div class="cx"><span class="z">' + c + '</span>' +
+               '<span class="y">' + (PYMAP[c]||"") + '</span><br>' +
+               '<span class="q">' + (o ? o.p.join("→") : "") + '</span></div>';
+      }).join("") + '</div>'
+      : '<p>一个字都没拼出来。</p>') +
+    '<button id="bAgain" class="p">再&#8201;来&#8201;一&#8201;局</button>' +
+    '<button id="bSee2" class="mini">翻字卷</button>' +
+    '<button id="bHome" class="mini">回&#8201;去</button>'
+  );
+  document.getElementById("bAgain").onclick = ()=>newGame(G.lv);
+  document.getElementById("bSee2").onclick = scrollView;
+  document.getElementById("bHome").onclick = title;
+}
+
+/* 字卷：拼出来的字留在这儿，按五行分堆，没拼出来的只露部件 */
+function scrollView(){
+  const by = {水:[],火:[],木:[],金:[],土:[],无:[]};
+  ALL2.forEach(o=>by[o.el].push(o));
+  const got = Object.keys(SAVE.seen).length;
+  let html = '<h2>字&#8201;卷</h2>' +
+    '<p><b>' + got + '</b> / ' + ALL2.length + ' 字。' +
+    '没拼出来的只露着部件——自己想想是什么字。</p>' +
+    '<button id="bBack" class="p">回&#8201;去</button><div id="scroll">';
+  ["水","火","木","金","土","无"].forEach(e=>{
+    const a = by[e]; if(!a.length) return;
+    const n = a.filter(o=>SAVE.seen[o.c]).length;
+    html += '<div class="grp"><h3>' + (e === "无" ? "其他" : e) + '　' + n + '/' + a.length + '</h3><div class="cells">';
+    a.sort((p,q)=>p.t - q.t);
+    a.forEach(o=>{
+      const has = !!SAVE.seen[o.c];
+      html += '<div class="cx' + (has ? "" : " no") + '">' +
+        '<span class="z">' + (has ? o.c : "?") + '</span>' +
+        '<span class="y">' + (has ? (o.py||"") : "") + '</span><br>' +
+        '<span class="q">' + o.p.join("→") + '</span></div>';
+    });
+    html += '</div></div>';
+  });
+  html += '</div>';
+  show(html);
+  document.getElementById("bBack").onclick = ()=>{ if(G && !G.over) veil.classList.add("hide"); else title(); };
+}
+
+document.getElementById("bShuf").onclick = shuffle;
+document.getElementById("bScroll").onclick = scrollView;
+document.getElementById("bQuit").onclick = ()=>{ if(G && !G.over) gameOver("收摊"); else title(); };
+
+/* 切到别的标签页就别偷偷升行了 */
+document.addEventListener("visibilitychange", ()=>{
+  if(document.hidden){ cancelAnimationFrame(raf); }
+  else if(G && !G.over){ tickLoop(); }
+});
+
+fit();
+title();
+</script>
+</body>
+</html>
