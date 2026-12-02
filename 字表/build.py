@@ -7,11 +7,7 @@ import json, io, re, sys, collections
 W = sys.argv[1]
 U = json.load(io.open(W+"/unihan.json", encoding="utf-8"))
 rows = json.load(io.open(W+"/ok2.json", encoding="utf-8"))
-# 想跟改表前的老版本对比，就把老的 pin/index.html 放成 W/pin.bak.html；
-# 没有也不影响生成。
-import os
-_bak = W + "/pin.bak.html"
-old = io.open(_bak, encoding="utf-8").read() if os.path.exists(_bak) else ""
+old = io.open(W+"/pin.bak.html", encoding="utf-8").read()   # 跟备份比，不跟已改过的文件比
 
 # 旧表的五行映射是原创的（p6_elem.py 手写），留着用
 OLDEL = {}
@@ -71,13 +67,19 @@ for c, a, b in rows:
 cnt = collections.Counter()
 for c, a, b in out: cnt[a] += 1; cnt[b] += 1
 MIN = int(sys.argv[2]) if len(sys.argv)>2 else 2
-keep = {x for x, n in cnt.items() if n >= MIN and st(x)}
+# 只产一个字的部件本来要剪掉（它拉低密度），但如果那个字是天天见的，
+# 剪了就等于游戏里根本拼不出「信 花 让 病 晚 忙 汽 速」这些字 —— 不值。
+# 判断标准用通用规范汉字表一级 + 语料频次，不用表内名次（表内名次会随表变）。
+def worth(x):
+    return any(U.get(c, {}).get("tier") == 1 and U.get(c, {}).get("pinlu", 0) >= 300
+               for c, a, b in out if x in (a, b))
+keep = {x for x, n in cnt.items() if st(x) and (n >= MIN or worth(x))}
 final = [(c, a, b) for c, a, b in out if a in keep and b in keep]
 # 丢掉部件后重算一轮，避免只剩孤立部件
 for _ in range(8):
     cnt = collections.Counter()
     for c, a, b in final: cnt[a] += 1; cnt[b] += 1
-    keep = {x for x, n in cnt.items() if n >= MIN}
+    keep = {x for x, n in cnt.items() if n >= MIN or worth(x)}
     final = [(c, a, b) for c, a, b in final if a in keep and b in keep]
 
 comps = sorted(keep, key=lambda x: (st(x), x))
@@ -93,9 +95,6 @@ io.open(W+"/COMP_S.txt","w",encoding="utf-8").write(COMP_S)
 io.open(W+"/CHAR_S.txt","w",encoding="utf-8").write(CHAR_S)
 io.open(W+"/PY_S.txt","w",encoding="utf-8").write(PY_S)
 
-if not old:
-    print("（没有放旧表，跳过对比）")
-    raise SystemExit
 oldchars = set(t[0] for t in re.search(r'const CHAR_S="(.*?)";', old, re.S).group(1).split())
 oldtwo = set(t[0] for t in re.search(r'const CHAR_S="(.*?)";', old, re.S).group(1).split() if len(t)-2==2)
 new = set(c for c,a,b in final)

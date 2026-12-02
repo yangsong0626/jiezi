@@ -40,10 +40,15 @@ def grow(seed, size, aim):
        生僻比例是长出来的结果，不是塞进去的指标。"""
     cs = set(seed)
     while len(cs) < size:
+        base = [o for o in CH if all(y in cs for y in o["p"])]
         best, bs = None, -1
+        # 每步重扫全表太慢（316 个部件 × 30 套）。只看「加了 x 之后才凑齐的字」：
+        # 那必然是含 x 的字，其余部件已在池里。已凑齐的字数增量累加即可。
         for x in comps:
             if x in cs: continue
-            ch = [o for o in CH if all(y in cs or y == x for y in o["p"])]
+            add = [o for o in byc[x] if all(y in cs or y == x for y in o["p"])]
+            if not add and not base: continue
+            ch = base + add
             if not ch: continue
             r = sum(1 for o in ch if o["t"] == 3) / len(ch)
             # 字数是主项，生僻率只是个乘法上的拉力 —— 这样既不会长出十几个字的
