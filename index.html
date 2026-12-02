@@ -1420,14 +1420,10 @@ function recordRun(){
 
 /* ---------- 14. 画面：开场 / 字卷 / 结算 ---------- */
 const veil = document.getElementById("veil");
-/* 去拼字模式的入口。itch 把游戏塞在 iframe 里，那份 zip 里没有 pin/，
-   相对路径会 404 —— 内嵌时就指到线上那份，并且开新标签页。 */
+/* 去仓颉的入口。pin/ 现在也在 itch 那份 zip 里，所以内嵌和直开都走相对路径，
+   不用再跳出 iframe。写全 index.html —— 静态托管不一定给目录列索引。 */
 function pinLink(){
-  let top = true;
-  try{ top = (window.top === window.self); }catch(e){ top = false; }
-  return top
-    ? '<a href="./pin/" id="tPin">仓颉</a>'
-    : '<a href="https://yangsong0626.github.io/jiezi/pin/" target="_blank" rel="noopener" id="tPin">仓颉</a>';
+  return '<a href="./pin/index.html" id="tPin">仓颉</a>';
 }
 function title(){
   if(raf) { /* keep looping for idle draw */ }
