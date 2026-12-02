@@ -1,29 +1,36 @@
 # 第三方数据与字体
 
-游戏里的字表不是原创数据，是从下面这些来源程序化派生出来的。
-各自的授权条款见其项目主页。
+游戏里的字表分两部分：**拆字表是本项目手写的**，其余的派生自下面这些宽松许可的来源。
 
 | 来源 | 用途 | 授权 |
 |---|---|---|
-| [CHISE IDS / cjkvi-ids](https://github.com/cjkvi/cjkvi-ids) | 汉字部件拆解（88,937 条 IDS） | **GPLv2**（见下） |
-| [makemeahanzi](https://github.com/skishore/makemeahanzi) | 笔画数、部首、拼音 | 代码 MIT；字形数据另有条款 |
-| [jieba](https://github.com/fxsjy/jieba) | 词频、词性，用于分档和选词 | MIT |
+| 本项目手写 | 字→部件 拆解表（937 条两部件 + 218 条递归展开的三部件） | 随本项目 |
+| [Unihan Database](https://www.unicode.org/charts/unihan.html) | 笔画数（kTotalStrokes）、拼音（kMandarin）、常用字分级（kTGH 通用规范汉字表）、语料频次（kHanyuPinlu） | **Unicode License V3**（MIT 式） |
+| [CJKRadicals.txt](https://www.unicode.org/Public/16.0.0/ucd/CJKRadicals.txt) | 康熙部首字形，用于校验拆解 | **Unicode License V3** |
+| [jieba](https://github.com/fxsjy/jieba) | 词频（摊到单字得字频）、词语表 | MIT |
 | [chinese-xinhua](https://github.com/pwxcoo/chinese-xinhua) | 成语及释义 | MIT |
 | [Ma Shan Zheng](https://fonts.google.com/specimen/Ma+Shan+Zheng) | 毛笔楷书字体 | SIL OFL 1.1（运行时从 Google Fonts 加载，未打包） |
 | [Noto Serif SC](https://fonts.google.com/noto/specimen/Noto+Serif+SC) | 正文字体 | SIL OFL 1.1（同上） |
 
-## 关于 CHISE 的 GPL
+## 关于原先的 CHISE / GPL 问题（已解决）
 
-`index.html` 里的字→部件对照表是用 CHISE IDS 数据跑出来的，属于**派生数据**。
-多个镜像仓库都注明其数据依 **GPLv2** 分发
-（[cjkvi-ids](https://github.com/cjkvi/cjkvi-ids)、[osfans/chise-ids](https://github.com/osfans/chise-ids)）。
-如果这个理解成立，那么分发这张表就要带上 GPL 的义务——而且这跟仓库是公开还是私有无关，
-因为表本身是随 `index.html` 发给每一个玩家的。
+此前 `index.html` 里的字→部件对照表是用 [CHISE IDS / cjkvi-ids](https://github.com/cjkvi/cjkvi-ids)
+的数据跑出来的，属于派生数据，而多个镜像仓库注明其依 **GPLv2** 分发。
+由于这张表随 `index.html` 发给每一个玩家，这会给后续的发行路径带上 GPL 义务。
 
-这件事对后续发布路径有实际影响（尤其是想上 Steam 卖的话），
-需要在选 license 之前弄清楚，必要时咨询专业意见。以上不构成法律意见。
+**2026-12-02：整张拆字表已重写，不再派生自 CHISE 或任何 GPL 数据集。**
+`makemeahanzi` 提供的笔画/拼音也一并换成了 Unihan。
 
-可能的方向：
-1. 接受 GPL 并以 GPL 发布（GPL 软件在 Steam 上照样可以卖）
-2. 换一个授权更宽松的拆字数据源，或自己重做这张表
-3. 咨询律师
+重写后的表怎么保证是对的 —— 两道机械校验，每一条都要过：
+
+1. **笔画守恒**：两个部件的笔画数相加，必须等于整字的笔画数（Unihan `kTotalStrokes`）。
+   这一道抓出了 70 条错拆。
+2. **部首归位**：整字的康熙部首，必须落在两个部件之一（`CJKRadicals.txt` 给字形）。
+   10 条「对不上」的逐条人工复核后放行 —— 都是 Unihan 的部首归字跟实际落笔形体
+   不一致：户/戶 简繁、行/香 自身就是部首、主 的部首是「丶」、区 的围框 Unihan 归「匸」。
+
+笔画守恒抓不出「同笔画数的部件写混」（甫和甬都是 7 画，`桶 木甫` 照样能过），
+这类只能靠人工看，已查过一遍。
+
+三部件及以上的拆解不是另写的，是把这张两部件表再递归拆一层得到的
+（想=相+心，相=木+目 → 想=木目心），所以同样不含外部数据。

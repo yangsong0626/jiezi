@@ -1,0 +1,83 @@
+# -*- coding: utf-8 -*-
+"""给主游戏生成 30 套部件（5 个难度 × 6 套）。
+   难度 = 这套里「不那么常用的字」占多少。
+   档位按表内相对频次切，不按通用规范汉字表的绝对分级 ——
+   新表本来就几乎全是常用字，用绝对分级会让五档全是 1%，阶梯就塌了。"""
+import json, io, sys, random, collections
+W = sys.argv[1]
+random.seed(20261202)
+U = json.load(io.open(W+"/unihan.json", encoding="utf-8"))
+two  = io.open(W+"/CHAR_S.txt",  encoding="utf-8").read().split()
+more = io.open(W+"/CHAR3_S.txt", encoding="utf-8").read().split()
+comps = [t[0] for t in io.open(W+"/COMP_S.txt", encoding="utf-8").read().split()]
+
+# CHAR_S 已经按频次排好序；档位就按名次切 40% / 35% / 25%
+order = {t[0]: i for i, t in enumerate(two)}
+N = len(two)
+def band(c):
+    i = order.get(c, N)
+    return 1 if i < N*.40 else 2 if i < N*.75 else 3
+
+CH = []
+for t in two + more:
+    c, p = t[0], list(t[1:-1])
+    CH.append({"c": c, "p": p, "t": band(c)})
+
+def stat(cs):
+    ch = [o for o in CH if all(x in cs for x in o["p"])]
+    if not ch: return 0, 0, 0
+    rare = sum(1 for o in ch if o["t"] == 3) / len(ch)
+    three = sum(1 for o in ch if len(o["p"]) >= 3) / len(ch)
+    return len(ch), rare, three
+
+byc = collections.defaultdict(list)
+for o in CH:
+    for x in set(o["p"]): byc[x].append(o)
+
+def grow(seed, size, aim):
+    """从种子长出一套部件：每步加让「目标频段的字」涨得最多的那一个。
+       难度不是硬掰生僻率 —— 低关偏着常用字长，高关偏着少见字长，
+       生僻比例是长出来的结果，不是塞进去的指标。"""
+    cs = set(seed)
+    while len(cs) < size:
+        best, bs = None, -1
+        for x in comps:
+            if x in cs: continue
+            ch = [o for o in CH if all(y in cs or y == x for y in o["p"])]
+            if not ch: continue
+            r = sum(1 for o in ch if o["t"] == 3) / len(ch)
+            # 字数是主项，生僻率只是个乘法上的拉力 —— 这样既不会长出十几个字的
+            # 空套子，五关的生僻率也能拉开，不至于头两关一模一样。
+            sc = len(ch) * max(.05, 1 - 4 * abs(r - aim))
+            if sc > bs: bs, best = sc, x
+        if best is None: break
+        cs.add(best)
+    return sorted(cs)
+
+#  关卡   这一关咬住的生僻率   部件池大小
+LV = [(0, .10, 34), (1, .18, 36), (2, .26, 38), (3, .34, 40), (4, .44, 42)]
+SETS = []
+for lv, aim, size in LV:
+    for k in range(6):
+        pool = [x for x in comps if byc[x]]
+        seed = random.sample(pool, 3)
+        cs = grow(seed, size, aim)
+        n, r, th = stat(set(cs))
+        SETS.append((lv, "".join(cs), n, r, th))
+
+print("难度  每套字数        生僻率            三件以上")
+for lv in range(5):
+    g = [s for s in SETS if s[0] == lv]
+    ns = [x[2] for x in g]; rs = [x[3] for x in g]; ts = [x[4] for x in g]
+    print("  %d   %3d–%-3d(均%3d)  %.0f%%–%.0f%%(均%.0f%%)   %.0f%%" % (
+        lv, min(ns), max(ns), sum(ns)//len(ns),
+        100*min(rs), 100*max(rs), 100*sum(rs)/len(rs), 100*sum(ts)/len(ts)))
+
+out = "[" + ",".join('[%d,"%s"]' % (lv, ps) for lv, ps, _, _, _ in SETS) + "]"
+io.open(W+"/SET_S.txt","w",encoding="utf-8").write(out)
+# tier 重标后的 CHAR_S / CHAR3_S
+io.open(W+"/CHAR_S2.txt","w",encoding="utf-8").write(
+    " ".join(t[:-1] + str(band(t[0])) for t in two))
+io.open(W+"/CHAR3_S2.txt","w",encoding="utf-8").write(
+    " ".join(t[:-1] + str(band(t[0])) for t in more))
+print("\nSET_S", len(out), "字节")
