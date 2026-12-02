@@ -82,37 +82,63 @@ h1{font-family:"Ma Shan Zheng","Songti SC",SimSun,"宋体",serif;font-weight:400
    竖向的木条用 repeating-linear-gradient 按格宽画，所以列缝永远对得上格子。*/
 #pool{position:relative;border:2px solid var(--edge);border-radius:3px;
       overflow:hidden;touch-action:none;
+      /* 空着的字盘得看得出是一个个槽位，不能是一面木墙。
+         竖的隔板重、横的行线轻 —— 排字盘本来就是竖着分栏的。 */
       background:
         repeating-linear-gradient(90deg,
-          rgba(0,0,0,.42) 0 2px, rgba(255,210,150,.05) 2px 3px, rgba(0,0,0,0) 3px var(--ts)),
+          rgba(0,0,0,.55) 0 2px,
+          rgba(255,214,158,.07) 2px 3.5px,
+          rgba(255,220,170,.035) 3.5px 7px,
+          rgba(0,0,0,0) 7px calc(var(--ts) - 3px),
+          rgba(0,0,0,.26) calc(var(--ts) - 3px) var(--ts)),
         repeating-linear-gradient(180deg,
-          rgba(0,0,0,.34) 0 2px, rgba(255,210,150,.04) 2px 3px, rgba(0,0,0,0) 3px var(--ts)),
+          rgba(0,0,0,.30) 0 1.5px,
+          rgba(255,210,150,.045) 1.5px 2.5px,
+          rgba(0,0,0,0) 2.5px var(--ts)),
         repeating-linear-gradient(177deg,
-          rgba(0,0,0,.10) 0 2px, rgba(255,215,160,.035) 2px 5px, rgba(0,0,0,0) 5px 11px),
+          rgba(0,0,0,.09) 0 2px, rgba(255,215,160,.03) 2px 5px, rgba(0,0,0,0) 5px 11px),
         linear-gradient(180deg, var(--tray2), var(--tray));
       box-shadow:inset 0 3px 10px rgba(0,0,0,.55), inset 0 -2px 6px rgba(0,0,0,.4)}
-#pool.over{opacity:.5}
-#pool.tight{border-color:var(--red)}
-.ruleline{position:absolute;left:0;right:0;height:1px;background:rgba(0,0,0,.35);
-          box-shadow:0 1px 0 rgba(255,215,160,.05)}
-
-/* 一枚活字：上缘受光、下缘压暗，字面是被磨亮的生木，凹进去一点 */
 .tl{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;
-    width:var(--ts);height:var(--ts);border-radius:2px;
-    font-size:calc(var(--ts) * .56);font-weight:600;line-height:1;color:var(--face);
-    background:linear-gradient(177deg, var(--blkhi) 0%, var(--blk) 36%, var(--blklo) 100%);
+    width:var(--ts);height:var(--ts);border-radius:2.5px;
+    /* 活字的字面是刻出来的宋体：横细竖粗、起笔收笔带顿角。
+       900 的 Noto Serif SC 才有那个刀口，600 看着像随便一个无衬线。 */
+    font-family:"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,"宋体",serif;
+    font-size:calc(var(--ts) * .6);font-weight:900;line-height:1;color:var(--face);
+    /* 每一枚的木色、纹路角度、亮度都从 JS 里各给一点偏移（--h/--g/--v），
+       一盘字看过去才不是同一块板子复制出来的。 */
+    background:
+      radial-gradient(118% 92% at 50% 34%,
+        rgba(255,228,180,.13) 0%, rgba(255,228,180,.04) 42%, rgba(0,0,0,.14) 100%),
+      linear-gradient(177deg,
+        color-mix(in srgb, var(--blkhi) 86%, var(--blk)) 0%,
+        var(--blk) 40%, var(--blklo) 100%);
+    filter:hue-rotate(calc(var(--h, 0) * 1deg)) brightness(var(--v, 1));
     box-shadow:
-      inset 0 1px 0 rgba(255,232,196,.32),
-      inset 0 -3px 4px rgba(0,0,0,.34),
-      inset -2px 0 3px rgba(0,0,0,.20),
-      inset 2px 0 3px rgba(0,0,0,.12),
-      0 2px 2px rgba(0,0,0,.45);
-    text-shadow:0 2px 1px rgba(0,0,0,.55), 0 -1px 0 rgba(255,240,210,.16);
+      inset 0 1.5px 0 rgba(255,236,202,.40),          /* 上棱受光 */
+      inset 1.5px 0 0 rgba(255,228,188,.16),          /* 左棱 */
+      inset -1.5px 0 0 rgba(0,0,0,.30),               /* 右棱背光 */
+      inset 0 -2px 0 rgba(0,0,0,.42),                 /* 下棱 */
+      inset 0 -6px 7px rgba(0,0,0,.26),               /* 倒角的渐暗 */
+      inset 0 7px 8px rgba(0,0,0,.10),
+      0 2px 3px rgba(0,0,0,.5), 0 0 0 .5px rgba(0,0,0,.55);
+    /* 字是凸起来的阳文：紧挨着的一道暗边压在下面，上沿一线反光。
+       柔的那层不要太散，散了就像印上去的墨，不像刻出来的台阶。 */
+    text-shadow:
+      0 -1px 0 rgba(255,244,216,.30),
+      0 1px 0 rgba(60,30,8,.85),
+      0 2px 1.5px rgba(30,14,2,.55),
+      0 3px 5px rgba(0,0,0,.35);
     transition:translate .13s cubic-bezier(.2,.8,.3,1);will-change:translate}
-/* 木纹 */
-.tl::before{content:"";position:absolute;inset:0;border-radius:2px;pointer-events:none;
-    background:repeating-linear-gradient(93deg,
-      rgba(0,0,0,.07) 0 1px, rgba(255,225,180,.045) 1px 3px, rgba(0,0,0,0) 3px 8px)}
+/* 木纹：两层不同疏密的直纹，再叠一道偶尔出现的深色年轮 */
+.tl::before{content:"";position:absolute;inset:0;border-radius:2.5px;pointer-events:none;
+    background:
+      repeating-linear-gradient(var(--g, 92deg),
+        rgba(0,0,0,.10) 0 1px, rgba(255,228,184,.05) 1px 2px, rgba(0,0,0,0) 2px var(--s, 5px)),
+      repeating-linear-gradient(var(--g, 92deg),
+        rgba(0,0,0,.055) 0 2px, rgba(0,0,0,0) 2px 13px),
+      linear-gradient(var(--g, 92deg),
+        rgba(0,0,0,0) 0 38%, rgba(60,32,10,.13) 44%, rgba(0,0,0,0) 50%)}
 /* 五行只在字面上淡淡带一点颜色 —— 木头上直接上色会把字压暗，认不清 */
 .el-水{color:color-mix(in srgb, var(--face) 62%, var(--w))}
 .el-火{color:color-mix(in srgb, var(--face) 62%, var(--f))}
@@ -248,7 +274,6 @@ PY_S.split(" ").forEach(t=>{ if(t.length>1) PYMAP[t[0]] = t.slice(1); });
    氵可 是河，可氵 什么都不是。CHAR_S 里的部件顺序就是书写顺序，
    「氵在左、日在上」这类信息全在里头。 */
 const PAIR = {};            /* "第一个部件第二个部件" -> {c,t,el,py} */
-const PRODUCT = {};         /* 部件 -> 它能参与的对数，用来加权出块 */
 const ALL2 = [];
 CHAR_S.split(" ").forEach(t=>{
   const c = t[0], tr = +t[t.length-1], p = Array.from(t.slice(1,-1));
@@ -259,33 +284,69 @@ CHAR_S.split(" ").forEach(t=>{
   for(const x of p){ const q = el5(x); if(q !== "无"){ e = q; break; } }
   PAIR[k] = {c, t:tr, el:e, p, py:PYMAP[c]||""};
   ALL2.push(PAIR[k]);
-  p.forEach(x=>{ PRODUCT[x] = (PRODUCT[x]||0) + 1; });
 });
-const BYPROD = Object.keys(PRODUCT).sort((a,b)=>PRODUCT[b]-PRODUCT[a]);
+/* 一个字算不算「日常用字」，只能看它自己有多常用 —— 不能看它的部件
+   能拼出多少字。原先的池子是按部件产量排的，于是「屾」「珞」这种字
+   混进了蒙学，而「和」「时」「好」反倒没出现：产量高的部件碰在一起，
+   拼出来的多半是生字。ALL2 本身是按字频排的，名次直接拿来用。
+   fw 是频率权重：第一名 1.0，第 110 名 0.5，越往后越轻。 */
+ALL2.forEach((o, i)=>{ o.r = i; o.fw = 1 / (1 + i / 110); });
+const COMPS = [...new Set(ALL2.flatMap(o=>o.p))];
 
 /* ---------- 难度：靠部件池的大小调，不靠手填数字 ----------
    池子越大，随手两块凑成字的概率越低 —— 这个比例是实测出来的，
    20 件约 27%，140 件约 19%。顺带生僻字也跟着多起来。 */
 const LEVELS = [
-  {n:"蒙学", np:20,  tiers:[1,2],   rise:18, d:"最常用的那几个部件，拼出来全是熟字"},
-  {n:"童试", np:30,  tiers:[1,2],   rise:16, d:"部件多了些，还是只认常用字"},
-  {n:"乡试", np:52,  tiers:[1,2,3], rise:14, d:"生僻字开始算数，池子也宽了"},
-  {n:"会试", np:88,  tiers:[1,2,3], rise:12, d:"能凑的组合稀疏了，得找"},
-  {n:"殿试", np:999, tiers:[1,2,3], rise:10, d:"全部部件都在池子里。看你认得多少"},
+  {n:"蒙学", size:22,  R:150, rise:18, d:"只有最常用的那批字，一眼就认得"},
+  {n:"童试", size:30,  R:250, rise:16, d:"字多了一倍，还都是天天见的"},
+  {n:"乡试", size:40,  R:330, rise:14, d:"开始夹生字，池子也宽了"},
+  {n:"会试", size:58,  R:579, rise:12, d:"生僻字算数，能凑的组合稀疏了"},
+  {n:"殿试", size:999, R:579, rise:10, d:"全部部件都在池子里。看你认得多少"},
 ];
 
-/* 菜单里报的数字要跟开局后真实的池子一致 —— 剔掉在这个池子里
-   一个字都凑不出来的死部件，剩下多少就说多少 */
-const LVSTAT = LEVELS.map(L=>{
-  const inPool = new Set(L.np >= BYPROD.length ? BYPROD : BYPROD.slice(0, L.np));
-  const w = {}; let np = 0;
-  Object.keys(PAIR).forEach(k=>{
-    const o = PAIR[k];
-    if(L.tiers.indexOf(o.t) < 0 || !o.p.every(x=>inPool.has(x))) return;
-    np++; o.p.forEach(x=>{ w[x] = 1; });
-  });
-  return {parts:Object.keys(w).length, pairs:np};
-});
+/* 怎么挑这一关的部件池：
+   先划定这一关认哪些字（名次 < R），再贪心地往池子里加部件 ——
+   每次加「能让池内可成字的频率权重之和涨得最多」的那一个。
+   常用字要凑得出来，就得把它的两个部件一起请进来，贪心正好做这件事；
+   而一个只配得出生字的部件，无论它产量多高，都排在后面。
+   池子越大，随手两块凑成字的概率越低，难度就是这么来的：
+   实测 22 件 13.3%，30 件 15.4%，58 件 14.8%，102 件 11.9%（有序对）。 */
+function buildPool(L){
+  const set = ALL2.filter(o=>o.r < L.R);
+  const byc = {}; COMPS.forEach(c=>{ byc[c] = []; });
+  set.forEach(o=>{ byc[o.p[0]].push(o); if(o.p[1] !== o.p[0]) byc[o.p[1]].push(o); });
+  const solo = {};                       /* 这个部件全部对子的权重和，用来破局和兜底 */
+  COMPS.forEach(c=>{ solo[c] = byc[c].reduce((a,o)=>a + o.fw, 0); });
+  const rest = COMPS.filter(c=>solo[c] > 0).sort((a,b)=>solo[b] - solo[a]);
+  const pool = new Set();
+  const size = Math.min(L.size, rest.length);
+  if(rest.length) pool.add(rest[0]);     /* 种子：单看产出最常用字的那一个 */
+  while(pool.size < size){
+    let best = null, bg = 0;
+    for(const c of rest){
+      if(pool.has(c)) continue;
+      let g = 0;
+      for(const o of byc[c]){
+        const other = o.p[0] === c ? o.p[1] : o.p[0];
+        if(other === c || pool.has(other)) g += o.fw;
+      }
+      if(g > bg){ bg = g; best = c; }
+    }
+    /* 谁都接不上了就按单产量续一个，免得池子凑不满 */
+    if(!best) best = rest.find(c=>!pool.has(c));
+    if(!best) break;
+    pool.add(best);
+  }
+  const live = set.filter(o=>o.p.every(x=>pool.has(x)));
+  const ok = {};                          /* 这一关认的有序对，取代原先按 tier 过滤 */
+  live.forEach(o=>{ ok[o.p[0] + o.p[1]] = o; });
+  const w = {};
+  live.forEach(o=>o.p.forEach(x=>{ w[x] = (w[x] || 0) + 1; }));
+  const parts = [...pool].filter(x=>w[x] > 0);
+  return {parts, wts:parts.map(x=>w[x]), ok, live};
+}
+const POOLS = LEVELS.map(buildPool);
+const LVSTAT = POOLS.map(p=>({parts:p.parts.length, pairs:p.live.length}));
 
 /* ---------- 存档 ---------- */
 const SKEY = "cangjie.v1";
@@ -339,9 +400,7 @@ function put(x,y,t){ G.b[idx(x,y)] = t; }
    所以 氵 得在 可 的左边或上边，倒过来不算。 */
 function pairCC(first, second){
   if(!first || !second) return null;
-  const o = PAIR[first + second];
-  if(!o) return null;
-  return G.tiers.indexOf(o.t) >= 0 ? o : null;
+  return G.ok[first + second] || null;
 }
 /* 按两格的位置判方向，再查 */
 function pairAt(x1,y1,x2,y2){
@@ -355,8 +414,13 @@ function mkTile(ch){
   const e = document.createElement("div");
   e.className = "tl el-" + el5(ch);
   e.textContent = ch;
-  /* 每枚歪一点点，像手排上去的，不是印出来的网格 */
+  /* 每枚歪一点点，像手排上去的，不是印出来的网格；
+     木色、纹路角度、明暗也各给一点偏移，一盘看过去才是一堆木头而不是一张贴图 */
   e.style.rotate = ((Math.random()*1.4 - .7).toFixed(2)) + "deg";
+  e.style.setProperty("--h", (Math.random()*6 - 3).toFixed(1));
+  e.style.setProperty("--g", (88 + Math.random()*8).toFixed(1) + "deg");
+  e.style.setProperty("--v", (0.95 + Math.random()*0.11).toFixed(3));
+  e.style.setProperty("--s", (4.2 + Math.random()*2.6).toFixed(2) + "px");
   pool.insertBefore(e, flyL);
   return {c:ch, e, x:0, y:0};
 }
@@ -392,33 +456,16 @@ function pickFree(x,y){
 }
 
 function newGame(lv){
-  const L = LEVELS[lv];
-  const parts = (L.np >= BYPROD.length) ? BYPROD.slice() : BYPROD.slice(0, L.np);
+  const L = LEVELS[lv], P = POOLS[lv];
   [...pool.querySelectorAll(".tl")].forEach(e=>e.remove());
   G = {
-    lv, L, tiers:L.tiers, b:new Array(W*H).fill(null),
-    parts, wts:[], wsum:0,
+    lv, L, ok:P.ok, b:new Array(W*H).fill(null),
+    parts:P.parts, wts:P.wts, wsum:P.wts.reduce((a,b)=>a + b, 0),
     score:0, made:[], combo:0, best:0, news:0,
     goal:null, shuf:3,
-    riseEvery:L.rise, riseT:0, over:false, idle:performance.now(), busy:false
+    riseEvery:L.rise, riseT:0, over:false, idle:performance.now(), busy:false,
+    pairsInPool:P.live.length
   };
-  /* 权重只算「在这个池子里」有用的对数 */
-  const inPool = new Set(parts);
-  const w = {};
-  Object.keys(PAIR).forEach(k=>{
-    const o = PAIR[k];
-    if(G.tiers.indexOf(o.t) < 0) return;
-    if(!o.p.every(x=>inPool.has(x))) return;
-    o.p.forEach(x=>{ w[x] = (w[x]||0) + 1; });
-  });
-  G.parts = parts.filter(x=>w[x] > 0);
-  G.wts = G.parts.map(x=>w[x]);
-  G.wsum = G.wts.reduce((a,b)=>a+b, 0);
-  G.pairsInPool = Object.keys(PAIR).filter(k=>{
-    const o = PAIR[k];
-    return G.tiers.indexOf(o.t) >= 0 && o.p.every(x=>inPool.has(x));
-  }).length;
-
   fit();
   for(let y = 0; y < 5; y++) for(let x = 0; x < W; x++) put(x, y, mkTile(pickFree(x,y)));
   layout(true);
