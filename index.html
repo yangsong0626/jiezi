@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>接字斩妖</title>
 <meta name="description" content="字妖往下砸偏旁，你在底下接。拼成真字，字就化成兵器打回去。">
-<meta name="theme-color" media="(prefers-color-scheme:light)" content="#f4ece0">
-<meta name="theme-color" media="(prefers-color-scheme:dark)" content="#15120f">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#efe6d4">
+<meta name="theme-color" media="(prefers-color-scheme:dark)" content="#1a1815">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -19,24 +19,24 @@
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#f4ece0; --paper2:#eadfcd; --ink:#1b1714; --ink2:#413731;
-  --rule:#c9bda4; --red:#a8322a; --red2:#c8564a; --gold:#9a7a3e;
-  --hp:#9c3a30; --foe:#2b2320; --ok:#3d6b4f;
-  --w:#3f6f94; --f:#b4523a; --m:#4e7d4a; --j:#8d8370; --t:#8a6a44;
+  --paper:#efe6d4; --paper2:#e5dac4; --ink:#1c1a17; --ink2:#4f4840;
+  --rule:#cdbf9f; --red:#b8322a; --red2:#cf5a48; --gold:#8a6d2f;
+  --hp:#b8322a; --foe:#26231f; --ok:#3d6b4f;
+  --w:#1f4f73; --f:#c25a2c; --m:#2f6b45; --j:#8a6d2f; --t:#6b5238;
   --shadow:0 2px 0 rgba(27,23,20,.1);
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --paper:#15120f; --paper2:#1e1a16; --ink:#ece2d2; --ink2:#bdb0a0;
-    --rule:#3a332b; --red:#d9604f; --red2:#e8806f; --gold:#c6a263;
+    --paper:#1a1815; --paper2:#26231f; --ink:#efe6d4; --ink2:#bfb4a2;
+    --rule:#3d3831; --red:#e0634f; --red2:#ec8572; --gold:#cfa95e;
     --hp:#d0574a; --foe:#0b0908; --ok:#6fa983;
     --w:#79b1d6; --f:#e08a6e; --m:#8cc08a; --j:#cfc5ae; --t:#c9a471;
     --shadow:0 2px 0 rgba(0,0,0,.4);
   }
 }
 :root[data-theme="dark"]{
-  --paper:#15120f; --paper2:#1e1a16; --ink:#ece2d2; --ink2:#bdb0a0;
-  --rule:#3a332b; --red:#d9604f; --red2:#e8806f; --gold:#c6a263;
+  --paper:#1a1815; --paper2:#26231f; --ink:#efe6d4; --ink2:#bfb4a2;
+  --rule:#3d3831; --red:#e0634f; --red2:#ec8572; --gold:#cfa95e;
   --hp:#d0574a; --foe:#0b0908; --ok:#6fa983;
   --w:#79b1d6; --f:#e08a6e; --m:#8cc08a; --j:#cfc5ae; --t:#c9a471;
   --shadow:0 2px 0 rgba(0,0,0,.4);
@@ -70,7 +70,7 @@ canvas{display:block;width:100%;height:auto}
 #quest{border:1px solid var(--rule);border-radius:3px;background:var(--paper2);padding:7px 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #quest.off{display:none}
 #quest .lab{font-size:10px;color:var(--ink2);flex:none;writing-mode:horizontal-tb}
-#quest .w{font-family:"Ma Shan Zheng","Songti SC",SimSun,serif;font-size:26px;letter-spacing:.1em;line-height:1.1}
+#quest .w{font-family:"Noto Serif SC","Songti SC",SimSun,serif;font-weight:900;font-size:25px;letter-spacing:.1em;line-height:1.1}
 #quest .w i{font-style:normal;color:var(--red);border-bottom:2px solid var(--red)}
 #quest .w u{text-decoration:none;color:var(--ok)}
 #quest .qt{flex:none;width:52px;height:4px;background:var(--rule);border-radius:2px;overflow:hidden}
@@ -89,7 +89,7 @@ canvas{display:block;width:100%;height:auto}
 .chip.rare{border-color:var(--gold);color:var(--gold)}
 .chip.pick{border-color:var(--ok);color:var(--ok);border-width:2px}
 .chip.empty{opacity:.3;font-size:11px}
-.pv{font-family:"Ma Shan Zheng","Songti SC",SimSun,"宋体",serif;font-size:22px;color:var(--ok);margin-left:4px}
+.pv{font-family:"Noto Serif SC","Songti SC",SimSun,"宋体",serif;font-weight:900;font-size:21px;color:var(--ok);margin-left:4px}
 .pv.no{color:var(--ink2);opacity:.5;font-size:12px;font-family:inherit}
 #pads{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 button{font-family:inherit;font-size:15px;padding:13px 10px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:3px;cursor:pointer;letter-spacing:.14em;transition:background .12s,transform .06s}
@@ -112,7 +112,7 @@ kbd{font-family:ui-monospace,monospace;font-size:10px;border:1px solid var(--rul
 .lv .n{font-family:"Ma Shan Zheng","Songti SC",SimSun,"宋体",serif;font-size:19px;width:2.2em;flex:none;color:var(--red)}
 .lv .d{font-size:10.5px;color:var(--ink2);line-height:1.4}
 #scroll{max-width:100%;font-size:12px;line-height:1.9;color:var(--ink2);max-height:38svh;overflow-y:auto;text-align:left;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:8px 2px;width:100%}
-#scroll .z{font-family:"Ma Shan Zheng","Songti SC",SimSun,"宋体",serif;font-size:19px;color:var(--ink);margin-right:2px}
+#scroll .z{font-family:"Noto Serif SC","Songti SC",SimSun,"宋体",serif;font-weight:900;font-size:18px;color:var(--ink);margin-right:2px}
 #scroll .p{opacity:.65;font-size:10.5px}
 #scroll .r{color:var(--gold)}
 .items{display:flex;flex-wrap:wrap;gap:3px 6px;justify-content:center;max-width:430px;font-size:10.5px;color:var(--ink2)}
@@ -133,7 +133,7 @@ kbd{font-family:ui-monospace,monospace;font-size:10px;border:1px solid var(--rul
 .cxg{display:flex;flex-wrap:wrap;gap:3px 7px;margin-bottom:4px}
 .cx{display:inline-flex;flex-direction:column;align-items:center;width:34px;opacity:.38}
 .cx.got{opacity:1}
-.cx .z{font-family:"Ma Shan Zheng","Songti SC",SimSun,"宋体",serif;font-size:21px;line-height:1.1;color:var(--ink)}
+.cx .z{font-family:"Noto Serif SC","Songti SC",SimSun,"宋体",serif;font-weight:900;font-size:20px;line-height:1.1;color:var(--ink)}
 .cx.got.r .z{color:var(--gold)}
 .cx .p{font-size:8.5px;color:var(--ink2);line-height:1.2}
 .stats{display:flex;gap:14px;font-size:12px;color:var(--ink2);flex-wrap:wrap;justify-content:center}
@@ -238,6 +238,8 @@ const SET_S=[[0,"亢人亻八刀匕十厶又口土壬宀寸少干广户扌斤日
 
 /* ---------- 3. 五行 / 元素 ---------- */
 const WX  = {水:"水",火:"火",木:"木",金:"金",土:"土",心:"火",言:"水",视:"木",锐:"金",行:"土",无:""};
+/* 护体环的线型：色盲也能分（金密点、木长段、水中段、火疏点、土粗段） */
+const DASH = {金:[3,4], 木:[16,6], 水:[9,7], 火:[2,9], 土:[22,4]};
 const KE  = {水:"火",火:"金",金:"木",木:"土",土:"水"};   /* 水克火 … */
 const ECOL= {水:"--w",火:"--f",木:"--m",金:"--j",土:"--t",心:"--f",言:"--w",视:"--m",锐:"--j",行:"--t",无:"--ink2"};
 const SKILL = {
@@ -1019,7 +1021,7 @@ function draw(){
   }
   ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
   /* 脸 = 一个生僻字 */
-  ctx.font = '600 44px "Ma Shan Zheng","Noto Serif SC","Songti SC",SimSun,serif';
+  ctx.font = '900 40px "Noto Serif SC","Songti SC",SimSun,serif';
   ctx.textAlign="center"; ctx.textBaseline="middle";
   ctx.fillStyle = CO.paper;
   ctx.fillText(G.face, 0, 2);
@@ -1031,7 +1033,7 @@ function draw(){
   if(shEl){
     const c = elc(shEl);
     ctx.strokeStyle = c; ctx.lineWidth = 2.4; ctx.globalAlpha = .55 + Math.sin(G.t*3)*.15;
-    ctx.setLineDash([9,7]); ctx.lineDashOffset = -G.t*26;
+    ctx.setLineDash(DASH[WX[shEl]||shEl]||[9,7]); ctx.lineDashOffset = -G.t*26;
     ctx.beginPath(); ctx.ellipse(0,0,62,46,0,0,Math.PI*2); ctx.stroke();
     ctx.setLineDash([]); ctx.globalAlpha=1;
     ctx.font='600 17px "Noto Serif SC","Songti SC",SimSun,serif'; ctx.fillStyle=c;
@@ -1100,8 +1102,8 @@ function draw(){
     ctx.lineWidth = want ? 2.4 : 1.4;
     rrect(-t.r,-t.r,t.r*2,t.r*2,4); ctx.fill(); ctx.stroke();
     if(want){ ctx.globalAlpha=.14; ctx.fillStyle=CO.ok; rrect(-t.r,-t.r,t.r*2,t.r*2,4); ctx.fill(); ctx.globalAlpha=1; }
-    ctx.font = t.whole ? '400 29px "Ma Shan Zheng","Songti SC",SimSun,serif'
-                       : '600 22px "Noto Serif SC","Songti SC",SimSun,serif';
+    ctx.font = t.whole ? '900 26px "Noto Serif SC","Songti SC",SimSun,serif'
+                       : '700 22px "Noto Serif SC","Songti SC",SimSun,serif';
     ctx.textAlign="center"; ctx.textBaseline="middle";
     ctx.fillStyle = t.rare ? CO.gold : CO.ink;
     ctx.fillText(t.p, 0, t.whole?2:1);
@@ -1118,7 +1120,7 @@ function draw(){
     });
     ctx.globalAlpha=1;
     ctx.save(); ctx.translate(s.x,s.y);
-    ctx.font='400 42px "Ma Shan Zheng","Noto Serif SC","Songti SC",SimSun,serif';
+    ctx.font='900 38px "Noto Serif SC","Songti SC",SimSun,serif';
     ctx.textAlign="center"; ctx.textBaseline="middle";
     ctx.shadowColor = c; ctx.shadowBlur = RM?0:16;
     ctx.fillStyle = CO.ink; ctx.fillText(s.c,0,0);
@@ -1161,7 +1163,7 @@ function draw(){
     if(p) ctx.fill();
     ctx.stroke();
     if(p){
-      ctx.font = (G.whole?'400 ':'600 ')+Math.round(sw*(G.whole?.82:.72))+'px "'+(G.whole?'Ma Shan Zheng':'Noto Serif SC')+'","Songti SC",SimSun,serif';
+      ctx.font = (G.whole?'900 ':'700 ')+Math.round(sw*(G.whole?.74:.72))+'px "Noto Serif SC","Songti SC",SimSun,serif';
       ctx.textAlign="center"; ctx.textBaseline="middle";
       ctx.fillStyle = smeared ? CO.red : (inPick?CO.ok:(pr?CO.gold:CO.ink));
       ctx.fillText(smeared ? "✱" : p, sx+sw/2, by-sw/2-5);
@@ -1175,7 +1177,7 @@ function draw(){
     ctx.globalAlpha = 1;
   }
   if(pv && (G.L.hC || G.reveal>0)){
-    ctx.font='400 '+(G.whole?21:30)+'px "Ma Shan Zheng","Noto Serif SC","Songti SC",SimSun,serif';
+    ctx.font='900 '+(G.whole?19:27)+'px "Noto Serif SC","Songti SC",SimSun,serif';
     ctx.textAlign="center"; ctx.textBaseline="bottom";
     ctx.fillStyle = CO.ok;
     ctx.fillText(pv.c, G.px, by-50);
