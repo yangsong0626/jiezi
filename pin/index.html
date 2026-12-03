@@ -20,7 +20,7 @@
   /* 活字：木料本身被墨染过，字面是磨亮的生木 */
   --tray:#2b1b0e; --tray2:#3a2514;
   --blk:#7a5431; --blkhi:#9c7247; --blklo:#54371d; --edge:#1d1209;
-  --face:#f2e0bd; --zhu:#b5362a;
+  --face:#f2e0bd; --zhu:#b8322a;
   --ink1:#4a3016; --ink2:#241206; --ink3:#120802;  /* 墨色字身：顶缘、中段、底部 */
 }
 @media (prefers-color-scheme:dark){
@@ -84,7 +84,7 @@ h1{font-family:"Ma Shan Zheng","Songti SC",SimSun,"宋体",serif;font-weight:400
 /* 下一个凑什么 —— 永远挑一个「现在这盘上真能凑出来」的，卡住时有个抓手 */
 #goal{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--ink2);
       letter-spacing:.08em;height:26px}
-#goal b{font-family:"Ma Shan Zheng","Songti SC",SimSun,serif;font-size:23px;font-weight:400;color:var(--red);line-height:1}
+#goal b{font-family:"Noto Serif SC","Songti SC",SimSun,serif;font-size:22px;font-weight:900;color:var(--red);line-height:1}
 #goal i{font-style:normal;font-size:10.5px;color:var(--rule)}
 #goal.hit b{animation:gh .5s}
 @keyframes gh{0%{transform:scale(1)}40%{transform:scale(1.5)}100%{transform:scale(1)}}
@@ -149,21 +149,39 @@ h1{font-family:"Ma Shan Zheng","Songti SC",SimSun,"宋体",serif;font-weight:400
 @keyframes shake{25%{rotate:-4deg}75%{rotate:4deg}}
 @keyframes rise{from{opacity:0;scale:.9}}
 
-/* 成字：盖下去一方朱印 */
+/* 成字：两枚活字滚上墨 → 合版压下 → 揭纸盖「成」印 → 卷进上面的字卷 */
 #fly{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.fz{position:absolute;font-family:"Ma Shan Zheng","Songti SC",SimSun,serif;
-    font-size:46px;color:#fff;background:var(--zhu);padding:6px 10px 9px;border-radius:3px;
-    box-shadow:0 0 0 2px rgba(255,255,255,.18) inset, 0 3px 10px rgba(0,0,0,.45);
-    animation:fz 1s ease-out forwards;white-space:nowrap;text-align:center}
-.fz s{display:block;font-family:inherit;font-size:13px;text-decoration:none;
-      color:rgba(255,255,255,.85);text-align:center;letter-spacing:.04em}
-@keyframes fz{0%{opacity:0;transform:translate(-50%,0) scale(.5)}
-              22%{opacity:1;transform:translate(-50%,-14px) scale(1.12)}
-              100%{opacity:0;transform:translate(-50%,-72px) scale(1)}}
+.tl.ink{filter:brightness(.32) saturate(.6);transition:filter .12s}
+.pr{position:absolute;width:96px;padding:10px 0 8px;background:#efe6d4;border-radius:2px;
+    box-shadow:0 8px 22px rgba(0,0,0,.45);text-align:center;color:#1c1a17;
+    animation:pr .9s cubic-bezier(.3,.7,.3,1) forwards;transform-origin:50% 50%}
+.pr::before{content:"";position:absolute;inset:5px;border:1px solid rgba(184,50,42,.32)}
+.pr b{display:block;font-family:"Noto Serif SC","Songti SC",SimSun,serif;font-weight:900;
+      font-size:58px;line-height:1;opacity:.9;text-shadow:1px 0 0 rgba(28,26,23,.45),-1px 1px 0 rgba(28,26,23,.2)}
+.pr s{display:block;text-decoration:none;font-size:11px;color:#4f4840;margin-top:4px;letter-spacing:.06em}
+.pr i{position:absolute;right:-8px;top:-8px;width:26px;height:26px;border-radius:3px;background:var(--zhu);
+      color:#efe6d4;font:400 17px/26px "Ma Shan Zheng","Songti SC",serif;font-style:normal;
+      transform:rotate(8deg) scale(0);animation:prs .9s forwards}
+@keyframes pr{0%{opacity:0;transform:translate(-50%,-30%) scale(.62)}
+              14%{opacity:1;transform:translate(-50%,-50%) scale(1.07)}
+              24%{transform:translate(-50%,-50%) scale(1)}
+              68%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+              100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.24)}}
+@keyframes prs{0%,30%{transform:rotate(8deg) scale(0)} 38%{transform:rotate(8deg) scale(1.5)} 46%,100%{transform:rotate(8deg) scale(1)}}
+/* 字卷条：本局拼出来的字一个个印在上面 */
+#strip{display:flex;align-items:center;gap:2px;height:30px;padding:0 8px;background:#efe6d4;border-radius:2px;
+       overflow:hidden;box-shadow:inset 0 0 0 1px rgba(184,50,42,.25)}
+#strip>span{flex:none;font-size:10px;color:#4f4840;letter-spacing:.12em;margin-right:4px}
+#strip>b{flex:none;width:24px;text-align:center;font-family:"Noto Serif SC","Songti SC",SimSun,serif;font-weight:900;
+         font-size:18px;color:#1c1a17;opacity:.88;animation:sin .35s ease-out}
+#strip>b.r{color:#b8322a}
+#strip>em{flex:none;width:22px;height:22px;border:1.5px dashed #b8322a;border-radius:3px;margin-left:2px}
+@keyframes sin{from{opacity:0;transform:scale(1.8)}}
+@media (prefers-reduced-motion:reduce){ .pr{animation-duration:.45s} .pr i{animation-duration:.45s} #strip>b{animation:none} }
 
 #tick{height:18px;font-size:12px;color:var(--ink2);letter-spacing:.05em;
       display:flex;align-items:center;gap:7px;overflow:hidden;white-space:nowrap}
-#tick b{color:var(--ink);font-family:"Ma Shan Zheng","Songti SC",SimSun,serif;font-size:17px;font-weight:400}
+#tick b{color:var(--ink);font-family:"Noto Serif SC","Songti SC",SimSun,serif;font-size:16px;font-weight:900}
 
 #foot{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
 button{font-family:inherit;font-size:14px;padding:11px 6px;border:1px solid var(--ink);
@@ -196,13 +214,14 @@ button:disabled{opacity:.4;cursor:default}
 #scroll{display:flex;flex-direction:column;gap:9px}
 .grp{border-top:1px solid var(--rule);padding-top:7px}
 .grp>h3{margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.1em;color:var(--ink2)}
-.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:5px}
-.cx{border:1px solid var(--rule);border-radius:3px;padding:5px 4px;text-align:center;background:var(--paper)}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:0;background:#efe6d4;border-top:1px solid rgba(184,50,42,.3);border-left:1px solid rgba(184,50,42,.3)}
+.cx{border-right:1px solid rgba(184,50,42,.3);border-bottom:1px solid rgba(184,50,42,.3);padding:6px 4px;text-align:center;color:#1c1a17}
 .cx .z{font-family:"Ma Shan Zheng","Songti SC",SimSun,serif;font-size:22px;line-height:1.15;display:block}
-.cx .y{font-size:10px;color:var(--ink2);letter-spacing:.02em}
-.cx .q{font-size:10px;color:var(--rule);letter-spacing:.14em}
+.cx .y{font-size:10px;color:#4f4840;letter-spacing:.02em}
+.cx.r .z{color:#b8322a}
+.cx .q{font-size:10px;color:#8a7f70;letter-spacing:.14em}
 .cx.no{opacity:.55}
-.cx.no .z{color:var(--rule)}
+.cx.no .z{color:#b9ad96}
 
 @media (max-height:720px){ #tick{display:none} .lv .d{display:none} }
 </style>
@@ -218,6 +237,7 @@ button:disabled{opacity:.4;cursor:default}
     </div>
     <div class="bar" id="riseb"><i style="width:0%"></i></div>
     <div id="goal">凑一个 <b>—</b></div>
+    <div id="strip"><span>字卷</span><em></em></div>
   </div>
 
   <div id="pool"><div id="fly"></div></div>
@@ -575,7 +595,7 @@ let TS = 44;                                  /* 一块多大，fit() 里算 */
 function fit(){
   const avail = Math.min(pool.parentElement.clientWidth, 420) - 2;
   /* 也不能高得挤掉下面的按钮 —— 两头都夹一下 */
-  const hRoom = window.innerHeight - 210;
+  const hRoom = window.innerHeight - 244;   /* 210 + 字卷条 34 */
   TS = Math.max(30, Math.floor(Math.min(avail / W, hRoom / H)));
   document.documentElement.style.setProperty("--ts", TS + "px");
   pool.style.width  = (TS * W + 2) + "px";
@@ -674,6 +694,7 @@ function newGame(lv){
     L.n + "　部件 " + G.parts.length + "　能拼 " + G.pairsInPool + " 字";
   hud();
   document.getElementById("tick").textContent = "";
+  stripReset();
   document.getElementById("veil").classList.add("hide");
   pool.classList.remove("over", "tight");
   tickLoop();
@@ -810,7 +831,7 @@ function fuse(hits){
     if(fresh) SAVE.seen[h.o.c] = 1; else SAVE.seen[h.o.c]++;
     [h.a, h.b].forEach(p=>{
       const t = at(p.x,p.y); if(!t) return;
-      t.e.classList.add("pop");
+      t.e.classList.add("ink","pop");
       const te = t.e; setTimeout(()=>te.remove(), 230);
       put(p.x, p.y, null);
     });
@@ -830,16 +851,29 @@ function fuse(hits){
 
 function showFly(h, shout){
   const d = document.createElement("div");
-  d.className = "fz el-" + h.o.el;
-  d.style.left = ((h.a.x + .5) * TS) + "px";
-  d.style.top  = ((H - 1 - h.a.y) * TS - 8) + "px";
-  d.innerHTML = h.o.c + "<s>" + (shout ? shout + "　" : "") + (h.o.py||"") + "</s>";
+  d.className = "pr el-" + h.o.el;
+  const cx = (h.a.x + h.b.x + 1) / 2 * TS, cy = (H - 1 - (h.a.y + h.b.y) / 2) * TS + TS / 2;
+  d.style.left = cx + "px"; d.style.top = cy + "px";
+  /* 往上面的字卷条飞 */
+  const st = document.getElementById("strip"), fr = flyL.getBoundingClientRect();
+  if(st){ const sr = st.getBoundingClientRect();
+    d.style.setProperty("--dx", (sr.left + Math.min(sr.width - 20, 40 + G.made.length % 12 * 26) - fr.left - cx) + "px");
+    d.style.setProperty("--dy", (sr.top + sr.height / 2 - fr.top - cy) + "px"); }
+  else { d.style.setProperty("--dx", "0px"); d.style.setProperty("--dy", "-120px"); }
+  d.innerHTML = "<b>" + h.o.c + "</b><s>" + (shout ? shout + "　" : "") + (h.o.py||"") + "</s><i>成</i>";
   flyL.appendChild(d);
-  setTimeout(()=>d.remove(), 1000);
+  setTimeout(()=>{ d.remove(); stripAdd(h.o); }, 880);
   const tk = document.getElementById("tick");
   tk.innerHTML = "<b>" + h.o.c + "</b> " + (h.o.py||"") +
     "　" + h.o.p.join(" → ") + (G.combo > 1 ? "　连击 ×" + Math.min(8, G.combo) : "");
 }
+function stripAdd(o){
+  const st = document.getElementById("strip"); if(!st) return;
+  const b = document.createElement("b"); b.textContent = o.c; if(o.t === 3) b.className = "r";
+  st.insertBefore(b, st.querySelector("em"));
+  const all = st.querySelectorAll("b"); if(all.length > 11) all[0].remove();
+}
+function stripReset(){ const st = document.getElementById("strip"); if(st) st.innerHTML = "<span>字卷</span><em></em>"; }
 
 function say(s){ document.getElementById("tick").innerHTML = "<b>" + s + "</b>"; }
 
@@ -1089,7 +1123,7 @@ function scrollView(){
     a.sort((p,q)=>p.t - q.t);
     a.forEach(o=>{
       const has = !!SAVE.seen[o.c];
-      html += '<div class="cx' + (has ? "" : " no") + '">' +
+      html += '<div class="cx' + (has ? (o.t === 3 ? " r" : "") : " no") + '">' +
         '<span class="z">' + (has ? o.c : "?") + '</span>' +
         '<span class="y">' + (has ? (o.py||"") : "") + '</span><br>' +
         '<span class="q">' + o.p.join("→") + '</span></div>';
