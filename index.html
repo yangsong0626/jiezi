@@ -493,7 +493,7 @@ function newGame(li, setIdx){
     px:W/2, pw:0, vx:0, dir:0, spdMul:1, spdT:0,
     items:[], itemT:4.5, slow:0, dbl:0, smear:-1, smearT:0, nextQ:null,
     tray:[], traySize: MODE==="idiom" ? 5 : 3,
-    tiles:[], shots:[], shas:[], parts:[], floats:[],
+    tiles:[], shots:[], shas:[], parts:[], floats:[], merges:[],
     t:0, spawnT:.6, shaT:3.4, faceT:0, face:rnd(FOEFACE),
     shield:rnd(["水","火","木","金","土"]), shieldT:7, noShield:0,
     burn:0, burnT:0, chant:0, reveal:0, foeDelay:0,
@@ -766,7 +766,12 @@ function cast(){
     case "行": G.spdMul = 1.55; G.spdT = 4; break;
   }
 
-  G.shots.push({x:G.px, y:G.catchY-30, vy:-(460+m.s*7)*HSC, c:m.c, el:m.el, dmg, crit, tagE, trail:[]});
+  /* 合字：偏旁吸合 → 墨团炸开、字显白 → 盖「成」章 → 化兵飞出（约 0.8 秒，字弹等它盖完章再走） */
+  const usedParts = pick.idx.map(i=>G.tray[i]);
+  const MD = RM ? 0 : 0.34;
+  if(!RM) G.merges.push({x:G.px, y:G.catchY-78, c: pick.whole ? pick.text : m.c, el:m.el,
+    parts:usedParts, t:0, dur:.82, stamped:0, seed:Math.random()*1000, word:!!pick.whole});
+  G.shots.push({x:G.px, y:G.catchY-78, vy:-(460+m.s*7)*HSC, c:m.c, el:m.el, dmg, crit, tagE, trail:[], wait:MD, age:0});
   /* 只用掉参与成字 / 成词的格子，余下的留在砚里 */
   pick.idx.slice().sort((a,b)=>b-a).forEach(i=>G.tray.splice(i,1));
   splash(G.px, G.catchY-26, elc(m.el), 14, 120);
@@ -847,6 +852,12 @@ function step(dt){
   if(G.foeDelay>0) G.foeDelay-=dt;
   if(G.shake>0) G.shake = Math.max(0, G.shake-dt*22);
   if(G.bigw){ G.bigw.life -= dt; if(G.bigw.life<=0) G.bigw = null; }
+  for(let i=G.merges.length-1;i>=0;i--){
+    const mg = G.merges[i]; mg.t += dt;
+    if(!mg.stamped && mg.t > mg.dur*.46){ mg.stamped = 1; G.shake = Math.max(G.shake, 5);
+      splash(mg.x+30, mg.y+20, CO.red, 8, 80); }
+    if(mg.t >= mg.dur) G.merges.splice(i,1);
+  }
   if(G.questDone>0){ G.questDone -= dt; if(G.questDone<=0) quest(); }
   /* 目标限时：到点没接齐，字妖收回去，挨一下 */
   if(G.quest && G.questDone<=0 && G.questT>0){
@@ -964,7 +975,11 @@ function step(dt){
   /* 字弹 */
   for(let i=G.shots.length-1;i>=0;i--){
     const s = G.shots[i];
-    s.trail.push({x:s.x,y:s.y});
+    if(s.wait>0){ s.wait -= dt; continue; }
+    s.age += dt;
+    if(s.el==="火" && !RM && Math.random()<.6)
+      G.parts.push({x:s.x+(Math.random()-.5)*14, y:s.y+12, vx:(Math.random()-.5)*40, vy:60+Math.random()*60, r:2+Math.random()*2.5, life:.6, col:elc("火")});
+    s.trail.push({x:s.x + (s.el==="水" ? Math.sin(s.age*22)*9 : 0), y:s.y});
     if(s.trail.length>9) s.trail.shift();
     s.y += s.vy*dt;
     /* 字弹撞落煞弹 */
@@ -1112,8 +1127,16 @@ function draw(){
 
   /* 字弹 */
   for(const s of G.shots){
+    if(s.wait>0) continue;
     const c = elc(s.el);
-    s.trail.forEach((p,i)=>{
+    if(s.el==="金" && s.trail.length>1){          /* 刃：一道细长的光 */
+      const t0 = s.trail[0];
+      ctx.globalAlpha=.55; ctx.strokeStyle=c; ctx.lineWidth=3; ctx.lineCap="round";
+      ctx.beginPath(); ctx.moveTo(t0.x, t0.y+30); ctx.lineTo(s.x, s.y); ctx.stroke();
+    } else if(s.el==="水" && s.trail.length>1){   /* 浪：一条起伏的水线 */
+      ctx.globalAlpha=.5; ctx.strokeStyle=c; ctx.lineWidth=5; ctx.lineCap="round";
+      ctx.beginPath(); s.trail.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.stroke();
+    } else s.trail.forEach((p,i)=>{
       ctx.globalAlpha = (i/s.trail.length)*.42;
       ctx.fillStyle = c; ctx.beginPath();
       ctx.arc(p.x,p.y, 4+i*1.5, 0, Math.PI*2); ctx.fill();
@@ -1127,6 +1150,9 @@ function draw(){
     ctx.shadowBlur = 0;
     ctx.restore();
   }
+
+  /* 合字 */
+  for(const mg of G.merges) drawMerge(mg);
 
   /* 粒子 */
   for(const p of G.parts){
@@ -1241,6 +1267,63 @@ function draw(){
   if(G.flash>0){
     ctx.globalAlpha = G.flash*.9; ctx.fillStyle = G.flashC;
     ctx.fillRect(0,0,W,H); ctx.globalAlpha=1;
+  }
+  ctx.restore();
+}
+/* 合字瞬间：0–.28 偏旁吸合；.18–.6 墨团炸开、字显白；.4–.62 盖「成」章；.7 以后整体淡出 */
+function drawMerge(mg){
+  const k = mg.t / mg.dur;
+  const ease = x => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+  const fade = k > .7 ? 1 - (k - .7) / .3 : 1;
+  ctx.save(); ctx.translate(mg.x, mg.y);
+  /* 偏旁往中间吸 */
+  if(k < .3){
+    const n = mg.parts.length, a = ease(k / .28);
+    ctx.font = '700 26px "Noto Serif SC","Songti SC",SimSun,serif';
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = CO.ink;
+    ctx.globalAlpha = 1 - a * .6;
+    mg.parts.forEach((pc, i) => {
+      const ox = (i - (n - 1) / 2) * 46 * (1 - a), oy = 60 * (1 - a);
+      ctx.fillText(pc, ox, oy);
+    });
+  }
+  /* 墨团 */
+  if(k > .18){
+    const g = ease((k - .18) / .3);
+    const R = (mg.word ? 70 : 54) * g;
+    ctx.globalAlpha = .92 * fade; ctx.fillStyle = CO.ink;
+    ctx.beginPath();
+    const N = 14;
+    for(let i = 0; i <= N; i++){
+      const ang = i / N * Math.PI * 2;
+      const r = R * (0.82 + 0.28 * Math.abs(Math.sin(mg.seed + i * 2.3)));
+      const x = Math.cos(ang) * r * (mg.word ? 1.5 : 1), y = Math.sin(ang) * r * .86;
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.closePath(); ctx.fill();
+    for(let i = 0; i < 6; i++){                      /* 溅出去的墨点 */
+      const ang = mg.seed + i * 1.1, d = R * (1.25 + .3 * Math.sin(i * 3.7));
+      ctx.beginPath(); ctx.arc(Math.cos(ang) * d * (mg.word ? 1.4 : 1), Math.sin(ang) * d * .8, 2 + (i % 3) * 2 * g, 0, Math.PI * 2); ctx.fill();
+    }
+    /* 字显白 */
+    const fs = mg.word ? Math.min(46, 150 / Math.max(2, mg.c.length)) : 62;
+    ctx.globalAlpha = fade * Math.min(1, (k - .22) / .12);
+    ctx.font = '900 ' + Math.round(fs * (0.86 + .14 * g)) + 'px "Noto Serif SC","Songti SC",SimSun,serif';
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = CO.paper;
+    ctx.fillText(mg.c, 0, 2);
+  }
+  /* 「成」字章：从大往下落，落定稍微压扁一下 */
+  if(k > .38){
+    const d = Math.min(1, (k - .38) / .12);
+    const sc = d < 1 ? 2 - d : 1 + Math.max(0, .08 - (k - .5) * .6);
+    const sx = (mg.word ? 86 : 44), sy = 26;
+    ctx.save(); ctx.translate(sx, sy); ctx.rotate(-.21); ctx.scale(sc, sc);
+    ctx.globalAlpha = fade * d;
+    ctx.fillStyle = CO.paper; rrect(-17, -17, 34, 34, 4); ctx.fill();
+    ctx.strokeStyle = CO.red; ctx.lineWidth = 3; rrect(-17, -17, 34, 34, 4); ctx.stroke();
+    ctx.fillStyle = CO.red; ctx.font = '400 24px "Ma Shan Zheng","Noto Serif SC",serif';
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("成", 0, 1);
+    ctx.restore();
   }
   ctx.restore();
 }
