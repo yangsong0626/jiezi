@@ -69,3 +69,11 @@ icon-*.png               图标
 
 见 [NOTICE.md](NOTICE.md)。**本仓库暂未选定 license** —— 字表派生自 CHISE IDS，
 而 CHISE 的数据是 GPL 授权的，这一条会影响整个作品可以怎么发布，需要先弄清楚。
+
+## 开发工具
+
+- **自动试玩**：`python tests/playtest.py`（先 `pip install playwright && python -m playwright install chromium`）。
+  冒烟检查两个模式、截关键帧、机器人每档打 12 局，报告在 `tests/out/report.md`。
+  每个 PR 和推到 main 时 GitHub Actions 会自动跑，报告贴在运行摘要页，截图在 Artifacts 里。
+- **字体**：`fonts/` 里是只截了游戏用字的 Noto Serif SC（粗宋）和 Ma Shan Zheng（毛笔体）子集，离线也能显示。
+  加了新字后用 `tools/build_fonts.py` 重新生成，用法写在脚本开头。

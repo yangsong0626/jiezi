@@ -7,9 +7,12 @@
 <meta name="description" content="一盘活字。偏旁从底下顶上来，划一下换位置，两枚挨在一起正好拼成真字就消掉。拼出来的字进字卷，随时回去复习。">
 <meta name="theme-color" content="#efe6d4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1a1815" media="(prefers-color-scheme: dark)">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;900&display=swap" rel="stylesheet">
+<link rel="preload" href="../fonts/noto-serif-sc.v1.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* 字体随仓库发：只截了游戏里用到的字（粗宋 2300 多字，毛笔体只留标题和印章用字），离线也一定显示 */
+@font-face{font-family:"Noto Serif SC";src:url("../fonts/noto-serif-sc.v1.woff2") format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Ma Shan Zheng";src:url("../fonts/ma-shan-zheng.v1.woff2") format("woff2");font-weight:400;font-display:swap}
+</style>
 <style>
 :root{
   --paper:#efe6d4; --paper2:#e5dac4; --ink:#1c1a17; --ink2:#4f4840;
@@ -216,7 +219,7 @@ button:disabled{opacity:.4;cursor:default}
 .grp>h3{margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.1em;color:var(--ink2)}
 .cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:0;background:#efe6d4;border-top:1px solid rgba(184,50,42,.3);border-left:1px solid rgba(184,50,42,.3)}
 .cx{border-right:1px solid rgba(184,50,42,.3);border-bottom:1px solid rgba(184,50,42,.3);padding:6px 4px;text-align:center;color:#1c1a17}
-.cx .z{font-family:"Ma Shan Zheng","Songti SC",SimSun,serif;font-size:22px;line-height:1.15;display:block}
+.cx .z{font-family:"Noto Serif SC","Songti SC",SimSun,serif;font-weight:900;font-size:21px;line-height:1.15;display:block}
 .cx .y{font-size:10px;color:#4f4840;letter-spacing:.02em}
 .cx.r .z{color:#b8322a}
 .cx .q{font-size:10px;color:#8a7f70;letter-spacing:.14em}
