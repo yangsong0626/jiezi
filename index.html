@@ -14,9 +14,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="接字斩妖">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;900&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/noto-serif-sc.v1.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* 字体随仓库发：只截了游戏里用到的字（粗宋 2300 多字，毛笔体只留标题和印章用字），离线也一定显示 */
+@font-face{font-family:"Noto Serif SC";src:url("fonts/noto-serif-sc.v1.woff2") format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Ma Shan Zheng";src:url("fonts/ma-shan-zheng.v1.woff2") format("woff2");font-weight:400;font-display:swap}
+</style>
 <style>
 :root{
   --paper:#efe6d4; --paper2:#e5dac4; --ink:#1c1a17; --ink2:#4f4840;
@@ -1248,7 +1251,7 @@ function draw(){
     const b = G.bigw, k = 1 - b.life/1.2;
     ctx.save();
     ctx.globalAlpha = Math.min(1, b.life*1.4);
-    ctx.font = '400 '+Math.round(40+k*16)+'px "Ma Shan Zheng","Songti SC",SimSun,serif';
+    ctx.font = '900 '+Math.round(36+k*14)+'px "Noto Serif SC","Songti SC",SimSun,serif';
     ctx.textAlign="center"; ctx.textBaseline="middle";
     ctx.fillStyle = b.col || CO.gold;
     ctx.fillText(b.t, W/2, H*0.42 - k*30);

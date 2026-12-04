@@ -1,0 +1,36 @@
+name: 自动试玩
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      games:
+        description: 每档打几局
+        default: "12"
+
+jobs:
+  playtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 装 Playwright
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: 跑试玩
+        run: python tests/playtest.py --games ${{ github.event.inputs.games || '12' }}
+      - name: 报告贴到这次运行的摘要页
+        if: always()
+        run: cat tests/out/report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: 上传截图和报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playtest-${{ github.run_number }}
+          path: tests/out/

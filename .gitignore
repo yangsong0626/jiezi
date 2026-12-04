@@ -2,3 +2,4 @@
 *.zip
 .claude/
 .claude/
+tests/out/

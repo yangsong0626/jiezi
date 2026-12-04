@@ -9,8 +9,8 @@
 | [CJKRadicals.txt](https://www.unicode.org/Public/16.0.0/ucd/CJKRadicals.txt) | 康熙部首字形，用于校验拆解 | **Unicode License V3** |
 | [jieba](https://github.com/fxsjy/jieba) | 词频（摊到单字得字频）、词语表 | MIT |
 | [chinese-xinhua](https://github.com/pwxcoo/chinese-xinhua) | 成语及释义 | MIT |
-| [Ma Shan Zheng](https://fonts.google.com/specimen/Ma+Shan+Zheng) | 毛笔楷书字体 | SIL OFL 1.1（运行时从 Google Fonts 加载，未打包） |
-| [Noto Serif SC](https://fonts.google.com/noto/specimen/Noto+Serif+SC) | 正文字体 | SIL OFL 1.1（同上） |
+| [Ma Shan Zheng](https://fonts.google.com/specimen/Ma+Shan+Zheng) | 毛笔楷书字体（标题、印章） | SIL OFL 1.1；`fonts/` 里打包的是子集，许可证见 `fonts/OFL-MaShanZheng.txt` |
+| [Noto Serif SC](https://fonts.google.com/noto/specimen/Noto+Serif+SC) | 正文与游戏字（粗宋） | SIL OFL 1.1；`fonts/` 里打包的是子集（字重 400–900），许可证见 `fonts/OFL-NotoSerifSC.txt` |
 
 ## 关于原先的 CHISE / GPL 问题（已解决）
 
