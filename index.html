@@ -132,10 +132,22 @@ kbd{font-family:ui-monospace,monospace;font-size:10px;border:1px solid var(--rul
 .cxh{font-size:11px;color:var(--ink2);margin:8px 0 3px;border-bottom:1px solid var(--rule);padding-bottom:2px}
 .cxg{display:flex;flex-wrap:wrap;gap:3px 7px;margin-bottom:4px}
 .cx{display:inline-flex;flex-direction:column;align-items:center;width:34px;opacity:.38}
-.cx.got{opacity:1}
+.cx.got{opacity:1;cursor:pointer;border-radius:3px;padding:2px 0;transition:background .12s}
+.cx.got:hover{background:color-mix(in srgb,var(--red) 10%,transparent)}
+.cx.got.sel{background:color-mix(in srgb,var(--red) 16%,transparent);outline:1px solid var(--red)}
 .cx .z{font-family:"Noto Serif SC","Songti SC",SimSun,"宋体",serif;font-weight:900;font-size:20px;line-height:1.1;color:var(--ink)}
 .cx.got.r .z{color:var(--gold)}
 .cx .p{font-size:8.5px;color:var(--ink2);line-height:1.2}
+.cxcard{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--red);border-radius:3px;padding:8px 12px;background:var(--paper);box-shadow:var(--shadow)}
+.cxcard .seal{font-family:"Ma Shan Zheng","Songti SC",serif;font-size:34px;line-height:1;color:var(--paper);background:var(--red);width:48px;height:48px;border-radius:5px;display:flex;align-items:center;justify-content:center;flex:none}
+.cxcard .info{flex:1;font-size:12px;line-height:1.6;color:var(--ink2)}
+.cxcard .info b{color:var(--ink);font-size:13px}
+.daily-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:290px;padding:9px 12px;border:1.5px solid var(--red);background:color-mix(in srgb,var(--red) 8%,var(--paper));border-radius:3px;cursor:pointer;text-align:left;letter-spacing:0}
+.daily-btn:hover{background:color-mix(in srgb,var(--red) 14%,var(--paper))}
+.daily-btn .dtag{font-family:"Ma Shan Zheng","Songti SC",serif;font-size:19px;color:var(--red);line-height:1}
+.daily-btn .dsub{font-size:11px;color:var(--ink2)}
+.daily-btn .dstamp{font-size:10.5px;color:var(--paper);background:var(--red);padding:2px 6px;border-radius:2px;flex:none}
+.daily-btn.done .dstamp{background:var(--ok)}
 .stats{display:flex;gap:14px;font-size:12px;color:var(--ink2);flex-wrap:wrap;justify-content:center}
 .stats b{color:var(--ink);font-size:15px;font-weight:600}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -164,7 +176,8 @@ kbd{font-family:ui-monospace,monospace;font-size:10px;border:1px solid var(--rul
 </div>
 <div id="foot">
   <span class="kb"><kbd>←</kbd><kbd>→</kbd> 移砚　<kbd>space</kbd> 落笔　<kbd>X</kbd> 拂去　<kbd>P</kbd> 歇</span>
-  <span style="display:flex;gap:6px">
+  <span style="display:flex;gap:6px;flex-wrap:wrap">
+    <button class="mini" id="bTheme">纸 / 墨</button>
     <button class="mini" id="bSnd">音效 开</button>
     <button class="mini" id="bTts">念字 全</button>
     <button class="mini" id="bNew">重开</button>
@@ -179,55 +192,11 @@ kbd{font-family:ui-monospace,monospace;font-size:10px;border:1px solid var(--rul
    接字斩妖 — 字妖在上方发射偏旁，接住、拼成真字、反打回去
    ============================================================ */
 
-/* ---------- 1-2. 字库数据（自动生成，见 字库/进度.md） ---------- */
-/* 数据来源（全部宽松许可；拆字表是手写的，不派生自任何 GPL 数据集）：
-   · 字→部件 拆解表：本项目手写。两道机械校验 —— 两部件笔画相加必须等于
-     整字（Unihan kTotalStrokes），整字的康熙部首须落在两部件之一
-     （Unicode CJKRadicals.txt）；9 条部首归字与落笔形体不一致的逐条人工复核。
-     三部件及以上的条目，是把这张两部件表再递归拆一层得到的（想=相+心，
-     相=木+目 → 想=木目心），同样没有引入外部数据。
-   · 笔画、拼音：Unihan Database（Unicode License V3）
-   · 常用度分档：先按 Unihan kTGH（通用规范汉字表）和语料频次排名次，
-     再按表内名次切 40%/35%/25% 三档 —— 新表本来就几乎全是常用字，
-     用绝对分级会让每一关的「生僻率」都是 1%，难度阶梯就塌了。
-   · 字频：jieba 词典（MIT）词频摊到单字 + Unihan kHanyuPinlu 语料频次
-   · 词语：jieba（MIT）；成语：chinese-xinhua（MIT） */
-/* 数据来源（全部宽松许可；拆字表是手写的，不派生自任何 GPL 数据集）：
-   · 字→部件 拆解表：本项目手写。两道机械校验 —— 两部件笔画相加必须等于
-     整字（Unihan kTotalStrokes），整字的康熙部首须落在两部件之一
-     （Unicode CJKRadicals.txt）；9 条部首归字与落笔形体不一致的逐条人工复核。
-     三部件及以上的条目，是把这张两部件表再递归拆一层得到的（想=相+心，
-     相=木+目 → 想=木目心），同样没有引入外部数据。
-   · 笔画、拼音：Unihan Database（Unicode License V3）
-   · 常用度分档：先按 Unihan kTGH（通用规范汉字表）和语料频次排名次，
-     再按表内名次切 40%/35%/25% 三档 —— 新表本来就几乎全是常用字，
-     用绝对分级会让每一关的「生僻率」都是 1%，难度阶梯就塌了。
-   · 字频：jieba 词典（MIT）词频摊到单字 + Unihan kHanyuPinlu 语料频次
-   · 词语：jieba（MIT）；成语：chinese-xinhua（MIT） */
-/* 数据来源（全部宽松许可；拆字表是手写的，不派生自任何 GPL 数据集）：
-   · 字→部件 拆解表：本项目手写。两道机械校验 —— 两部件笔画相加必须等于
-     整字（Unihan kTotalStrokes），整字的康熙部首须落在两部件之一
-     （Unicode CJKRadicals.txt）；9 条部首归字与落笔形体不一致的逐条人工复核。
-     三部件及以上的条目，是把这张两部件表再递归拆一层得到的（想=相+心，
-     相=木+目 → 想=木目心），同样没有引入外部数据。
-   · 笔画、拼音：Unihan Database（Unicode License V3）
-   · 常用度分档：先按 Unihan kTGH（通用规范汉字表）和语料频次排名次，
-     再按表内名次切 40%/35%/25% 三档 —— 新表本来就几乎全是常用字，
-     用绝对分级会让每一关的「生僻率」都是 1%，难度阶梯就塌了。
-   · 字频：jieba 词典（MIT）词频摊到单字 + Unihan kHanyuPinlu 语料频次
-   · 词语：jieba（MIT）；成语：chinese-xinhua（MIT） */
-/* 数据来源（全部宽松许可；拆字表是手写的，不派生自任何 GPL 数据集）：
-   · 字→部件 拆解表：本项目手写。两道机械校验 —— 两部件笔画相加必须等于
-     整字（Unihan kTotalStrokes），整字的康熙部首须落在两部件之一
-     （Unicode CJKRadicals.txt）；9 条部首归字与落笔形体不一致的逐条人工复核。
-     三部件及以上的条目，是把这张两部件表再递归拆一层得到的（想=相+心，
-     相=木+目 → 想=木目心），同样没有引入外部数据。
-   · 笔画、拼音：Unihan Database（Unicode License V3）
-   · 常用度分档：先按 Unihan kTGH（通用规范汉字表）和语料频次排名次，
-     再按表内名次切 40%/35%/25% 三档 —— 新表本来就几乎全是常用字，
-     用绝对分级会让每一关的「生僻率」都是 1%，难度阶梯就塌了。
-   · 字频：jieba 词典（MIT）词频摊到单字 + Unihan kHanyuPinlu 语料频次
-   · 词语：jieba（MIT）；成语：chinese-xinhua（MIT） */
+/* ---------- 1-2. 字库数据（自动生成，全部宽松许可，不含任何 GPL 数据） ---------- */
+/* 数据来源：
+   · 字→部件 拆解表：本项目手写（1139 条两部件 + 325 条递归三部件），经 Unihan 笔画守恒与康熙部首双校验
+   · 笔画、拼音、常用度分档：Unihan Database & CJKRadicals.txt（Unicode License V3）
+   · 词语与字频：jieba（MIT）；成语及释义：chinese-xinhua（MIT） */
 const COMP_S="丨1无 丁2无 乂2无 九2无 二2无 亠2无 人2无 亻2无 儿2无 八2无 冖2无 冫2水 几2行 刀2锐 刂2锐 力2锐 勹2无 匕2锐 匚2土 十2无 卜2无 卩2无 厂2土 厶2无 又2无 讠2言 阝2土 上3无 义3无 乞3无 也3无 亍3无 亡3无 勺3无 及3无 口3言 囗3土 土3土 士3无 夕3无 大3无 女3无 子3无 宀3土 寸3无 尸3无 山3土 工3无 己3无 巳3无 干3无 广3土 弋3无 弓3金 彡3无 彳3行 忄3心 扌3锐 才3无 氵3水 犭3木 纟3无 艹3木 辶3行 门3土 饣3无 马3木 不4无 专4无 中4无 云4无 井4无 亢4无 今4无 介4无 仑4无 仓4无 以4无 元4无 公4无 分4无 勿4无 化4无 午4无 反4无 壬4无 夫4无 夭4无 少4无 巴4无 开4无 心4心 戈4锐 户4土 手4锐 支4锐 攵4锐 文4无 斗4锐 斤4锐 方4无 日4火 月4水 木4木 欠4言 止4行 殳4无 比4无 毛4无 气4无 火4火 灬4火 父4无 牙4无 牛4行 犬4行 王4金 礻4无 见4视 贝4金 车4行 长4无 韦4无 风4无 且5无 丙5无 东5木 主5无 乍5无 付5无 令5无 兄5无 冬5水 加5无 包5无 占5火 去5无 古5言 句5言 另5无 只5无 召5言 可5言 台5无 圣5无 失5无 奴5无 宁5无 它5无 对5无 尔5无 尼5无 斥5无 旦5火 本5木 正5无 玉5金 生5木 田5土 由5土 申5无 疋5行 疒5心 白5视 皮5无 目5视 矢5金 石5土 示5无 禾5木 穴5无 立5行 罒5无 衤5无 钅5金 龙5木 乔6木 争6无 交6无 亥6无 充6无 全6无 军6无 则6金 匡6无 各6言 合6言 吉6言 同6无 名6言 向6无 吕6无 回6无 因6无 圭6土 多6无 如6无 安6无 寺6无 尧6土 成6无 执6无 旨6火 早6无 旬6无 此6无 竹6木 米6木 约6无 羊6木 羽6行 而6无 耳6视 聿6无 至6无 舌6言 艮6心 虫6木 页6无 两7无 位7无 你7无 佥7金 免7无 兑7金 却7无 呆7无 呈7无 告7无 折7无 攸7无 旱7无 更7无 束7木 每7水 甫7土 甬7水 肖7无 良7木 言7言 豆7无 豕7无 走7行 足7行 辛7无 酉7水 里7土 间7无 其8无 到8无 卖8无 取8无 周8无 咅8土 垂8土 妾8无 委8无 官8无 斩8无 昆8无 昌8火 昔8火 朋8无 析8无 林8木 果8木 欣8无 炎8火 直8视 罗8无 罙8无 者8土 苗8木 采8木 隹8木 雨8水 青8木 非8行 亭9无 俞9无 咠9言 娄9无 客9无 屋9土 差9无 故9无 斿9无 昭9无 是9无 昷9无 曷9火 某9木 查9木 洛9无 畐9无 皆9无 皇9无 相9木 秋9无 胃9无 荅9木 音9言 首9视 兼10无 哥10无 害10无 家10无 莫10木 难10无 崔11无 曼11无 竟11火 曾12土 童12土 雷13无 翟14无";
 const CHAR_S="的白勺1 是日正1 这辶文1 他亻也1 们亻门1 你亻尔1 到至刂1 说讠兑1 和禾口1 地土也1 去土厶1 主亠土1 时日寸1 国囗玉1 好女子1 可丁口1 看手目1 还辶不1 都者阝1 起走己1 没氵殳1 多夕夕1 把扌巴1 过辶寸1 动云力1 对又寸1 作亻乍1 家宀豕1 样木羊1 想相心1 她女也1 什亻十1 进辶井1 现王见1 点占灬1 从人人1 些此二1 很彳艮1 种禾中1 只口八1 它宀匕1 回囗口1 行彳亍1 给纟合1 经纟圣1 问门口1 全人王1 部咅阝1 定宀疋1 机木几1 所户斤1 知矢口1 等竹寺1 社礻土1 物牛勿1 战占戈1 分八刀1 但亻旦1 话讠舌1 道辶首1 如女口1 呢口尼1 理王里1 打扌丁1 外夕卜1 眼目艮1 做亻故1 化亻匕1 四囗儿1 最日取1 意音心1 法氵去1 志士心1 间门日1 吧口巴1 罢罒去1 边辶力1 级纟及1 放方攵1 别另刂1 听口斤1 路足各1 因囗大1 明日月1 代亻弋1 加力口1 政正攵1 军冖车1 住亻主1 员口贝1 活氵舌1 体亻本1 情忄青1 吃口乞1 果日木1 题是页1 利禾刂1 您你心1 提扌是1 被衤皮1 跟足艮1 领令页1 完宀元1 队阝人1 论讠仑1 许讠午1 科禾斗1 吗口马1 结纟吉1 导巳寸1 笑竹夭1 造辶告1 性忄生1 界田介1 思田心1 接扌妾1 公八厶1 妈女马1 指扌旨1 量旦里1 位亻立1 认讠人1 研石开1 相木目1 任亻壬1 便亻更1 孩子亥1 根木艮1 区匚乂1 运辶云1 办力八1 治氵台1 件亻牛1 究穴九1 通辶甬1 拿合手1 此止匕1 花艹化1 站立占1 特牛寺1 设讠殳1 改己攵1 数娄攵1 连辶车1 信亻言1 谁讠隹1 该讠亥1 计讠十1 找扌戈1 远辶元1 观又见1 早日十1 呀口牙1 形开彡1 热执灬1 期其月1 够句多1 跑足包1 管竹官1 料米斗1 让讠上1 讲讠井1 组纟且1 统纟充1 河氵可1 火八人1 脸月佥1 取耳又1 海氵每1 识讠只1 准冫隹1 基其土1 团囗才1 照昭灬1 记讠己1 怕忄白1 轻车圣1 空穴工1 往彳主1 树木对1 保亻呆1 神礻申1 细纟田1 红纟工1 程禾呈1 近辶斤1 油氵由1 清氵青1 历厂力1 错钅昔1 村木寸1 较车交1 响口向1 难又隹1 验马佥1 张弓长1 屋尸至1 深氵罙1 名夕口1 转车专1 规夫见1 集隹木1 需雨而1 胜月生1 病疒丙1 铁钅失1 须彡页1 晚日免1 况冫兄1 技扌支1 消氵肖1 房户方1 睛目青1 际阝示1 传亻专1 批扌比1 谈讠炎1 何亻可1 忙忄亡1 字宀子1 汽氵气1 睡目垂1 委禾女1 速辶束1 精米青1 抗扌亢1 拉扌立1 围囗韦1 刻亥刂1 苦艹古1 支十又1 音立日1 脚月却1 句勹口1 坏土不1 草艹早1 始女台1 破石皮1 增土曾1 持扌寺1 似亻以1 安宀女1 穿穴牙1 城土成1 请讠青1 阵阝车1 伟亻韦1 议讠义1 客宀各1 式弋工1 星日生1 积禾只1 达辶大1 饭饣反1 约纟勺1 诉讠斥1 桥木乔1 爸父巴1 虽口虫1 则贝刂1 忽勿心1 节艹卩1 推扌隹1 台厶口1 倒亻到1 靠告非1 岁山夕1 证讠正1 落艹洛1 材木才1 朋月月1 阳阝日1 停亻亭1 引弓丨1 温氵昷1 哥可可1 层尸云1 权木又1 灯火丁1 突穴犬1 查木旦1 护扌户1 纪纟己1 修亻攸1 助且力1 渐氵斩1 冷冫令1 念今心1 注氵主1 略田各1 顶丁页1 古十口1 律彳聿1 按扌安1 划戈刂1 创仓刂1 室宀至1 姑女古1 唱口昌1 读讠卖1 简竹间1 价亻介1 板木反1 县且厶1 校木交1 沙氵少1 维纟隹1 慢忄曼1 故古攵1 钟钅中1 怪忄圣1 药艹约1 初衤刀1 仅亻又1 排扌非1 伙亻火1 封圭寸1 烧火尧1 夫二人1 呵口可1 调讠周1 困囗木1 终纟冬1 床广木1 防阝方1 双又又1 祖礻且1 挥扌军1 游氵斿1 娘女良1 痛疒甬1 菜艹采1 烟火因1 歌哥欠1 标木示1 待彳寺1 林木木1 值亻直1 食人良1 课讠果1 喝口曷1 检木佥1 庄广土1 握扌屋1 暗日音1 货化贝1 元二儿1 含今口1 针钅十1 短矢豆1 富宀畐1 忘亡心1 笔竹毛1 伸亻申1 抬扌台1 叶口十1 店广占1 江氵工1 模木莫1 担扌旦1 洋氵羊1 抱扌包1 格木各1 镜钅竟1 效交攵1 境土竟1 肯止月1 唯口隹1 讨讠寸1 仿亻方1 挂扌圭1 独犭虫1 矿石广1 摸扌莫1 浪氵良1 炼火东1 欢又欠1 闪门人1 煤火某1 男田力1 枝木支1 练纟东1 企人止1 抽扌由1 银钅艮1 差羊工1 限阝艮1 脱月兑1 吹口欠1 季禾子1 姐女且1 项工页1 召刀口1 泪氵目1 堆土隹1 姓女生1 输车俞1 哈口合1 汉氵又1 测氵则1 哩口里1 险阝佥1 轮车仑1 拍扌白1 玩王元1 移禾多1 耐而寸1 倍亻咅1 守宀寸1 败贝攵1 哲口折1 狗犭句1 胡古月1 零雨令1 艰又艮1 肩户月1 云二厶1 颗果页1 戏又戈1 借亻昔1 昨日乍1 偷亻俞1 招扌召1 混氵昆1 休亻木1 折扌斤1 俩亻两1 征彳正1 松木公1 炮火包1 粗米且1 楼木娄1 纺纟方1 辆车两1 炉火户1 克古儿1 秋禾火1 括扌舌1 肚月土1 谓讠胃1 棵木果1 阿阝可1 涌氵甬1 怒奴心1 置罒直1 财贝才1 咬口交1 肥月巴1 香禾日1 徒彳走1 扩扌广1 阻阝且1 绍纟召1 叹口又1 诗讠寺1 净冫争1 毕比十2 附阝付2 阴阝月2 份亻分2 培土咅2 补衤卜2 析木斤2 愈俞心2 袖衤由2 伯亻白2 呆口木2 闻门耳2 箱竹相2 冻冫东2 仔亻子2 恨忄艮2 疯疒风2 宙宀由2 铜钅同2 彩采彡2 割害刂2 订讠丁2 侧亻则2 软车欠2 恰忄合2 狠犭艮2 惟忄隹2 劝又力2 仪亻义2 睁目争2 稍禾肖2 揭扌曷2 匪匚非2 稼禾家2 胞月包2 驼马它2 骆马各2 惜忄昔2 波氵皮2 私禾厶2 炸火乍2 铺钅甫2 淡氵炎2 怜忄令2 灾宀火2 额客页2 胆月旦2 亩亠田2 刮舌刂2 秒禾少2 捕扌甫2 坡土皮2 允厶儿2 狂犭王2 浑氵军2 谋讠某2 漠氵莫2 兄口儿2 撞扌童2 详讠羊2 焊火旱2 销钅肖2 雷雨田2 库广车2 祝礻兄2 辛立十2 埋土里2 坑土亢2 闲门木2 披扌皮2 胃田月2 狼犭良2 辈非车2 肤月夫2 炕火亢2 洁氵吉2 皇白王2 森木林2 搭扌荅2 饱饣包2 翅支羽2 吵口少2 铃钅令2 符竹付2 牧牛攵2 歇曷欠2 付亻寸2 晓日尧2 猪犭者2 杆木干2 妙女少2 砍石欠2 售隹口2 疲疒皮2 堵土者2 斯其斤2 坦土旦2 泡氵包2 签竹佥2 哇口圭2 绕纟尧2 扯扌止2 棍木昆2 愉忄俞2 宫宀吕2 奴女又2 访讠方2 汇氵匚2 吐口土2 池氵也2 昆日比2 轨车九2 猎犭昔2 咐口付2 摊扌难2 桶木甬2 钓钅勺2 苗艹田2 岩山石2 岭山令2 译讠圣2 匠匚斤2 抄扌少2 陪阝咅2 核木亥2 柱木主2 蛇虫它2 估亻古2 扶扌夫2 锐钅兑2 掀扌欣2 盯目丁2 胳月各2 恳艮心2 眯目米2 欣斤欠2 舍人舌2 扣扌口2 滩氵难2 猫犭苗2 棚木朋2 霜雨相2 拢扌龙2 蝗虫皇2 码石马2 启户口2 敏每攵2 拾扌合2 厅厂丁2 驾加马2 欺其欠2 旱日干2 钉钅丁2 宜宀且2 摧扌崔2 浇氵尧2 蛙虫圭2 描扌苗2 肝月干2 瞎目害2 顽元页2 驴马户2 庙广由2 童立里2 闯门马2 倡亻昌2 膜月莫2 嫁女家2 梅木每2 烛火虫2 伐亻戈2 煮者灬2 租禾且2 诚讠成2 哨口肖2 炎火火2 宗宀示2 塔土荅2 返辶反2 吩口分2 妄亡女2 渴氵曷2 晌日向2 汗氵干2 纹纟文2 窄穴乍2 脂月旨2 闷门心2 咳口亥2 扛扌工2 筒竹同2 矮矢委2 娃女圭2 痕疒艮2 饮饣欠2 肌月几2 挣扌争2 铝钅吕2 拴扌全2 辑车咠2 催亻崔2 盲亡目2 拧扌宁2 呈口王2 淋氵林2 娶女取2 蚂虫马2 轴车由2 笼竹龙2 悔忄每2 胎月台2 酷酉告2 肢月支2 沾氵占2 垃土立2 症疒正2 胶月交2 勉免力2 晰日析2 灿火山2 揪扌秋2 李木子2 耻耳止2 邻令阝2 驰马也2 扮扌分2 袍衤包2 芒艹亡2 笨竹本2 寞宀莫2 枯木古2 瞅目秋2 宵宀肖2 驻马主2 砂石少2 渣氵查2 邮由阝2 侮亻每2 胧月龙2 辅车甫2 颂公页2 梢木肖2 扒扌八2 贪今贝2 浊氵虫2 翘尧羽2 蚊虫文2 哆口多2 柄木丙2 圣又土2 氛气分2 垄龙土2 络纟各2 署罒者2 旺日王2 竭立曷2 讼讠公2 脯月甫2 泊氵白2 郊交阝2 谦讠兼2 煌火皇2 劣少力2 枉木王2 捡扌佥2 咙口龙2 辣辛束2 弥弓尔2 雇户隹2 誓折言2 旬勹日2 灶火土2 萝艹罗2 钞钅少2 址土止2 吟口今2 坝土贝2 拐扌另2 惭忄斩2 墓莫土2 税禾兑2 悦忄兑2 歉兼欠2 阅门兑2 炒火少2 妨女方2 佳亻圭2 棋木其2 框木匡2 祥礻羊2 侍亻寺2 奸女干2 汪氵王2 茸艹耳2 狡犭交2 柏木白2 庞广龙2 晕日军2 讥讠几2 捎扌肖2 仙亻山2 沃氵夭2 菩艹咅2 怯忄去2 狸犭里2 捍扌旱2 凤几又2 杜木土2 硝石肖2 痒疒羊2 绅纟申2 稚禾隹2 枚木攵2 锤钅垂2 伶亻令2 雹雨包2 锹钅秋2 硅石圭2 贩贝反2 芯艹心2 旷日广2 咕口古2 诵讠甬2 泣氵立2 讽讠风2 哺口甫2 茧艹虫2 宁宀丁2 吉土口2 宰宀辛2 锌钅辛2 秃禾几2 瞄目苗2 钥钅月2 呻口申2 拄扌主2 佃亻田2 峭山肖2 炊火欠2 蛤虫合2 揩扌皆2 蟆虫莫2 秆禾干2 坊土方2 浩氵告2 抡扌仑2 皆比白2 钦钅欠2 肪月方2 坎土欠2 玲王令2 垦艮土2 吭口亢2 茄艹加2 籽米子2 饺饣交2 蛀虫主2 汁氵十2 啡口非2 咖口加2 翔羊羽2 俭亻佥2 罗罒夕2 昌日日2 辖车害2 宋宀木2 洛氵各2 寺土寸2 伦亻仑2 阁门各2 媒女某2 仁亻二2 湘氵相2 桂木圭2 邓又阝2 旨匕日2 穴宀八2 杭木亢2 浙氵折2 菲艹非2 芳艹方2 淮氵隹2 妖女夭2 汝氵女2 斩车斤2 拓扌石2 吕口口2 玛王马2 葛艹曷2 浦氵甫2 昭日召2 铭钅名2 沪氵户2 桐木同2 宠宀龙2 虹虫工2 卦圭卜2 喻口俞2 焚林火2 募莫力3 仑人匕3 锥钅隹3 怡忄台3 庐广户3 琳王林3 诈讠乍3 杏木口3 沦氵仑3 暮莫日3 崔山隹3 渝氵俞3 囚囗人3 沐氵木3 恕如心3 闽门虫3 弘弓厶3 挠扌尧3 妓女支3 栋木东3 耿耳火3 庇广比3 玫王攵3 洼氵圭3 苔艹台3 亢亠几3 诲讠每3 肘月寸3 晦日每3 蕾艹雷3 逞辶呈3 苟艹句3 俏亻肖3 芥艹介3 楷木皆3 杠木工3 妒女户3 沁氵心3 芭艹巴3 琅王良3 洽氵合3 叨口刀3 聋龙耳3 酌酉勺3 吱口支3 霄雨肖3 擂扌雷3 苛艹可3 榆木俞3 萎艹委3 赂贝各3 肋月力3 恃忄寺3 筝竹争3 弛弓也3 羚羊令3 沮氵且3 侥亻尧3 栓木全3 砚石见3 贻贝台3 捅扌甬3 烙火各3 圃囗甫3 蝎虫曷3 咪口米3 叽口几3 拎扌令3 锚钅苗3 婪林女3 苞艹包3 柠木宁3 喳口查3 肮月亢3 芹艹斤3 娄米女3 聆耳令3 闰门王3 诽讠非3 坷土可3 泞氵宁3 啾口秋3 咆口包3 咀口且3 铀钅由3 钴钅古3 咛口宁3 珑王龙3 蛆虫且3 诏讠召3 喀口客3 陀阝它3 霖雨林3 瑜王俞3 柯木可3 珞王各3 谕讠俞3 圭土土3 钊钅刂3 炳火丙3 胺月安3 芷艹止3 狄犭火3 妾立女3 厄厂匚3 翊立羽3 伽亻加3 拈扌占3 梓木辛3 饷饣向3 咯口各3 珂王可3 娌女里3 蓦艹莫3 渭氵胃3 毗田比3 倭亻委3 孜子攵3 陇阝龙3 蛟虫交3 铬钅各3 潼氵童3 驸马付3 匡匚王3 琪王其3 炽火只3 恪忄各3 谟讠莫3 镂钅娄3 妊女壬3 淇氵其3 槎木差3 谒讠曷3 珈王加3 锏钅间3 沂氵斤3 喵口苗3 诘讠吉3 苓艹令3 蛔虫回3 钡钅贝3 汕氵山3 楂木查3 宕宀石3 驭马又3 昕日斤3 嗟口差3 嗒口荅3 娆女尧3 昙日云3 忖忄寸3 娼女昌3 硼石朋3 沱氵它3 讪讠山3 锂钅里3 洄氵回3 佯亻羊3 恻忄则3 椤木罗3 谙讠音3 荃艹全3 钯钅巴3 荀艹旬3 钼钅目3 擢扌翟3 诠讠全3 蛹虫甬3 铂钅白3 诃讠可3 汐氵夕3 栩木羽3 狙犭且3 苻艹付3 蜥虫析3 佼亻交3 焙火咅3 翟羽隹3 诅讠且3 妗女今3 俚亻里3 枸木句3 茗艹名3 茹艹如3 涪氵咅3 铵钅安3 莆艹甫3 莅艹位3 柚木由3 铡钅则3 睢目隹3 疽疒且3 颉吉页3 翎令羽3 洱氵耳3 铰钅交3 湟氵皇3 曜日翟3 阂门亥3 腧月俞3 玑王几3 坂土反3 璀王崔3 钤钅今3 忻忄斤3 町田丁3 诂讠古3 炷火主3 锟钅昆3 呤口令3 枇木比3 淅氵析3 锨钅欣3 莓艹每3 硌石各3 苋艹见3 忤忄午3 稞禾果3 哐口匡3 砝石去3 钽钅旦3 珐王去3 碣石曷3 郴林阝3 呋口夫3 砒石比3 钍钅土3 楸木秋3 镭钅雷3 桡木尧3 啉口林3 碴石查3 扪扌门3 莘艹辛3 茏艹龙3 妯女由3 畦田圭3 诒讠台3 蛉虫令3 濯氵翟3 蚰虫由3 阆门良3 莒艹吕3 呶口奴3 喟口胃3 眬目龙3 芡艹欠3 蛄虫古3 蝼虫娄3 钿钅田3 湫氵秋3 轲车可3 芩艹今3 泠氵令3 柘木石3 苜艹目3 楫木咠3 拊扌付3 茴艹回3 烊火羊3 馗首九3 铙钅尧3 砣石它3 辊车昆3 翕合羽3 喑口音3 锞钅果3 洵氵旬3 蚬虫见3 揄扌俞3 蚍虫比3 苴艹且3 蛘虫羊3 疝疒山3 汨氵日3 眙目台3 怛忄旦3 杩木马3 屾山山3 钪钅亢3 芏艹土3 酲酉呈3 忉忄刀3 涖氵位3 动二厶力1 想木目心1 些止匕二1 经纟又土1 等竹土寸1 做亻十口攵1 最日耳又1 意立日心1 法氵土厶1 罢罒土厶1 住亻亠土1 题日正页1 您亻尔心1 提扌日正1 完宀二儿1 论讠人匕1 结纟土口1 接扌立女1 指扌匕日1 运辶二厶1 治氵厶口1 究宀八九1 花艹亻匕1 特牛土寸1 数米女攵1 远辶二儿1 够勹口夕夕1 河氵丁口1 识讠口八1 照日刀口灬1 轻车又土1 空宀八工1 往彳亠土1 树木又寸1 保亻口木1 程禾口王1 规二人见1 况冫口儿1 技扌十又1 何亻丁口1 抗扌亠几1 苦艹十口1 草艹日十1 始女厶口1 持扌土寸1 穿宀八牙1 积禾口八1 倒亻至刂1 落艹氵各1 哥丁口丁口1 层尸二厶1 灯八人丁1 突宀八犬1 渐氵车斤1 注氵亠土1 按扌宀女1 姑女十口1 唱口日日1 简竹门日1 故十口攵1 怪忄又土1 药艹纟勺1 伙亻八人1 封土土寸1 烧八人尧1 呵口丁口1 挥扌冖车1 烟八人囗大1 待彳土寸1 课讠日木1 握扌尸至1 暗日立日1 货亻匕贝1 抬扌厶口1 挂扌土土1 炼八人东1 煤八人某1 枝木十又1 测氵贝刂1 轮车人匕1 玩王二儿1 移禾夕夕1 哲口扌斤1 狗犭勹口1 胡十口月1 颗日木页1 招扌刀口1 混氵日比1 松木八厶1 炮八人包1 楼木米女1 炉八人户1 克十口儿1 秋禾八人1 谓讠田月1 棵木日木1 阿阝丁口1 怒女又心1 绍纟刀口1 诗讠土寸1 附阝亻寸2 份亻八刀2 箱竹木目2 侧亻贝刂2 稼禾宀豕2 驼马宀匕2 炸八人乍2 灾宀八人2 额宀各页2 浑氵冖车2 撞扌立里2 焊八人日干2 祝礻口儿2 坑土亠几2 肤月二人2 炕八人亠几2 洁氵土口2 森木木木2 翅十又羽2 符竹亻寸2 哇口土土2 棍木日比2 宫宀口口2 咐口亻寸2 摊扌又隹2 译讠又土2 柱木亠土2 蛇虫宀匕2 估亻十口2 扶扌二人2 掀扌斤欠2 滩氵又隹2 猫犭艹田2 棚木月月2 霜雨木目2 蝗虫白王2 驾力口马2 摧扌山隹2 蛙虫土土2 描扌艹田2 顽二儿页2 倡亻日日2 嫁女宀豕2 烛八人虫2 炎八人八人2 吩口八刀2 窄宀八乍2 脂月匕日2 矮矢禾女2 娃女土土2 铝钅口口2 拴扌人王2 催亻山隹2 拧扌宀丁2 淋氵木木2 娶女耳又2 胎月厶口2 肢月十又2 晰日木斤2 灿八人山2 揪扌禾八人2 扮扌八刀2 枯木十口2 瞅目禾八人2 驻马亠土2 渣氵木旦2 颂八厶页2 哆口夕夕2 氛气八刀2 讼讠八厶2 煌八人白王2 辣立十束2 誓扌斤言2 灶八人土2 萝艹罒夕2 惭忄车斤2 炒八人少2 佳亻土土2 框木匚王2 侍亻土寸2 晕日冖车2 怯忄土厶2 捍扌日干2 锹钅禾八人2 硅石土土2 咕口十口2 宰宀立十2 锌钅立十2 瞄目艹田2 拄扌亠土2 炊八人欠2 揩扌比白2 抡扌人匕2 吭口亠几2 茄艹力口2 蛀虫亠土2 咖口力口2 伦亻人匕2 湘氵木目2 桂木土土2 杭木亠几2 浙氵扌斤2 昭日刀口2 铭钅夕口2 卦土土卜2 焚木木八人2 怡忄厶口3 琳王木木3 沦氵人匕3 恕女口心3 妓女十又3 耿耳八人3 洼氵土土3 苔艹厶口3 蕾艹雨田3 逞辶口王3 苟艹勹口3 楷木比白3 吱口十又3 擂扌雨田3 苛艹丁口3 萎艹禾女3 恃忄土寸3 栓木人王3 贻贝厶口3 烙八人各3 锚钅艹田3 婪木木女3 柠木宀丁3 喳口木旦3 肮月亠几3 坷土丁口3 泞氵宀丁3 啾口禾八人3 钴钅十口3 咛口宀丁3 诏讠刀口3 喀口宀各3 陀阝宀匕3 霖雨木木3 柯木丁口3 炳八人丙3 胺月宀女3 狄犭八人3 伽亻力口3 梓木立十3 珂王丁口3 渭氵田月3 倭亻禾女3 潼氵立里3 驸马亻寸3 炽八人口八3 镂钅米女3 槎木羊工3 珈王力口3 锏钅门日3 喵口艹田3 诘讠土口3 蛔虫囗口3 楂木木旦3 嗟口羊工3 昙日二厶3 娼女日日3 硼石月月3 沱氵宀匕3 洄氵囗口3 恻忄贝刂3 椤木罒夕3 谙讠立日3 荃艹人王3 荀艹勹日3 擢扌羽隹3 诠讠人王3 诃讠丁口3 苻艹亻寸3 蜥虫木斤3 焙八人咅3 枸木勹口3 茗艹夕口3 茹艹女口3 铵钅宀女3 莅艹亻立3 铡钅贝刂3 颉土口页3 湟氵白王3 曜日羽隹3 璀王山隹3 诂讠十口3 炷八人亠土3 锟钅日比3 淅氵木斤3 锨钅斤欠3 稞禾日木3 哐口匚王3 砝石土厶3 珐王土厶3 郴木木阝3 呋口二人3 楸木禾八人3 镭钅雨田3 啉口木木3 碴石木旦3 莘艹立十3 畦田土土3 诒讠厶口3 濯氵羽隹3 莒艹口口3 呶口女又3 喟口田月3 蛄虫十口3 蝼虫米女3 湫氵禾八人3 轲车丁口3 拊扌亻寸3 茴艹囗口3 烊八人羊3 砣石宀匕3 辊车日比3 喑口立日3 锞钅日木3 洵氵勹日3 眙目厶口3 钪钅亠几3 酲酉口王3 涖氵亻立3";
 const WORD_S="时间 部分 活动 时期 理论 思想 保护 部队 全部 分析 支持 办法 保持 战略 安全 注意 机会 委员 认识 姑娘 公路 安排 困难 数量 食品 相对 讨论 回去 意思 销售 只好 检查 名字 主持 森林 意识 推动 数字 毕竟 坦克 校名 最早 召集 论坛 理想 估计 移动 公主 时刻 支付 吩咐 协会 队员 取消 听取 公众 含量 主意 公安 治理 课程 暂时 对付 保险 测量 想法 指标 谈话 指数 排名 沙漠 模样 办理 主权 战机 部落 部位 协助 古墓 启动 对抗 呈现 时机 支柱 会谈 草案 艰难 动员 思路 打听 检验 诗歌 分支 涌现 会计 汉奸 皇宫 对话 检测 机动 咖啡 零售 期限 县委 宗旨 理会 章程 闻名 时分 河床 助理 分明 胳膊 泊位 好汉 辛苦 栽培 理念 会员 梦想 对此 分数 艰苦 打扮 休闲 全会 集会 相差 灾难 招数 分歧 动机 公认 村庄 保全 部委 皇权 火烧 宰相 认可 打量 相助 汇集 全县 谈论 四肢 矿床 办公 皇位 火把 字数 框架 堆积 数码 肌肤 担保 阻碍 坐标 保守 树枝 阵法 积分 相接 果树 按时 最好 支队 骆驼 品位 圣旨 排队 店铺 树林 治权 怒火 相识 分量 捕食 客店 扶持 推理 取名 油脂 推测 欺侮 肝脏 权限 思念 苦难 字样 打架 批量 姑妈 四品 诗集 阻挠 宴会 相会 听众 辞去 混战 钦差 琵琶 讨好 暗想 坐落 雇主 法治 回想 火灾 计量 法则 琴台 听从 法案 会战 护理 召回 伙计 贪婪 守护 闪动 指明 募集 寺庙 相邻 机床 食指 公私 柴油 闲话 招办 机理 听话 战火 劝阻 主公 样品 推销 旨意 分会 名位 对峙 驻守 轰动 附加 招标 竞技 载荷 意旨 松软 树脂 公理 测验 相机 分校 加油 话音 全权 歌唱 招架 支部 姐夫 杆菌 零食 焚烧 克拉 村落 基部 童话 分治 讨伐 玲珑 销量 分队 庇护 基数 推辞 县府 根基 毗邻 全程 拉动 站台 问话 战果 主宰 相持 技法 愈加 招募 唱歌 落差 难保 吵架 竞相 数理 时数 相宜 艰辛 打动 好办 刻意 去路 炉火 去取 火柴 回扣 回落 注明 会址 治愈 罢休 会意 客机 刻苦 募捐 杠杆 如意 打法 全集 想念 核查 好喝 保罗 胆怯 计委 含意 固守 好听 标识 拉扯 肝炎 宙斯 限期 分期 战法 主队 全队 对阵 路程 护法 灶台 可取 芭蕾 诗句 分付 品格 火堆 指路 检讨 肮脏 何苦 唱名 古诗 相间 休克 侍从 分枝 启程 墓穴 砂岩 阿拉 附和 囚禁 分担 折扣 查理 楼阁 公案 思量 分封 分部 焊接 阁楼 浇注 挂念 公办 油砂 诅咒 全村 店主 把持 梓树 香炉 办好 哲理 主治 时会 机主 禁捕 茄汁 珞珈 阳府 喽罗 识字 苛刻 加固 拍打 公差 担架 烧香 推移 驾驭 指针 位移 把守 脸庞 阴暗 雇员 宗法 阳台 听罢 基岩 暗淡 苦闷 标明 搭载 苦战 谕旨 咒骂 蛤蟆 名校 安歇 诗意 主旨 拉拢 全校 河间 香火 妙计 喝问 果品 主食 圣火 胆量 穴位 恪守 擂台 闲谈 取食 可好 动量 揭晓 法名 取舍 折回 含泪 狂欢 唱戏 抽查 坎坷 支架 查找 戏台 打分 推论 多罗 艰险 相加 香主 涌动 烛台 计数 驾崩 估量 旺季 休想 呵护 找回 守法 对接 接听 数论 怂恿 果汁 查问 公会 枯竭 烛火 坠落 打折 孩童 根治 惟独 校舍 可耻 抽样 间歇 好意 租佃 动听 客队 楷模 汉墓 焚香 安详 打消 把戏 瑜伽 回音 推想 核对 腧穴 抽取 柴草 闪现 粗略 限量 烧火 稍加 战阵 机敏 松动 章法 洋楼 洽谈 困苦 安好 铀矿 思忖 柴火 对数 树根 偷听 库克 现名 伙食 聆听 计时 崩塌 活该 相思 问明 仙草 胆汁 脸部 相位 树梢 岁数 好战 摊位 沦落 砍伐 公章 混浊 扶助 活埋 相撞 苦思 旱灾 根部 穷苦 阴险 猖狂 回路 销路 标注 搭理 好戏 怒骂 权位 相劝 主从 搭架 难听 办案 可汗 火炉 抽泣 治法 会标 明晰 法权 抗旱 软禁 劫持 奸计 双核 扩招 支取 淡漠 怒喝 抗菌 数落 佝偻 核果 草根 协办 枯枝 穷困 打劫 查办 抽打 阴部 庙会 全数 阳痿 助战 按期 砝码 肝胆 休斯 劫难 捐助 估摸 好客 时限 火苗 倍数 动怒 床铺 查封 字句 草莓 落泪 按揭 讼案 消炎 娼妓 路基 问好 香案 取回 淡季 狂怒 移位 罢课 催动 回话 店员 愁苦 阴间 分权 香油 仙姑 独唱 草棚 集权 挂载 接驾 时针 载客 诗话 难测 主轴 分销 挂架 搭讪 海员 胆识 听课 岔路 梦姑 楼台 分摊 海路 粗话 分晓 博取 含油 招集 枯萎 相好 公海 意念 枇杷 阿斯 打落 揭批 支招 活计 加意 安拉 期权 查禁 妙法 枯草 谈吐 集邮 校址 法理 问安 哥们 安分 查验 油棕 竞标 份量 护驾 校订 食客 店伙 指法 邻舍 双肩 好话 床位 戏楼 最差 胡扯 邻接 阻抗 保驾 林间 活路 主打 基址 念咒 打针 吗啡 校对 砍柴 肩部 嗟叹 如数 相去 陀罗 会众 公墓 助推 铺路 公分 取样 念诵 抽动 晶格 胃炎 草堆 倍加 分路 可叹 香客 主楼 加法 听闻 打坐 闺阁 音量 香草 全员 多难 按理 主客 会集 佃客 守则 库什 推诿 休战 加封 古树 掂量 暗河 坐位 注销 海胆 加权 多夫 打骂 机队 果胶 相认 荷载 淡泊 险滩 加载 双数 基站 拉斯 售楼 校注 样机 佳话 名分 枯树 查抄 海蛇 古音 打字 找矿 拉夫 禁食 耸动 香烛 位数 名句 岩床 台胞 夫差 肝火 四邻 李煜 罗什 铭刻 音程 含混 呆坐 扯淡 硝基 论理 识相 名闻 好样 打岔 海禁 海难 双汇 格拉 落难 辞呈 分店 取法 抗灾 排位 村姑 树荫 诗云 古松 圣谕 姑夫 对位 差分 愁闷 欢欣 油库 法意 火坑 砂矿 苦海 路数 听戏 拍案 海客 珐琅 佳品 取现 吹动 好动 戏法 油松 落基 附肢 食量 刻字 护持 搏动 海相 附注 唱和 打理 拉克 摊主 撕扯 校验 落寞 取保 宗主 扒拉 拉曼 搭话 诗坛 附则 县份 胃部 苦果 佃权 召募 多斯 奸夫 机宜 权奸 梢公 多克 夫斯 好找 河狸 活检 砚台 脏话 苦劝 闷棍 零时 公意 分站 吹打 基洛 打火 抗倭 拍品 法会 邻村 技校 指名 法旨 活字 火柱 问路 音位 主根 句法 回程 拉加 油品 胡匪 落草 打雷 数位 限时 集注 克斯 困守 坑洼 多相 娘胎 树胶 穷汉 路标 回吐 斩落 时差 柏油 洛夫 琴音 胆略 计分 论集 阿胶 公积 助阵 守宫 招认 树苗 针法 闷雷 哈拉 安检 明码 活期 阁员 附会 险阻 休会 协理 哈罗 接洽 机库 核仁 阻截 驾云 骂娘 基多 妯娌 库拉 抄斩 掀动 海量 炉灶 分则 塔拉 愁云 明胶 果脯 蛇胆 辞海 麻脸 奸佞 战罢 护肤 捡拾 支路 站队 路矿 问计 阿什 难闻 雷动 驾机 公论 分时 坝址 摊铺 海蜇 灶间 耸肩 肌理 蛇蝎 话机 会阴 劫匪 只限 差数 思琳 接客 机数 村舍 难愈 客位 戏校 按动 枯坐 标量 树桩 焙烧 铺排 闲坐 骂名 从众 双塔 截肢 排查 注音 火炕 铺位 零落 仅只 公厕 唱法 抽检 接字 标杆 沙坑 法相 海涅 章句 虹膜 双份 品茗 抬杠 消食 苟活 加拉 加注 双杠 拉杆 挂名 排量 旱路 海部 诗抄 阴晦 古话 多晶 拈香 拉格 招法 独活 草海 伙夫 劫数 松针 果核 硼砂 粗活 荫庇 从句 古意 古格 可欺 字音 棕油 皇庄 移栽 肌注 食油 份数 双轴 名品 基什 基肥 截取 扣动 梦话 消闲 略去 队部 公岩 哲宗 意会 扯动 支护 欢宴 欢歌 治标 茴香 菌根 认字 加挂 加码 听差 岁差 意想 拐棍 排雷 柴堆 根苗 歧路 活法 涌浪 润肤 私分 私募 菌落 载明 主唱 取穴 哈克 哨音 坛主 对唱 暗含 机油 树阴 洋相 胡话 诗章 主委 伶仃 保皇 夫权 打战 打柴 拉辛 排字 权宜 磊落 站位 草字 蝼蛄 雷音 麻油 劝架 回火 字模 库斯 撞机 明火 明理 格罗 模量 胎位 草垛 阳间 阿克 仙童 坐庄 宴客 撕咬 时宜 机位 秋分 竞拍 苗期 菌苗 镂刻 队名 主音 公法 启封 基期 字根 宵禁 打桩 打胎 批捕 数集 村夫 法办 消协 火烛 翅果 胎动 详谈 部份 量程 铺床 众怒 何意 佳句 可夫 回炉 坎肩 多哈 指认 接办 数架 早安 最全 炉渣 现钞 矿主 矿渣 脏字 苦主 落拓 阿罗 验明 公相 分岔 劝谕 双晶 坠机 对骂 扣分 暗香 机架 松果 椰树 椰油 歌坛 略论 禁果 租期 章则 闲扯 集安 启明 塔基 多闻 奸险 对公 岩穴 崩落 愁思 战歌 晶胞 校际 油膜 相府 邮路 邻县 钼矿 会客 加数 可数 名模 堆肥 塌落 塔什 多拉 守时 客舍 挂碍 搭伙 昭宗 校样 火法 站名 草庐 萌动 阿格 云量 哈伦 墓坑 庇荫 校办 浊浪 瑜珈 铝矿 阿哈 从权 会理 偷拍 克罗 固始 多址 封禁 戏路 战云 撞针 数路 机芯 杠铃 椰林 江油 浊音 消法 矿坑 肩章 诏谕 详明 阴刻 哈斯 哨位 妒火 扮相 旷课 果林 校企 楼主 治校 火炽 炕床 烧柴 狂草 现址 私法 问斩 音标 香蒲 公明 塔克 塔格 多伦 守岁 床榻 店名 战技 拉哈 搭台 林果 梓潼 矿砂 硅胶 肘部 草籽 蝗灾 课间 钦宗 铰接 香榧 博拉 台柱 品名 多付 好闻 宫主 折枝 抱持 拉什 拾取 数计 杆塔 欢唱 油矿 治则 测查 海草 消渴 渴念 砂仁 禁售 积云 苦相 草间 俚歌 俳句 劫机 博多 双胎 台数 吧台 坝基 委会 宗匠 宫府 对歌 推委 根河 格法 混双 私话 童稚 脸相 贪多 贪念 销案 雷火 驻法 驼铃 佳音 全路 办校 咬字 坐床 堆芯 批注 接机 昭宁 晦明 暗娼 枉法 果香 油桶 海狸 肚量 胁从 胎膜 胡程 辞句 闪念 霄汉 仁意 仙台 傩戏 公估 古拉 四胡 基琴 安胎 战意 扩音 批零 拉多 支数 明暗 查核 楼府 歙砚 海法 相竞 秒针 粗劣 草食 雹灾 食积 佯动 倭奴 偷闲 含怒 咒诅 唱诗 喟叹 固辞 委办 时艰 暗扣 村委 松茸 查案 核销 测回 现洋 理喻 理路 硅油 耸峙 草铺 间架 阴私 音问 驼队 主坝 分理 台架 叵测 名匠 名数 塔夫 安部 对折 对撞 戏码 拉塔 挂机 排戏 推拉 摧折 明主 暗喻 期指 查对 查扣 校歌 格斯 棋路 歌会 沙果 沽名 洋火 穷竭 苦差 草滩 载量 阳萎 主格 公仔 公休 公府 双音 字库 字汇 季音 安坐 挂果 搭棚 早搏 暗滩 枝梢 根舍 棋坛 模数 歌仔 烛泪 该品 邮差 锚杆 问句 阵位 阿塔 际会 食草 云间 付现 休伦 估测 佳期 加查 双枝 古字 名诗 坐客 戏侮 拍戏 搭接 支委 数员 数间 查哨 校核 欺客 洋油 炉排 独苗 相框 肝阳 舍间 落岩 蒜苗 话梅 阿部 主枝 主理 主课 分机 可意 固安 委培 店址 护校 拉罗 排沙 搭客 早课 机时 林蛙 树蛙 歌伎 油香 治保 洋话 消音 烧埋 理县 相搏 矿柱 码字 肥差 胞兄 诗仙 赊销 邮品 量计 队歌 难办 零分 零活 食府 侈谈 克什 全蝎 全食 分库 去核 听讼 圣坛 圣歌 基耶 堆垛 塔哈 如雷 岩滩 打烊 打闪 抱柱 接站 推杆 数则 斯汀 暗哨 暗格 松油 松烛 查拉 查检 树挂 海权 狂想 现汇 相移";
@@ -378,25 +347,58 @@ const AU = {
     this.env(bp, t0, 0.004, dur, peak==null?0.25:peak);
     src.start(t0);
   },
-  /* —— 具体音色 —— */
-  pick(rare){ this.tone(rare?920:620, .07, "triangle", .13, rare?1240:760); },
-  wipeS(){ this.noise(.09, .10, 500, 2600); },
-  full(){ this.tone(200, .09, "square", .08, 150); },
+  /* —— 具体音色（五声音阶：宫商角徵羽） —— */
+  penta: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00],
+  pick(rare){ this.tone(rare?880:587.33, .07, "triangle", .13, rare?1046.5:659.25); HAPTIC.fire(rare?"rare":"pick"); },
+  wipeS(){ this.noise(.09, .10, 500, 2600); HAPTIC.fire("light"); },
+  full(){ this.tone(200, .09, "square", .08, 150); HAPTIC.fire("light"); },
   cast(el, n){
-    const base = {水:392,火:523,木:440,金:659,土:349,心:466,言:494,视:587,锐:698,行:415,无:440}[el] || 440;
-    const k = Math.pow(1.06, Math.min(n||0, 8));
-    this.tone(base*k, .16, "triangle", .20, base*k*1.5);
+    const idx = Math.min(Math.max(0, (n||1)-1), this.penta.length-1);
+    const f = this.penta[idx];
+    const elShift = {水:1.0,火:1.12,木:0.94,金:1.25,土:0.88,心:1.06,言:1.0,视:1.12,锐:1.25,行:1.0,无:1.0}[el] || 1.0;
+    this.tone(f*elShift, .18, "triangle", .20, f*elShift*1.25);
+    this.tone(f*elShift*2, .12, "sine", .06);         /* 古琴泛音 */
     this.noise(.05, .07, 1800, 5200);                 /* 落笔的毛笔摩擦 */
+    HAPTIC.fire("cast");
   },
-  wordS(){ [523,659,784].forEach((f,i)=>setTimeout(()=>this.tone(f,.14,"sine",.17), i*70)); },
-  idiomS(){ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>this.tone(f,.22,"sine",.2), i*95)); },
-  hit(crit){ this.noise(.14, crit?.3:.2, 90, crit?1400:800); this.tone(crit?160:120,.13,"square",.1,70); },
-  wrong(){ this.tone(170,.26,"sawtooth",.15,90); this.noise(.16,.12,120,700); },
-  shaS(){ this.noise(.3,.28,60,500); this.tone(90,.3,"square",.12,52); },
+  wordS(){ [523.25,659.25,783.99].forEach((f,i)=>setTimeout(()=>this.tone(f,.14,"sine",.17), i*70)); },
+  idiomS(){ [523.25,659.25,783.99,1046.5].forEach((f,i)=>setTimeout(()=>this.tone(f,.22,"sine",.2), i*95)); },
+  hit(crit){ this.noise(.14, crit?.3:.2, 90, crit?1400:800); this.tone(crit?160:120,.13,"square",.1,70); HAPTIC.fire(crit?"heavy":"hit"); },
+  wrong(){ this.tone(170,.26,"sawtooth",.15,90); this.noise(.16,.12,120,700); HAPTIC.fire("error"); },
+  shaS(){ this.noise(.3,.28,60,500); this.tone(90,.3,"square",.12,52); HAPTIC.fire("error"); },
   drop(){ this.tone(300,.07,"sine",.07,200); },
-  winS(){ [523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>this.tone(f,.3,"triangle",.2), i*110)); },
-  loseS(){ [392,330,262,196].forEach((f,i)=>setTimeout(()=>this.tone(f,.38,"sine",.18), i*160)); },
+  winS(){ [523.25,587.33,659.25,783.99,1046.5].forEach((f,i)=>setTimeout(()=>this.tone(f,.3,"triangle",.2), i*105)); HAPTIC.fire("win"); },
+  loseS(){ [392,329.63,293.66,261.63].forEach((f,i)=>setTimeout(()=>this.tone(f,.38,"sine",.18), i*160)); },
 };
+/* ---------- 5.55 触觉反馈（Web Vibration + iOS Core Haptics 桥） ---------- */
+const HAPTIC = {
+  fire(kind){
+    try{
+      if(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.haptics){
+        window.webkit.messageHandlers.haptics.postMessage({kind});
+        return;
+      }
+      if(navigator.vibrate){
+        const pat = {light:8, pick:10, rare:[10,18,16], cast:[12,24,22], hit:18, heavy:[22,28,36], error:[30,30,30], win:[15,30,15,30,40]}[kind];
+        if(pat) navigator.vibrate(pat);
+      }
+    }catch(e){}
+  }
+};
+/* ---------- 5.56 今日文试（按日期确定性抽题） ---------- */
+function todayKey(){
+  const d = new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function dailySeed(str){
+  let h = 2166136261 >>> 0;
+  for(let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function dailySetIndex(){
+  const bank = SETBYLV[2] || SETS;
+  return dailySeed(todayKey()) % bank.length;
+}
 /* ---------- 5.6 念字：系统语音 ---------- */
 const TTS = {
   mode: 2,                       /* 0 关 / 1 只念词和成语 / 2 全念 */
@@ -481,14 +483,14 @@ function setSlots(n){
   G.pw = padW();
   return G.traySize - old;
 }
-function newGame(li, setIdx){
+function newGame(li, setIdx, isDaily){
   const L = LEVELS[li];
   const bank = SETBYLV[li] || SETS;
   const st = bank[(setIdx!=null ? setIdx : (Math.random()*bank.length)|0) % bank.length];
   const byt = {1:[],2:[],3:[]};
   st.chars.forEach(o=>byt[o.t].push(o));
   G = {
-    L, li, set:st, byt, over:0, win:0, paused:0, started:0,
+    L, li, set:st, byt, over:0, win:0, paused:0, started:0, daily:!!isDaily, hitstop:0,
     hp:100, maxHp:100, foeHp:L.hp, foeMaxHp:L.hp,
     px:W/2, pw:0, vx:0, dir:0, spdMul:1, spdT:0,
     items:[], itemT:4.5, slow:0, dbl:0, smear:-1, smearT:0, nextQ:null,
@@ -840,7 +842,10 @@ let last = 0, raf = 0;
 function loop(ts){
   raf = requestAnimationFrame(loop);
   const dt = Math.min(.05, (ts-last)/1000 || 0); last = ts;
-  if(G && G.started && !G.paused && !G.over) step(dt);
+  if(G && G.started && !G.paused && !G.over){
+    if(G.hitstop > 0){ G.hitstop = Math.max(0, G.hitstop - dt); }
+    else step(dt);
+  }
   draw(dt);
 }
 function step(dt){
@@ -990,6 +995,7 @@ function step(dt){
     if(s.y < 72){
       G.shots.splice(i,1);
       foeHurt(s.dmg); AU.hit(s.crit);
+      if(!RM && (s.crit || s.dmg >= 38)) G.hitstop = 0.052;
       G.shake = Math.max(G.shake, s.crit?12:7);
       splash(W/2+(Math.random()-.5)*40, 60, elc(s.el), s.crit?26:16, 160);
       const lab = (s.crit?"双倍 ":"") + (s.tagE?s.tagE+" ":"") + "−"+s.dmg;
@@ -1461,7 +1467,7 @@ function hud(){
   document.getElementById("hpN").textContent = Math.round(G.hp)+" / "+G.maxHp;
   document.getElementById("ffN").textContent = Math.max(0,Math.round(G.foeHp))+" / "+G.foeMaxHp;
   /* 生僻比例在抽到的那一套部件上，LEVELS 里没有这个字段 —— 写 G.L.rare 会得到 NaN */
-  document.getElementById("lvtag").textContent = G.L.n+"　生僻 "+Math.round((G.set?G.set.rare:0)*100)+"%";
+  document.getElementById("lvtag").textContent = (G.daily ? "今日文试 · " : "") + G.L.n + "　生僻 " + Math.round((G.set?G.set.rare:0)*100) + "%";
 }
 function paint(){
   if(!G) return;
@@ -1516,7 +1522,16 @@ function quest(){
 
 /* ---------- 13.5 存档：字卷收集 + 各档最佳 ---------- */
 const SKEY = "jiezi.save.v1";
-let SAVE = {seen:{}, best:{}, plays:0};
+let SAVE = {seen:{}, best:{}, plays:0, daily:{last:"", streak:0}};
+let THEME = "auto";
+function applyTheme(){
+  const root = document.documentElement;
+  if(THEME==="light" || THEME==="dark") root.setAttribute("data-theme", THEME);
+  else root.removeAttribute("data-theme");
+  readColors();
+  const b = document.getElementById("bTheme");
+  if(b) b.textContent = THEME==="dark" ? "乌金 墨" : THEME==="light" ? "宣纸 亮" : "随系统";
+}
 function loadSave(){
   try{
     const raw = localStorage.getItem(SKEY);
@@ -1526,13 +1541,15 @@ function loadSave(){
         SAVE.seen  = (o.seen  && typeof o.seen==="object")  ? o.seen  : {};
         SAVE.best  = (o.best  && typeof o.best==="object")  ? o.best  : {};
         SAVE.plays = typeof o.plays==="number" ? o.plays : 0;
+        SAVE.daily = (o.daily && typeof o.daily==="object") ? o.daily : {last:"", streak:0};
         if(o.opt && typeof o.opt==="object"){
           AU.on = o.opt.s !== 0;
           TTS.mode = (o.opt.t===0||o.opt.t===1||o.opt.t===2) ? o.opt.t : 2;
+          if(o.opt.th==="light"||o.opt.th==="dark"||o.opt.th==="auto") THEME = o.opt.th;
         }
       }
     }
-  }catch(e){ SAVE = {seen:{}, best:{}, plays:0}; }
+  }catch(e){ SAVE = {seen:{}, best:{}, plays:0, daily:{last:"", streak:0}}; }
 }
 function saveNow(){ try{ localStorage.setItem(SKEY, JSON.stringify(SAVE)); }catch(e){} }
 function collected(){ return CHARS.filter(o=>SAVE.seen[o.c]).length; }
@@ -1546,6 +1563,15 @@ function recordRun(){
   b.made  = Math.max(b.made||0,  G.made.length);
   b.combo = Math.max(b.combo||0, G.best);
   SAVE.best[k] = b;
+  if(G.daily && G.win){
+    const tk = todayKey();
+    if(SAVE.daily.last !== tk){
+      const y = new Date(); y.setDate(y.getDate()-1);
+      const yk = y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
+      SAVE.daily.streak = (SAVE.daily.last === yk ? (SAVE.daily.streak||0) : 0) + 1;
+      SAVE.daily.last = tk;
+    }
+  }
   saveNow();
   return fresh;
 }
@@ -1579,6 +1605,10 @@ function title(){
         : '掉下来的是偏旁。接偏旁拼成字，字化成兵器。连着两个字刚好成词，算连词。')+
       '</p>'+
     '<div id="lvs"></div>'+
+    '<button class="daily-btn'+(SAVE.daily && SAVE.daily.last===todayKey() ? ' done' : '')+'" id="bDaily">'+
+      '<span><span class="dtag">今日文试</span><br><span class="dsub">'+todayKey()+' · 全球同题乡试'+(SAVE.daily&&SAVE.daily.streak?' · 连破 '+SAVE.daily.streak+' 日':'')+'</span></span>'+
+      '<span class="dstamp">'+(SAVE.daily && SAVE.daily.last===todayKey() ? '已破 ✓' : '开考')+'</span>'+
+    '</button>'+
     '<p style="font-size:11px;opacity:.75">难度就是生僻字的比例。往后生僻字越多、落得越快；提示也一级一级收走：先不报字，最后连「哪个部件配得上」都不标了。</p>'+
     '<div class="items">'+ITEMS.map(it=>
         '<span class="it '+(it.good?"g":"b")+'"><b>'+it.g+'</b>'+it.d+'</span>').join("")+
@@ -1605,6 +1635,7 @@ function title(){
     b.onclick = ()=>start(i);
     box.appendChild(b);
   });
+  document.getElementById("bDaily").onclick = ()=>{ MODE = "char"; start(2, dailySetIndex(), true); };
   document.getElementById("tCodex").onclick = e=>{ e.preventDefault(); codex(); };
   Array.prototype.forEach.call(veil.querySelectorAll(".md"), el=>{
     el.onclick = ()=>{ MODE = el.getAttribute("data-m"); title(); };
@@ -1613,7 +1644,7 @@ function title(){
 /* 字卷：收过的字显出来，没收过的只给部件，自己猜 */
 const ELNAME = {水:"水",火:"火",木:"木",金:"金",土:"土",心:"心",言:"言",视:"视",锐:"锐",行:"行",无:"拙"};
 const ELORDER = ["水","火","木","金","土","心","言","视","锐","行","无"];
-let cxFilter = "all";
+let cxFilter = "all", cxSel = null;
 function codex(){
   veil.classList.remove("off");
   const groups = {};
@@ -1628,7 +1659,7 @@ function codex(){
             '　<span style="opacity:.6">'+SKILL[e].d+'</span></div><div class="cxg">';
     grp.forEach(o=>{
       const has = !!SAVE.seen[o.c];
-      body += '<span class="cx'+(has?(o.t===3?" got r":" got"):"")+'" title="'+o.p.join("+")+'">'+
+      body += '<span class="cx'+(has?(o.t===3?" got r":" got"):"")+(cxSel&&cxSel.c===o.c?" sel":"")+'"'+(has?' data-ch="'+o.c+'"':'')+' title="'+o.p.join("+")+'">'+
         '<span class="z">'+(has?o.c:"〇")+'</span>'+
         '<span class="p">'+(has&&PYMAP[o.c]?PYMAP[o.c]:o.p.join(""))+'</span></span>';
     });
@@ -1639,20 +1670,39 @@ function codex(){
       const g=groups[e], got=g.filter(o=>SAVE.seen[o.c]).length;
       return '<span class="cxt'+(cxFilter===e?" on":"")+'" data-e="'+e+'">'+ELNAME[e]+' '+got+'/'+g.length+'</span>';
     })).join("");
+  const detail = cxSel ? (
+    '<div class="cxcard">'+
+      '<div class="seal">'+cxSel.c+'</div>'+
+      '<div class="info"><b>'+cxSel.c+'</b>　'+(PYMAP[cxSel.c]||'')+'　·　'+cxSel.s+' 画'+(cxSel.t===3?' · 生僻 1.7×':'')+'<br>'+
+      '拆字：<b>'+cxSel.p.join(' + ')+'</b>　·　'+ELNAME[cxSel.el]+'·'+SKILL[cxSel.el].n+'　·　已成 '+(SAVE.seen[cxSel.c]||0)+' 次</div>'+
+      (TTS.ok ? '<button class="mini" id="cxSay">念字</button>' : '')+
+    '</div>'
+  ) : '';
   veil.innerHTML =
-    '<h2>字　卷</h2>'+
-    '<p style="font-size:12px">收过的字留在卷上。没收过的只留部件 —— 拼得出来，它自己会显形。</p>'+
+    '<h2>朱砂字卷</h2>'+
+    '<p style="font-size:12px">收过的字可点击细看拆解与听读音。没收过的只留部件 —— 拼得出来，它自己会显形。</p>'+
+    detail+
     '<div class="cxtabs">'+tabs+'</div>'+
     '<div id="scroll">'+body+'</div>'+
     '<div class="prog">共 <b>'+collected()+' / '+CHARS.length+'</b></div>'+
     '<button class="primary mini" id="cxBack">回去</button>';
   document.getElementById("cxBack").onclick = title;
+  const sayBtn = document.getElementById("cxSay");
+  if(sayBtn && cxSel) sayBtn.onclick = ()=>TTS.say(cxSel.c, 1);
   Array.prototype.forEach.call(veil.querySelectorAll(".cxt"), el=>{
     el.onclick = ()=>{ cxFilter = el.getAttribute("data-e"); codex(); };
   });
+  Array.prototype.forEach.call(veil.querySelectorAll(".cx.got"), el=>{
+    el.onclick = ()=>{
+      const ch = el.getAttribute("data-ch");
+      cxSel = CHARS.find(x=>x.c===ch) || null;
+      if(cxSel){ AU.pick(cxSel.t===3); TTS.say(cxSel.c, 1); }
+      codex();
+    };
+  });
 }
-function start(i, setIdx){
-  newGame(i, setIdx);
+function start(i, setIdx, isDaily){
+  newGame(i, setIdx, isDaily);
   veil.classList.add("off");
   G.started = 1;
   last = performance.now();
@@ -1693,12 +1743,27 @@ function finish(win){
     (list?'<div id="scroll"><div style="font-size:11px;opacity:.7;margin-bottom:4px">—— 字卷 ——</div>'+list+'</div>'
          :'<p>一个字也没拼成。</p>')+
     '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">'+
-      '<button class="primary mini" id="vAgain">再来一局 '+G.L.n+'</button>'+
-      (win && G.li<LEVELS.length-1 ? '<button class="mini" id="vUp">升一档 '+LEVELS[G.li+1].n+'</button>' : '')+
+      '<button class="primary mini" id="vAgain">'+(G.daily ? '再试今日文试' : '再来一局 '+G.L.n)+'</button>'+
+      '<button class="mini" id="vShare">复制战报</button>'+
+      (!G.daily && win && G.li<LEVELS.length-1 ? '<button class="mini" id="vUp">升一档 '+LEVELS[G.li+1].n+'</button>' : '')+
       '<button class="mini" id="vMenu">换难度</button>'+
       '<button class="mini" id="vCx">字卷</button>'+
     '</div>';
-  document.getElementById("vAgain").onclick = ()=>start(G.li);
+  document.getElementById("vAgain").onclick = ()=>G.daily ? start(2, dailySetIndex(), true) : start(G.li);
+  document.getElementById("vShare").onclick = ()=>{
+    const rares = Array.from(new Set(G.made.filter(m=>m.t===3).map(m=>m.c))).slice(0,5);
+    const txt = [
+      "【接字斩妖" + (G.daily ? " · 今日文试 " + todayKey() : " · " + G.L.n) + "】",
+      (win ? "✓ 斩妖成功" : "✗ 墨尽人亡") + " · 成字 " + G.made.length + " · 生僻 " + rare + " · 连击 " + G.best + " · " + G.t.toFixed(0) + "s",
+      rares.length ? "生僻兵器：" + rares.join(" ") : "",
+      "字卷收集：" + collected() + " / " + CHARS.length + (SAVE.daily&&SAVE.daily.streak ? " · 连破 " + SAVE.daily.streak + " 日" : ""),
+      "https://yangsong0626.github.io/jiezi/"
+    ].filter(Boolean).join("\n");
+    const btn = document.getElementById("vShare");
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(()=>{ btn.textContent = "已复制 ✓"; setTimeout(()=>btn.textContent="复制战报", 1800); }).catch(()=>{});
+    }
+  };
   const up = document.getElementById("vUp"); if(up) up.onclick = ()=>start(G.li+1);
   document.getElementById("vMenu").onclick = title;
   document.getElementById("vCx").onclick = codex;
@@ -1750,16 +1815,18 @@ stage.addEventListener("pointercancel", ()=>{ pid=null; if(G) G.drag=null; });
 document.getElementById("bCast").onclick = cast;
 document.getElementById("bWipe").onclick = wipe;
 document.getElementById("bNew").onclick = ()=>title();
-const bSnd = document.getElementById("bSnd"), bTts = document.getElementById("bTts");
+const bSnd = document.getElementById("bSnd"), bTts = document.getElementById("bTts"), bTheme = document.getElementById("bTheme");
 const TTSLAB = ["关","词","全"];
 function syncBtns(){
   bSnd.textContent = "音效 " + (AU.on?"开":"关");
   bTts.textContent = TTS.ok ? ("念字 " + TTSLAB[TTS.mode]) : "念字 不支持";
   bTts.disabled = !TTS.ok;
+  applyTheme();
 }
+bTheme.onclick = ()=>{ THEME = THEME==="auto" ? "dark" : THEME==="dark" ? "light" : "auto"; applyTheme(); saveOpts(); };
 bSnd.onclick = ()=>{ AU.on = !AU.on; if(AU.on){ AU.boot(); AU.pick(0); } syncBtns(); saveOpts(); };
 bTts.onclick = ()=>{ TTS.mode = (TTS.mode+1)%3; if(TTS.mode) TTS.say("落笔",1); else TTS.stop(); syncBtns(); saveOpts(); };
-function saveOpts(){ try{ SAVE.opt = {s:AU.on?1:0, t:TTS.mode}; saveNow(); }catch(e){} }
+function saveOpts(){ try{ SAVE.opt = {s:AU.on?1:0, t:TTS.mode, th:THEME}; saveNow(); }catch(e){} }
 /* 浏览器要求先有用户动作才能出声 */
 function firstGesture(){ AU.boot(); }
 addEventListener("pointerdown", firstGesture, {once:true});

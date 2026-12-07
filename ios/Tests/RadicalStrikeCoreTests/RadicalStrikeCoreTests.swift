@@ -1,0 +1,75 @@
+import XCTest
+@testable import RadicalStrikeCore
+
+final class RadicalStrikeCoreTests: XCTestCase {
+    func testBundledLexiconLoadsCleanly() throws {
+        let lex = try Lexicon.loadBundled()
+        XCTAssertGreaterThan(lex.characters.count, 1000)
+        XCTAssertGreaterThan(lex.components.count, 100)
+        XCTAssertGreaterThan(lex.words.count, 1000)
+        XCTAssertGreaterThan(lex.idioms.count, 400)
+        XCTAssertEqual(lex.sets.count, 30)
+    }
+
+    func testRadicalMatchingOrderIndependent() throws {
+        let lex = try Lexicon.loadBundled()
+        let he1 = lex.match(parts: ["氵", "可"])
+        let he2 = lex.match(parts: ["可", "氵"])
+        XCTAssertEqual(he1?.char, "河")
+        XCTAssertEqual(he1, he2)
+        XCTAssertEqual(he1?.resolvedElement, .water)
+
+        let ming = lex.match(parts: ["日", "月"])
+        XCTAssertEqual(ming?.char, "明")
+    }
+
+    func testFiveElementCounterAndMetalShieldPierce() throws {
+        let lex = try Lexicon.loadBundled()
+        let he = try XCTUnwrap(lex.match(parts: ["氵", "可"]))
+        let counter = CombatMath.computeStrike(entry: he, combo: 1, foeShield: .fire, shieldBroken: false)
+        let neutral = CombatMath.computeStrike(entry: he, combo: 1, foeShield: .wood, shieldBroken: false)
+        XCTAssertTrue(counter.isCounter)
+        XCTAssertGreaterThan(counter.damage, neutral.damage)
+
+        // Metal ignores earth/fire resistance
+        let metalMul = CombatMath.elementMultiplier(element: .metal, foeShield: .fire, shieldBroken: false)
+        XCTAssertEqual(metalMul.multiplier, 1.0)
+        XCTAssertFalse(metalMul.isResisted)
+    }
+
+    func testSessionCastAndWoodHeal() throws {
+        let lex = try Lexicon.loadBundled()
+        let pool = try XCTUnwrap(lex.sets.first)
+        var session = RadicalSession(level: ExamLevel.all[0], mode: .char, pool: pool)
+        session.playerHP = 80
+        session.foeShield = .fire
+
+        XCTAssertTrue(session.catchRadical("氵"))
+        XCTAssertTrue(session.catchRadical("可"))
+        let res = session.cast(using: lex)
+        guard case .forged(let entry, let outcome, _) = res else {
+            return XCTFail("Expected forged character, got \(res)")
+        }
+        XCTAssertEqual(entry.char, "河")
+        XCTAssertTrue(outcome.isCounter)
+        XCTAssertEqual(session.tray.count, 0)
+        XCTAssertLessThan(session.foeHP, session.foeMaxHP)
+
+        // Misspell costs 8 HP and resets combo
+        XCTAssertTrue(session.catchRadical("氵"))
+        let bad = session.cast(using: lex)
+        XCTAssertEqual(bad, .misspell(penalty: 8))
+        XCTAssertEqual(session.combo, 0)
+        XCTAssertEqual(session.playerHP, 72)
+    }
+
+    func testDailyChallengeDeterminism() {
+        let idx1 = DailyChallenge.poolIndex(for: "2026-12-07", poolCount: 6)
+        let idx2 = DailyChallenge.poolIndex(for: "2026-12-07", poolCount: 6)
+        XCTAssertEqual(idx1, idx2)
+
+        var rng1 = SeededRNG(seed: DailyChallenge.seed(for: "2026-12-07"))
+        var rng2 = SeededRNG(seed: DailyChallenge.seed(for: "2026-12-07"))
+        XCTAssertEqual(rng1.next(), rng2.next())
+    }
+}
