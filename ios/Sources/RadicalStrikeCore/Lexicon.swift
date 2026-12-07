@@ -45,15 +45,22 @@ public struct LexiconPayload: Codable, Sendable {
     public let sets: [RadicalPool]
 }
 
-/// Clean-room lexicon engine supporting multiset radical lookup, subset best-pick, and word/idiom validation.
+/// Clean-room lexicon engine supporting multiset radical lookup, exact-first + radical-variant fallback, and word/idiom validation.
 public final class Lexicon: @unchecked Sendable {
+    public static let radicalNormMap: [String: String] = [
+        "亻": "人", "刂": "刀", "氵": "水", "扌": "手", "忄": "心", "灬": "火",
+        "犭": "犬", "讠": "言", "钅": "金", "饣": "食", "衤": "衣", "礻": "示", "囗": "口"
+    ]
+
     public let components: [String: ComponentInfo]
     public let characters: [CharacterEntry]
+    public let uniqueCharacters: [CharacterEntry]
     public let words: Set<String>
     public let idioms: [IdiomEntry]
     public let sets: [RadicalPool]
 
-    private let byKey: [String: CharacterEntry]
+    private let byKey: [String: [CharacterEntry]]
+    private let softByKey: [String: [CharacterEntry]]
     private let byChar: [String: CharacterEntry]
 
     public init(payload: LexiconPayload) {
@@ -63,18 +70,25 @@ public final class Lexicon: @unchecked Sendable {
         self.idioms = payload.idioms
         self.sets = payload.sets
 
-        var keyMap: [String: CharacterEntry] = [:]
+        var keyMap: [String: [CharacterEntry]] = [:]
+        var softMap: [String: [CharacterEntry]] = [:]
         var charMap: [String: CharacterEntry] = [:]
+        var uniq: [CharacterEntry] = []
+        var seen: Set<String> = []
         for c in payload.characters {
-            charMap[c.char] = c
-            let k = Lexicon.canonicalKey(c.parts)
-            if let existing = keyMap[k] {
-                if c.tier < existing.tier { keyMap[k] = c }
-            } else {
-                keyMap[k] = c
+            if !seen.contains(c.char) {
+                seen.insert(c.char)
+                uniq.append(c)
+                charMap[c.char] = c
             }
+            let k = Lexicon.canonicalKey(c.parts)
+            keyMap[k, default: []].append(c)
+            let nk = Lexicon.normalizedKey(c.parts)
+            softMap[nk, default: []].append(c)
         }
+        self.uniqueCharacters = uniq
         self.byKey = keyMap
+        self.softByKey = softMap
         self.byChar = charMap
     }
 
@@ -96,9 +110,32 @@ public final class Lexicon: @unchecked Sendable {
         parts.sorted().joined()
     }
 
+    public static func normalizeRadical(_ part: String) -> String {
+        radicalNormMap[part] ?? part
+    }
+
+    public static func normalizedKey(_ parts: [String]) -> String {
+        parts.map { normalizeRadical($0) }.sorted().joined()
+    }
+
+    /// Returns exact matches first; if none exist, falls back to variant-radical soft matches.
+    public func matches(parts: [String]) -> (entries: [CharacterEntry], isExact: Bool) {
+        guard parts.count >= 2 else { return ([], false) }
+        if let exact = byKey[Lexicon.canonicalKey(parts)], !exact.isEmpty {
+            return (exact, true)
+        }
+        if let soft = softByKey[Lexicon.normalizedKey(parts)], !soft.isEmpty {
+            return (soft, false)
+        }
+        return ([], false)
+    }
+
     public func match(parts: [String]) -> CharacterEntry? {
-        guard parts.count >= 2 else { return nil }
-        return byKey[Lexicon.canonicalKey(parts)]
+        let result = matches(parts: parts)
+        return result.entries.min { a, b in
+            if a.tier != b.tier { return a.tier < b.tier }
+            return a.parts.count < b.parts.count
+        }
     }
 
     public func entry(for char: String) -> CharacterEntry? {
@@ -122,7 +159,7 @@ public final class Lexicon: @unchecked Sendable {
     ) -> (entry: CharacterEntry, indices: [Int], outcome: StrikeOutcome)? {
         let n = tray.count
         guard n >= 2 else { return nil }
-        var best: (entry: CharacterEntry, indices: [Int], outcome: StrikeOutcome)?
+        var best: (entry: CharacterEntry, indices: [Int], outcome: StrikeOutcome, isExact: Bool)?
 
         for mask in 1..<(1 << n) {
             if mask.nonzeroBitCount < 2 { continue }
@@ -132,41 +169,49 @@ public final class Lexicon: @unchecked Sendable {
                 idxs.append(i)
                 subset.append(tray[i])
             }
-            guard let hit = match(parts: subset) else { continue }
-            let outcome = CombatMath.computeStrike(
-                entry: hit,
-                combo: max(1, combo + 1),
-                foeShield: foeShield,
-                shieldBroken: shieldBroken
-            )
-            if let cur = best {
-                if outcome.damage > cur.outcome.damage ||
-                    (outcome.damage == cur.outcome.damage && idxs.count > cur.indices.count) {
-                    best = (hit, idxs, outcome)
+            let found = matches(parts: subset)
+            guard !found.entries.isEmpty else { continue }
+            for hit in found.entries {
+                let outcome = CombatMath.computeStrike(
+                    entry: hit,
+                    combo: max(1, combo + 1),
+                    foeShield: foeShield,
+                    shieldBroken: shieldBroken
+                )
+                if let cur = best {
+                    if outcome.damage > cur.outcome.damage ||
+                        (outcome.damage == cur.outcome.damage && (
+                            idxs.count > cur.indices.count ||
+                            (idxs.count == cur.indices.count && found.isExact && !cur.isExact)
+                        )) {
+                        best = (hit, idxs, outcome, found.isExact)
+                    }
+                } else {
+                    best = (hit, idxs, outcome, found.isExact)
                 }
-            } else {
-                best = (hit, idxs, outcome)
             }
         }
-        return best
+        guard let best else { return nil }
+        return (best.entry, best.indices, best.outcome)
     }
 
-    /// Returns all radicals that can complete a character when combined with the current tray contents.
+    /// Returns all radicals that can complete a character when combined with the current tray contents (including variant equivalence).
     public func wantedRadicals(in tray: [String], pool: RadicalPool, trayCapacity: Int) -> Set<String> {
         guard tray.count < trayCapacity else { return [] }
-        let poolSet = Set(pool.components)
-        let poolChars = characters.filter { $0.parts.allSatisfy { poolSet.contains($0) } }
-        var wanted: Set<String> = []
+        let normPoolSet = Set(pool.components.map { Lexicon.normalizeRadical($0) })
+        let poolChars = characters.filter { $0.parts.allSatisfy { normPoolSet.contains(Lexicon.normalizeRadical($0)) } }
+        let normTray = tray.map { Lexicon.normalizeRadical($0) }
+        var wantNorm: Set<String> = []
 
-        let n = tray.count
+        let n = normTray.count
         for ch in poolChars {
             for mask in 0..<(1 << n) {
                 let usedCount = mask.nonzeroBitCount
                 guard ch.parts.count == usedCount + 1 else { continue }
-                var remaining = ch.parts
+                var remaining = ch.parts.map { Lexicon.normalizeRadical($0) }
                 var ok = true
                 for i in 0..<n where (mask & (1 << i)) != 0 {
-                    if let pos = remaining.firstIndex(of: tray[i]) {
+                    if let pos = remaining.firstIndex(of: normTray[i]) {
                         remaining.remove(at: pos)
                     } else {
                         ok = false
@@ -174,11 +219,11 @@ public final class Lexicon: @unchecked Sendable {
                     }
                 }
                 if ok, remaining.count == 1 {
-                    wanted.insert(remaining[0])
+                    wantNorm.insert(remaining[0])
                 }
             }
         }
-        return wanted
+        return Set(pool.components.filter { wantNorm.contains(Lexicon.normalizeRadical($0)) })
     }
 
     public func pools(forLevel level: Int) -> [RadicalPool] {

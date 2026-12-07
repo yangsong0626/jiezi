@@ -11,8 +11,8 @@ struct CodexView: View {
 
     private var filtered: [CharacterEntry] {
         let list = selectedElement == nil
-            ? lexicon.characters
-            : lexicon.characters.filter { $0.resolvedElement == selectedElement }
+            ? lexicon.uniqueCharacters
+            : lexicon.uniqueCharacters.filter { $0.resolvedElement == selectedElement }
         return list.sorted { ($0.tier, $0.strokes) < ($1.tier, $1.strokes) }
     }
 
@@ -63,7 +63,7 @@ struct CodexView: View {
             }
         }
         .background(InkTheme.paper.ignoresSafeArea())
-        .navigationTitle("朱砂字卷 (\(save.seenCounts.count)/\(lexicon.characters.count))")
+        .navigationTitle("朱砂字卷 (\(save.seenCounts.count)/\(lexicon.uniqueCharacters.count))")
         .navigationBarTitleDisplayMode(.inline)
     }
 

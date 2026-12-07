@@ -21,6 +21,24 @@ final class RadicalStrikeCoreTests: XCTestCase {
 
         let ming = lex.match(parts: ["日", "月"])
         XCTAssertEqual(ming?.char, "明")
+
+        // Expanded everyday chars & intermediate 3-part decompositions
+        XCTAssertEqual(lex.match(parts: ["亻", "曾"])?.char, "僧")
+        XCTAssertEqual(lex.match(parts: ["火", "页"])?.char, "烦")
+        XCTAssertEqual(lex.match(parts: ["木", "不"])?.char, "杯")
+        XCTAssertEqual(lex.match(parts: ["木", "木", "火"])?.char, "焚")
+        XCTAssertEqual(lex.match(parts: ["氵", "火", "火"])?.char, "淡")
+        XCTAssertEqual(lex.match(parts: ["讠", "火", "火"])?.char, "谈")
+        XCTAssertEqual(lex.match(parts: ["口", "口", "口"])?.char, "品")
+
+        // Variant-radical soft fallback (exact match still takes priority)
+        XCTAssertEqual(lex.match(parts: ["人", "木"])?.char, "休")
+        XCTAssertEqual(lex.match(parts: ["禾", "刀"])?.char, "利")
+        XCTAssertEqual(lex.match(parts: ["口", "大"])?.char, "因")
+        XCTAssertEqual(lex.match(parts: ["心", "白"])?.char, "怕")
+        XCTAssertEqual(lex.match(parts: ["忄", "田"])?.char, "思")
+        XCTAssertEqual(lex.match(parts: ["口", "木"])?.char, "呆") // Exact beats soft 困
+        XCTAssertEqual(lex.match(parts: ["囗", "木"])?.char, "困")
     }
 
     func testFiveElementCounterAndMetalShieldPierce() throws {
