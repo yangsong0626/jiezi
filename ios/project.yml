@@ -28,6 +28,8 @@ targets:
       - path: Resources/Assets.xcassets
       - path: Resources/lexicon.json
         buildPhase: resources
+      - path: Resources/lexicon_hant.json
+        buildPhase: resources
     dependencies:
       - package: RadicalStrikeCore
         product: RadicalStrikeCore

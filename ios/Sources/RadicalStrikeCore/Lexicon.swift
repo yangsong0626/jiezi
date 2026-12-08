@@ -45,11 +45,37 @@ public struct LexiconPayload: Codable, Sendable {
     public let sets: [RadicalPool]
 }
 
+public enum ChineseScript: String, CaseIterable, Codable, Sendable {
+    case simplified = "hans"
+    case traditional = "hant"
+
+    public var resourceName: String {
+        self == .traditional ? "lexicon_hant" : "lexicon"
+    }
+
+    public var speechLanguage: String {
+        self == .traditional ? "zh-TW" : "zh-CN"
+    }
+
+    public var toggleLabel: String {
+        self == .traditional ? "繁體" : "简体"
+    }
+
+    public static var systemDefault: ChineseScript {
+        let first = Locale.preferredLanguages.first?.lowercased() ?? ""
+        if first.contains("hant") || first.contains("zh-tw") || first.contains("zh-hk") || first.contains("zh-mo") {
+            return .traditional
+        }
+        return .simplified
+    }
+}
+
 /// Clean-room lexicon engine supporting multiset radical lookup, exact-first + radical-variant fallback, and word/idiom validation.
 public final class Lexicon: @unchecked Sendable {
     public static let radicalNormMap: [String: String] = [
         "亻": "人", "刂": "刀", "氵": "水", "扌": "手", "忄": "心", "灬": "火",
-        "犭": "犬", "讠": "言", "钅": "金", "饣": "食", "衤": "衣", "礻": "示", "囗": "口"
+        "犭": "犬", "讠": "言", "钅": "金", "饣": "食", "衤": "衣", "礻": "示", "囗": "口",
+        "糹": "糸", "飠": "食"
     ]
 
     public let components: [String: ComponentInfo]
@@ -92,14 +118,14 @@ public final class Lexicon: @unchecked Sendable {
         self.byChar = charMap
     }
 
-    public static func loadBundled(from bundle: Bundle? = nil) throws -> Lexicon {
+    public static func loadBundled(script: ChineseScript = .simplified, from bundle: Bundle? = nil) throws -> Lexicon {
         #if SWIFT_PACKAGE
         let targetBundle = bundle ?? Bundle.module
         #else
         let targetBundle = bundle ?? Bundle.main
         #endif
-        guard let url = targetBundle.url(forResource: "lexicon", withExtension: "json") else {
-            throw NSError(domain: "RadicalStrikeCore", code: 1, userInfo: [NSLocalizedDescriptionKey: "Missing lexicon.json resource"])
+        guard let url = targetBundle.url(forResource: script.resourceName, withExtension: "json") else {
+            throw NSError(domain: "RadicalStrikeCore", code: 1, userInfo: [NSLocalizedDescriptionKey: "Missing \(script.resourceName).json resource"])
         }
         let data = try Data(contentsOf: url)
         let payload = try JSONDecoder().decode(LexiconPayload.self, from: data)

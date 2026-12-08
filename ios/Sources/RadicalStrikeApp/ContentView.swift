@@ -11,6 +11,7 @@ struct ActiveRun: Identifiable {
 
 struct ContentView: View {
     let lexicon: Lexicon
+    @Binding var script: ChineseScript
     @ObservedObject var store: PersistenceAndGameCenter
 
     @State private var selectedMode: GameMode = .char
@@ -18,6 +19,8 @@ struct ContentView: View {
     @State private var soundOn: Bool = true
     @State private var speechOn: Bool = true
     @State private var hapticsOn: Bool = true
+
+    private var isHant: Bool { script == .traditional }
 
     var body: some View {
         NavigationStack {
@@ -51,11 +54,11 @@ struct ContentView: View {
                 Text("接字")
                     .font(InkTheme.calligraphyFont(size: 44))
                     .foregroundStyle(InkTheme.ink)
-                Text("斩妖")
+                Text(isHant ? "斬妖" : "斩妖")
                     .font(InkTheme.calligraphyFont(size: 44))
                     .foregroundStyle(InkTheme.vermilion)
             }
-            Text("RADICAL STRIKE · 100% 离线文房汉字动作游戏")
+            Text(isHant ? "RADICAL STRIKE · 100% 離線文房漢字動作遊戲" : "RADICAL STRIKE · 100% 离线文房汉字动作游戏")
                 .font(.caption)
                 .tracking(1.2)
                 .foregroundStyle(InkTheme.inkMuted)
@@ -71,15 +74,15 @@ struct ContentView: View {
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("今日文试 · Daily Trial")
+                    Text(isHant ? "今日文試 · Daily Trial" : "今日文试 · Daily Trial")
                         .font(InkTheme.calligraphyFont(size: 22))
                         .foregroundStyle(InkTheme.vermilion)
-                    Text("\(today) · 全球同题乡试\(store.save.dailyStreak > 0 ? " · 连破 \(store.save.dailyStreak) 日" : "")")
+                    Text("\(today) · \(isHant ? "全球同題鄉試" : "全球同题乡试")\(store.save.dailyStreak > 0 ? " · \(isHant ? "連破" : "连破") \(store.save.dailyStreak) 日" : "")")
                         .font(.caption)
                         .foregroundStyle(InkTheme.inkMuted)
                 }
                 Spacer()
-                Text(cleared ? "已破 ✓" : "开考")
+                Text(cleared ? "已破 ✓" : (isHant ? "開考" : "开考"))
                     .font(InkTheme.serifFont(size: 13, weight: .bold))
                     .foregroundStyle(InkTheme.paper)
                     .padding(.horizontal, 12)
@@ -148,7 +151,7 @@ struct ContentView: View {
             } label: {
                 HStack {
                     Image(systemName: "book.closed.fill").foregroundStyle(InkTheme.vermilion)
-                    Text("朱砂字卷 · 已收 \(store.save.seenCounts.count) / \(lexicon.characters.count) 字")
+                    Text("朱砂字卷 · 已收 \(store.save.seenCounts.count) / \(lexicon.uniqueCharacters.count) 字")
                         .font(InkTheme.serifFont(size: 14, weight: .semibold))
                         .foregroundStyle(InkTheme.ink)
                     Spacer()
@@ -159,10 +162,21 @@ struct ContentView: View {
                 .overlay(RoundedRectangle(cornerRadius: 6).stroke(InkTheme.rule, lineWidth: 1))
             }
 
-            HStack(spacing: 14) {
+            HStack(spacing: 10) {
+                Button {
+                    script = isHant ? .simplified : .traditional
+                } label: {
+                    Text(isHant ? "繁體" : "简体")
+                        .font(.caption.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                        .background(InkTheme.vermilion)
+                        .foregroundStyle(InkTheme.paper)
+                        .clipShape(RoundedRectangle(cornerRadius: 6))
+                }
                 toggleChip("音效", isOn: $soundOn) { AudioEngine.shared.soundEnabled = soundOn }
                 toggleChip("念字", isOn: $speechOn) { AudioEngine.shared.speechEnabled = speechOn }
-                toggleChip("触感", isOn: $hapticsOn) { HapticsEngine.shared.isEnabled = hapticsOn }
+                toggleChip(isHant ? "觸感" : "触感", isOn: $hapticsOn) { HapticsEngine.shared.isEnabled = hapticsOn }
             }
         }
     }
@@ -172,7 +186,7 @@ struct ContentView: View {
             isOn.wrappedValue.toggle()
             onChange()
         } label: {
-            Text("\(title) \(isOn.wrappedValue ? "开" : "关")")
+            Text("\(title) \(isOn.wrappedValue ? (isHant ? "開" : "开") : (isHant ? "關" : "关"))")
                 .font(.caption)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)

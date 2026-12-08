@@ -8,6 +8,7 @@ final class AudioEngine {
 
     var soundEnabled: Bool = true
     var speechEnabled: Bool = true
+    var speechLanguage: String = "zh-CN"
 
     private let engine = AVAudioEngine()
     private let player = AVAudioPlayerNode()
@@ -62,7 +63,7 @@ final class AudioEngine {
         guard speechEnabled, !text.isEmpty else { return }
         if synthesizer.isSpeaking { synthesizer.stopSpeaking(at: .immediate) }
         let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: "zh-CN")
+        utterance.voice = AVSpeechSynthesisVoice(language: speechLanguage)
         utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.96
         synthesizer.speak(utterance)
     }

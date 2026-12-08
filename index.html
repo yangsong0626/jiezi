@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="接字斩妖">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;900&family=Noto+Serif+TC:wght@400;600;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --paper:#efe6d4; --paper2:#e5dac4; --ink:#1c1a17; --ink2:#4f4840;
@@ -24,6 +24,12 @@
   --hp:#b8322a; --foe:#26231f; --ok:#3d6b4f;
   --w:#1f4f73; --f:#c25a2c; --m:#2f6b45; --j:#8a6d2f; --t:#6b5238;
   --shadow:0 2px 0 rgba(27,23,20,.1);
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,"宋体",ui-serif,Georgia,serif;
+  --brush:"Ma Shan Zheng","Songti SC",SimSun,"宋体",serif;
+}
+:root[data-script="t"]{
+  --serif:"Noto Serif TC","Source Han Serif TC","Songti TC","PMingLiU","新細明體",ui-serif,Georgia,serif;
+  --brush:"Ma Shan Zheng","Noto Serif TC","Songti TC",serif;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
@@ -45,14 +51,14 @@
 html,body{margin:0;padding:0}
 body{
   background:var(--paper); color:var(--ink);
-  font-family:"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,"宋体",ui-serif,Georgia,serif;
+  font-family:var(--serif);
   min-height:100svh; display:flex; flex-direction:column; align-items:center;
   padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
   overflow-x:hidden;
 }
 #wrap{width:100%;max-width:560px;display:flex;flex-direction:column;gap:8px}
 header{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-h1{font-family:"Ma Shan Zheng","Songti SC",SimSun,"宋体",serif;font-weight:400;font-size:clamp(24px,7vw,34px);margin:0;letter-spacing:.06em}
+h1{font-family:var(--brush);font-weight:400;font-size:clamp(24px,7vw,34px);margin:0;letter-spacing:.06em}
 h1 em{font-style:normal;color:var(--red)}
 .sub{font-size:11px;color:var(--ink2);opacity:.8}
 .bar{display:flex;align-items:center;gap:8px;font-size:12px}
@@ -70,7 +76,7 @@ canvas{display:block;width:100%;height:auto}
 #quest{border:1px solid var(--rule);border-radius:3px;background:var(--paper2);padding:7px 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #quest.off{display:none}
 #quest .lab{font-size:10px;color:var(--ink2);flex:none;writing-mode:horizontal-tb}
-#quest .w{font-family:"Noto Serif SC","Songti SC",SimSun,serif;font-weight:900;font-size:25px;letter-spacing:.1em;line-height:1.1}
+#quest .w{font-family:var(--serif);font-weight:900;font-size:25px;letter-spacing:.1em;line-height:1.1}
 #quest .w i{font-style:normal;color:var(--red);border-bottom:2px solid var(--red)}
 #quest .w u{text-decoration:none;color:var(--ok)}
 #quest .qt{flex:none;width:52px;height:4px;background:var(--rule);border-radius:2px;overflow:hidden}
@@ -89,7 +95,7 @@ canvas{display:block;width:100%;height:auto}
 .chip.rare{border-color:var(--gold);color:var(--gold)}
 .chip.pick{border-color:var(--ok);color:var(--ok);border-width:2px}
 .chip.empty{opacity:.3;font-size:11px}
-.pv{font-family:"Noto Serif SC","Songti SC",SimSun,"宋体",serif;font-weight:900;font-size:21px;color:var(--ok);margin-left:4px}
+.pv{font-family:var(--serif);font-weight:900;font-size:21px;color:var(--ok);margin-left:4px}
 .pv.no{color:var(--ink2);opacity:.5;font-size:12px;font-family:inherit}
 #pads{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 button{font-family:inherit;font-size:15px;padding:13px 10px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:3px;cursor:pointer;letter-spacing:.14em;transition:background .12s,transform .06s}
@@ -104,15 +110,15 @@ button:disabled{opacity:.4;cursor:default}
 kbd{font-family:ui-monospace,monospace;font-size:10px;border:1px solid var(--rule);border-radius:2px;padding:1px 4px;background:var(--paper2)}
 #veil{position:absolute;inset:0;background:color-mix(in srgb,var(--paper) 93%,transparent);backdrop-filter:blur(2px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px;text-align:center;overflow-y:auto}
 #veil.off{display:none}
-#veil h2{font-family:"Ma Shan Zheng","Songti SC",SimSun,"宋体",serif;font-weight:400;font-size:clamp(26px,8vw,38px);margin:0;letter-spacing:.08em}
+#veil h2{font-family:var(--brush);font-weight:400;font-size:clamp(26px,8vw,38px);margin:0;letter-spacing:.08em}
 #veil p{margin:0;font-size:13px;line-height:1.7;color:var(--ink2);max-width:34em}
 #lvs{display:flex;flex-direction:column;gap:5px;width:100%;max-width:290px}
 .lv{display:flex;align-items:center;gap:9px;text-align:left;border:1px solid var(--rule);background:var(--paper);border-radius:3px;padding:8px 10px;cursor:pointer;font-size:13px;letter-spacing:0}
 .lv:hover{background:var(--paper2)}
-.lv .n{font-family:"Ma Shan Zheng","Songti SC",SimSun,"宋体",serif;font-size:19px;width:2.2em;flex:none;color:var(--red)}
+.lv .n{font-family:var(--brush);font-size:19px;width:2.2em;flex:none;color:var(--red)}
 .lv .d{font-size:10.5px;color:var(--ink2);line-height:1.4}
 #scroll{max-width:100%;font-size:12px;line-height:1.9;color:var(--ink2);max-height:38svh;overflow-y:auto;text-align:left;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:8px 2px;width:100%}
-#scroll .z{font-family:"Noto Serif SC","Songti SC",SimSun,"宋体",serif;font-weight:900;font-size:18px;color:var(--ink);margin-right:2px}
+#scroll .z{font-family:var(--serif);font-weight:900;font-size:18px;color:var(--ink);margin-right:2px}
 #scroll .p{opacity:.65;font-size:10.5px}
 #scroll .r{color:var(--gold)}
 .items{display:flex;flex-wrap:wrap;gap:3px 6px;justify-content:center;max-width:430px;font-size:10.5px;color:var(--ink2)}
@@ -135,16 +141,16 @@ kbd{font-family:ui-monospace,monospace;font-size:10px;border:1px solid var(--rul
 .cx.got{opacity:1;cursor:pointer;border-radius:3px;padding:2px 0;transition:background .12s}
 .cx.got:hover{background:color-mix(in srgb,var(--red) 10%,transparent)}
 .cx.got.sel{background:color-mix(in srgb,var(--red) 16%,transparent);outline:1px solid var(--red)}
-.cx .z{font-family:"Noto Serif SC","Songti SC",SimSun,"宋体",serif;font-weight:900;font-size:20px;line-height:1.1;color:var(--ink)}
+.cx .z{font-family:var(--serif);font-weight:900;font-size:20px;line-height:1.1;color:var(--ink)}
 .cx.got.r .z{color:var(--gold)}
 .cx .p{font-size:8.5px;color:var(--ink2);line-height:1.2}
 .cxcard{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--red);border-radius:3px;padding:8px 12px;background:var(--paper);box-shadow:var(--shadow)}
-.cxcard .seal{font-family:"Ma Shan Zheng","Songti SC",serif;font-size:34px;line-height:1;color:var(--paper);background:var(--red);width:48px;height:48px;border-radius:5px;display:flex;align-items:center;justify-content:center;flex:none}
+.cxcard .seal{font-family:var(--brush);font-size:34px;line-height:1;color:var(--paper);background:var(--red);width:48px;height:48px;border-radius:5px;display:flex;align-items:center;justify-content:center;flex:none}
 .cxcard .info{flex:1;font-size:12px;line-height:1.6;color:var(--ink2)}
 .cxcard .info b{color:var(--ink);font-size:13px}
 .daily-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:290px;padding:9px 12px;border:1.5px solid var(--red);background:color-mix(in srgb,var(--red) 8%,var(--paper));border-radius:3px;cursor:pointer;text-align:left;letter-spacing:0}
 .daily-btn:hover{background:color-mix(in srgb,var(--red) 14%,var(--paper))}
-.daily-btn .dtag{font-family:"Ma Shan Zheng","Songti SC",serif;font-size:19px;color:var(--red);line-height:1}
+.daily-btn .dtag{font-family:var(--brush);font-size:19px;color:var(--red);line-height:1}
 .daily-btn .dsub{font-size:11px;color:var(--ink2)}
 .daily-btn .dstamp{font-size:10.5px;color:var(--paper);background:var(--red);padding:2px 6px;border-radius:2px;flex:none}
 .daily-btn.done .dstamp{background:var(--ok)}
@@ -156,7 +162,7 @@ kbd{font-family:ui-monospace,monospace;font-size:10px;border:1px solid var(--rul
 <body>
 <div id="wrap">
 <header>
-  <h1>接字<em>斩妖</em></h1>
+  <h1 id="appTitle">接字<em>斩妖</em></h1>
   <div class="sub" id="lvtag">—</div>
 </header>
 
@@ -175,8 +181,9 @@ kbd{font-family:ui-monospace,monospace;font-size:10px;border:1px solid var(--rul
   <button id="bWipe">拂　去</button>
 </div>
 <div id="foot">
-  <span class="kb"><kbd>←</kbd><kbd>→</kbd> 移砚　<kbd>space</kbd> 落笔　<kbd>X</kbd> 拂去　<kbd>P</kbd> 歇</span>
+  <span class="kb" id="kbHint"><kbd>←</kbd><kbd>→</kbd> 移砚　<kbd>space</kbd> 落笔　<kbd>X</kbd> 拂去　<kbd>P</kbd> 歇</span>
   <span style="display:flex;gap:6px;flex-wrap:wrap">
+    <button class="mini" id="bScript">简 / 繁</button>
     <button class="mini" id="bTheme">纸 / 墨</button>
     <button class="mini" id="bSnd">音效 开</button>
     <button class="mini" id="bTts">念字 全</button>
@@ -186,6 +193,7 @@ kbd{font-family:ui-monospace,monospace;font-size:10px;border:1px solid var(--rul
 </div>
 </div>
 
+<script src="hant-data.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -220,54 +228,93 @@ const SKILL = {
  无:{n:"拙",d:"朴实，伤害加一成半"},
 };
 
-/* ---------- 4. 建索引 ---------- */
-const COMP = {};
-COMP_S.split(" ").forEach(t=>{ COMP[t[0]] = {s:+t.slice(1,-1), el:t[t.length-1]}; });
-/* 同源偏旁规范映射：精确匹配优先，未命中时允许独体/偏旁变形互认（如 人/亻、刀/刂、口/囗、心/忄、手/扌、言/讠、示/礻） */
+/* ---------- 4. 建索引（支持简 / 繁即时切换） ---------- */
+let SCRIPT = (typeof navigator !== "undefined" && /^zh[-_](TW|HK|MO|Hant)/i.test(navigator.language || "")) ? "t" : "s";
+let FONT_S = '"Noto Serif SC","Songti SC",SimSun,serif';
+const UI_S2T_STR = "斩斬笔筆开開装裝关關词詞随隨统統乌烏纸紙单單语語学學试試乡鄉会會题題约約砚硯连連滞滯击擊烧燒续續气氣护護体體无無视視克剋场場弹彈剥剝伤傷内內显顯几幾双雙朴樸实實台臺补補镇鎮减減个個时時污汙复複制製战戰报報尽盡讹訛换換难難来來档檔还還给給么麼占佔灯燈标標仓倉颉頡齐齊这這两兩头頭掷擲动動攒攢满滿决決钅金简簡杂雜诓誆圆圓转轉坏壞顺順对對划劃盘盤横橫竖豎为為读讀听聽详詳细細没沒画畫级級隐隱终終记記录錄联聯锐銳诵誦过過进進后後从從众眾欢歡见見门門间間问問识識认認说說话話铁鐵错錯银銀钟鐘";
+const UI_S2T = {};
+for(let i=0;i<UI_S2T_STR.length;i+=2) UI_S2T[UI_S2T_STR[i]] = UI_S2T_STR[i+1];
+function tr(s){
+  if(SCRIPT !== "t" || !s) return s;
+  return String(s).replace(/./g, c => UI_S2T[c] || c);
+}
+/* 同源偏旁规范映射：精确匹配优先，未命中时允许独体/偏旁变形互认 */
 const NORM = {
   "亻":"人","刂":"刀","氵":"水","扌":"手","忄":"心","灬":"火",
-  "犭":"犬","讠":"言","钅":"金","饣":"食","衤":"衣","礻":"示","囗":"口"
+  "犭":"犬","讠":"言","钅":"金","饣":"食","衤":"衣","礻":"示","囗":"口",
+  "糹":"糸","飠":"食"
 };
 const key = a => a.slice().sort().join("");
 const nkey = a => a.map(x=>NORM[x]||x).sort().join("");
-const CHARS = CHAR_S.split(" ").map(t=>{
-  const c = t[0], tr = +t[t.length-1], p = Array.from(t.slice(1,-1));
-  let el = "无";
-  for(const x of p){ if(COMP[x] && COMP[x].el!=="无"){ el = COMP[x].el; break; } }
-  const s = p.reduce((a,x)=>a+(COMP[x]?COMP[x].s:3),0);
-  return {c,p,t:tr,el,s,k:key(p),nk:nkey(p)};
-});
-const UNIQ_CHARS = [];
-{ const seen = new Set(); CHARS.forEach(o=>{ if(!seen.has(o.c)){ seen.add(o.c); UNIQ_CHARS.push(o); } }); }
-const MAP = {}, SOFT_MAP = {};
-CHARS.forEach(o=>{
-  (MAP[o.k] = MAP[o.k] || []).push(o);
-  (SOFT_MAP[o.nk] = SOFT_MAP[o.nk] || []).push(o);
-});
-/* 每局抽一套部件：只有这套里的部件会掉下来 */
-const SETS = SET_S.map(([lv,ps])=>{
-  const comps = Array.from(ps), cs = new Set(comps);
-  const ncs = new Set(comps.map(x=>NORM[x]||x));
-  const chars = CHARS.filter(o=>o.p.every(x=>cs.has(x)));
-  const softChars = CHARS.filter(o=>o.p.every(x=>ncs.has(NORM[x]||x)));
-  const rare  = chars.length ? chars.filter(o=>o.t===3).length/chars.length : 0;
-  return {lv, comps, cs, ncs, chars, softChars, rare};
-});
-const SETBYLV = {};
-SETS.forEach(s=>{ (SETBYLV[s.lv] = SETBYLV[s.lv]||[]).push(s); });
-/* 各档的生僻比例，用套里实际的字算，不再手填 */
-const LVRARE = {};
-Object.keys(SETBYLV).forEach(k=>{
-  const a = SETBYLV[k];
-  LVRARE[k] = a.reduce((x,s)=>x+s.rare,0)/a.length;
-});
-const WORDS = new Set(WORD_S.split(" "));
-const PYMAP = {};
-PY_S.split(" ").forEach(t=>{ if(t.length>1) PYMAP[t[0]] = t.slice(1); });
-const IDIOMS = IDIOM_S.split("|").map(t=>{
-  const a = t.split(",");
-  return {w:a[0], py:a[1]||"", d:a[2]||""};
-}).filter(x=>x.w && x.w.length===4);
+
+let COMP = {}, CHARS = [], UNIQ_CHARS = [], MAP = {}, SOFT_MAP = {};
+let SETS = [], SETBYLV = {}, LVRARE = {}, WORDS = new Set(), PYMAP = {};
+let IDIOMS = [], WCHARS = {}, WPOOL = [], HOMO = {}, IDIOMSET = new Set(), WORDLIST = [];
+
+/* 拼音去声调，用来找同音干扰字 */
+const TONE = {"ā":"a","á":"a","ǎ":"a","à":"a","ē":"e","é":"e","ě":"e","è":"e",
+  "ī":"i","í":"i","ǐ":"i","ì":"i","ō":"o","ó":"o","ǒ":"o","ò":"o",
+  "ū":"u","ú":"u","ǔ":"u","ù":"u","ǜ":"v","ǘ":"v","ǚ":"v","ǖ":"v","ü":"v"};
+const flat = t => (t||"").replace(/./g, c=>TONE[c]||c).toLowerCase();
+
+function buildLexicon(sc){
+  const useT = (sc === "t" && typeof window !== "undefined" && window.HANT_DATA);
+  const src = useT ? window.HANT_DATA : {COMP_S, CHAR_S, PY_S, WORD_S, IDIOM_S, WCHAR_S, SET_S};
+  COMP = {};
+  src.COMP_S.split(" ").forEach(t=>{ if(t) COMP[t[0]] = {s:+t.slice(1,-1), el:t[t.length-1]}; });
+  CHARS = src.CHAR_S.split(" ").filter(Boolean).map(t=>{
+    const c = t[0], trT = +t[t.length-1], p = Array.from(t.slice(1,-1));
+    let el = "无";
+    for(const x of p){ if(COMP[x] && COMP[x].el!=="无"){ el = COMP[x].el; break; } }
+    const s = p.reduce((a,x)=>a+(COMP[x]?COMP[x].s:3),0);
+    return {c,p,t:trT,el,s,k:key(p),nk:nkey(p)};
+  });
+  UNIQ_CHARS = [];
+  { const seen = new Set(); CHARS.forEach(o=>{ if(!seen.has(o.c)){ seen.add(o.c); UNIQ_CHARS.push(o); } }); }
+  MAP = {}; SOFT_MAP = {};
+  CHARS.forEach(o=>{
+    (MAP[o.k] = MAP[o.k] || []).push(o);
+    (SOFT_MAP[o.nk] = SOFT_MAP[o.nk] || []).push(o);
+  });
+  SETS = src.SET_S.map(([lv,ps])=>{
+    const comps = Array.from(ps), cs = new Set(comps);
+    const ncs = new Set(comps.map(x=>NORM[x]||x));
+    const chars = CHARS.filter(o=>o.p.every(x=>cs.has(x)));
+    const softChars = CHARS.filter(o=>o.p.every(x=>ncs.has(NORM[x]||x)));
+    const rare  = chars.length ? chars.filter(o=>o.t===3).length/chars.length : 0;
+    return {lv, comps, cs, ncs, chars, softChars, rare};
+  });
+  SETBYLV = {};
+  SETS.forEach(s=>{ (SETBYLV[s.lv] = SETBYLV[s.lv]||[]).push(s); });
+  LVRARE = {};
+  Object.keys(SETBYLV).forEach(k=>{
+    const a = SETBYLV[k];
+    LVRARE[k] = a.reduce((x,s)=>x+s.rare,0)/a.length;
+  });
+  WORDS = new Set(src.WORD_S.split(" ").filter(Boolean));
+  PYMAP = {};
+  src.PY_S.split(" ").forEach(t=>{ if(t.length>1) PYMAP[t[0]] = t.slice(1); });
+  IDIOMS = src.IDIOM_S.split("|").map(t=>{
+    const a = t.split(",");
+    return {w:a[0], py:a[1]||"", d:a[2]||""};
+  }).filter(x=>x.w && x.w.length===4);
+  WCHARS = {};
+  src.WCHAR_S.split(" ").forEach(t=>{
+    const m = /^(.)(\d+)(.)(.*)$/.exec(t);
+    if(m) WCHARS[m[1]] = {c:m[1], s:+m[2], el:m[3], py:m[4], t:1};
+  });
+  WPOOL = Object.keys(WCHARS);
+  HOMO = {};
+  WPOOL.forEach(c=>{
+    const k = flat(WCHARS[c].py);
+    if(!k) return;
+    (HOMO[k] = HOMO[k] || []).push(c);
+  });
+  IDIOMSET = new Set(IDIOMS.map(x=>x.w));
+  WORDLIST = Array.from(WORDS);
+}
+buildLexicon(SCRIPT);
+
 /* ---------- 道具：接到就生效，不占砚格 ---------- */
 const ITEMS = [
   {g:"砚", n:"添砚",  good:1, w:10, d:"砚台多一格"},
@@ -280,26 +327,6 @@ const ITEMS = [
   {g:"污", n:"墨污",  good:0, w:8,  d:"糊住一格四秒"},
 ];
 const ITEMW = ITEMS.reduce((a,x)=>a+x.w, 0);
-/* 拼音去声调，用来找同音干扰字 */
-const TONE = {"ā":"a","á":"a","ǎ":"a","à":"a","ē":"e","é":"e","ě":"e","è":"e",
-  "ī":"i","í":"i","ǐ":"i","ì":"i","ō":"o","ó":"o","ǒ":"o","ò":"o",
-  "ū":"u","ú":"u","ǔ":"u","ù":"u","ǜ":"v","ǘ":"v","ǚ":"v","ǖ":"v","ü":"v"};
-const flat = t => (t||"").replace(/./g, c=>TONE[c]||c).toLowerCase();
-/* 整字模式的字池：词 / 成语里出现的所有字，不受部件套限制 */
-const WCHARS = {};
-WCHAR_S.split(" ").forEach(t=>{
-  const m = /^(.)(\d+)(.)(.*)$/.exec(t);
-  if(m) WCHARS[m[1]] = {c:m[1], s:+m[2], el:m[3], py:m[4], t:1};
-});
-const WPOOL = Object.keys(WCHARS);
-const HOMO = {};                     /* 同音（不分调）-> 字列表 */
-WPOOL.forEach(c=>{
-  const k = flat(WCHARS[c].py);
-  if(!k) return;
-  (HOMO[k] = HOMO[k] || []).push(c);
-});
-const IDIOMSET = new Set(IDIOMS.map(x=>x.w));
-const WORDLIST = Array.from(WORDS);
 const SHA = ["厄","煞","噬","魘","祟","殃","凶","咒"];
 const FOEFACE = ["魑","魅","魍","魎","夔","饕","貔","螭","蜃","魈"];
 
@@ -423,7 +450,8 @@ const TTS = {
       const vs = speechSynthesis.getVoices() || [];
       if(!vs.length) return;
       this.tried = 1;
-      this.voice = vs.find(v=>/zh[-_]?CN|cmn|Chinese \(China\)/i.test(v.lang||"")) ||
+      const rx = SCRIPT === "t" ? /zh[-_]?(TW|HK|MO|Hant)|Chinese \(Taiwan\)/i : /zh[-_]?CN|cmn|Chinese \(China\)/i;
+      this.voice = vs.find(v=>rx.test(v.lang||"")) ||
                    vs.find(v=>/^zh/i.test(v.lang||"")) || null;
     }catch(e){}
   },
@@ -433,7 +461,7 @@ const TTS = {
       this.pick();
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = "zh-CN"; u.rate = 1.0; u.pitch = 1.0; u.volume = 1.0;
+      u.lang = SCRIPT === "t" ? "zh-TW" : "zh-CN"; u.rate = 1.0; u.pitch = 1.0; u.volume = 1.0;
       if(this.voice) u.voice = this.voice;
       speechSynthesis.speak(u);
     }catch(e){}
@@ -1054,7 +1082,7 @@ function draw(){
   }
   ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
   /* 脸 = 一个生僻字 */
-  ctx.font = '900 40px "Noto Serif SC","Songti SC",SimSun,serif';
+  ctx.font = '900 40px '+FONT_S;
   ctx.textAlign="center"; ctx.textBaseline="middle";
   ctx.fillStyle = CO.paper;
   ctx.fillText(G.face, 0, 2);
@@ -1069,7 +1097,7 @@ function draw(){
     ctx.setLineDash(DASH[WX[shEl]||shEl]||[9,7]); ctx.lineDashOffset = -G.t*26;
     ctx.beginPath(); ctx.ellipse(0,0,62,46,0,0,Math.PI*2); ctx.stroke();
     ctx.setLineDash([]); ctx.globalAlpha=1;
-    ctx.font='600 17px "Noto Serif SC","Songti SC",SimSun,serif'; ctx.fillStyle=c;
+    ctx.font='600 17px '+FONT_S; ctx.fillStyle=c;
     ctx.textAlign="center"; ctx.textBaseline="middle";
     ctx.fillText(shEl, 0, -52);
     ctx.font='400 9px "Noto Serif SC","Songti SC",SimSun,serif'; ctx.globalAlpha=.7;
@@ -1135,8 +1163,8 @@ function draw(){
     ctx.lineWidth = want ? 2.4 : 1.4;
     rrect(-t.r,-t.r,t.r*2,t.r*2,4); ctx.fill(); ctx.stroke();
     if(want){ ctx.globalAlpha=.14; ctx.fillStyle=CO.ok; rrect(-t.r,-t.r,t.r*2,t.r*2,4); ctx.fill(); ctx.globalAlpha=1; }
-    ctx.font = t.whole ? '900 26px "Noto Serif SC","Songti SC",SimSun,serif'
-                       : '700 22px "Noto Serif SC","Songti SC",SimSun,serif';
+    ctx.font = t.whole ? '900 26px '+FONT_S
+                       : '700 22px '+FONT_S;
     ctx.textAlign="center"; ctx.textBaseline="middle";
     ctx.fillStyle = t.rare ? CO.gold : CO.ink;
     ctx.fillText(t.p, 0, t.whole?2:1);
@@ -1161,7 +1189,7 @@ function draw(){
     });
     ctx.globalAlpha=1;
     ctx.save(); ctx.translate(s.x,s.y);
-    ctx.font='900 38px "Noto Serif SC","Songti SC",SimSun,serif';
+    ctx.font='900 38px '+FONT_S;
     ctx.textAlign="center"; ctx.textBaseline="middle";
     ctx.shadowColor = c; ctx.shadowBlur = RM?0:16;
     ctx.fillStyle = CO.ink; ctx.fillText(s.c,0,0);
@@ -1207,7 +1235,7 @@ function draw(){
     if(p) ctx.fill();
     ctx.stroke();
     if(p){
-      ctx.font = (G.whole?'900 ':'700 ')+Math.round(sw*(G.whole?.74:.72))+'px "Noto Serif SC","Songti SC",SimSun,serif';
+      ctx.font = (G.whole?'900 ':'700 ')+Math.round(sw*(G.whole?.74:.72))+'px '+FONT_S;
       ctx.textAlign="center"; ctx.textBaseline="middle";
       ctx.fillStyle = smeared ? CO.red : (inPick?CO.ok:(pr?CO.gold:CO.ink));
       ctx.fillText(smeared ? "✱" : p, sx+sw/2, by-sw/2-5);
@@ -1221,7 +1249,7 @@ function draw(){
     ctx.globalAlpha = 1;
   }
   if(pv && (G.L.hC || G.reveal>0)){
-    ctx.font='900 '+(G.whole?19:27)+'px "Noto Serif SC","Songti SC",SimSun,serif';
+    ctx.font='900 '+(G.whole?19:27)+'px '+FONT_S;
     ctx.textAlign="center"; ctx.textBaseline="bottom";
     ctx.fillStyle = CO.ok;
     ctx.fillText(pv.c, G.px, by-50);
@@ -1326,7 +1354,7 @@ function drawMerge(mg){
     /* 字显白 */
     const fs = mg.word ? Math.min(46, 150 / Math.max(2, mg.c.length)) : 62;
     ctx.globalAlpha = fade * Math.min(1, (k - .22) / .12);
-    ctx.font = '900 ' + Math.round(fs * (0.86 + .14 * g)) + 'px "Noto Serif SC","Songti SC",SimSun,serif';
+    ctx.font = '900 ' + Math.round(fs * (0.86 + .14 * g)) + 'px '+FONT_S;
     ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = CO.paper;
     ctx.fillText(mg.c, 0, 2);
   }
@@ -1490,13 +1518,13 @@ function hud(){
   document.getElementById("hpN").textContent = Math.round(G.hp)+" / "+G.maxHp;
   document.getElementById("ffN").textContent = Math.max(0,Math.round(G.foeHp))+" / "+G.foeMaxHp;
   /* 生僻比例在抽到的那一套部件上，LEVELS 里没有这个字段 —— 写 G.L.rare 会得到 NaN */
-  document.getElementById("lvtag").textContent = (G.daily ? "今日文试 · " : "") + G.L.n + "　生僻 " + Math.round((G.set?G.set.rare:0)*100) + "%";
+  document.getElementById("lvtag").textContent = tr((G.daily ? "今日文试 · " : "") + G.L.n + "　生僻 " + Math.round((G.set?G.set.rare:0)*100) + "%");
 }
 function paint(){
   if(!G) return;
   const el = document.getElementById("tray");
   const bp = bestPick(); const pv = bp && bp.m;
-  let h = "<b>"+(G.whole?"砚中·整字":"砚中")+"</b>";
+  let h = "<b>"+tr(G.whole?"砚中·整字":"砚中")+"</b>";
   for(let i=0;i<G.traySize;i++){
     const p = G.tray[i];
     const hit = bp && bp.idx.indexOf(i)>=0 && (G.L.hT || G.reveal>0);
@@ -1508,10 +1536,10 @@ function paint(){
     h += '<span class="pv">'+pv.c+"</span>";
     if(PYMAP[pv.c]) h += '<span class="pyk">'+PYMAP[pv.c]+"</span>";
     const pw = pairWith(pv.c);
-    if(pw) h += '<span class="pyk" style="color:var(--gold)">连词 '+pw+'</span>';
-    h += '<span class="pv no" style="margin-left:2px">'+pv.el+"·"+SKILL[pv.el].n+"："+SKILL[pv.el].d+"</span>";
+    if(pw) h += '<span class="pyk" style="color:var(--gold)">'+tr('连词 ')+pw+'</span>';
+    h += '<span class="pv no" style="margin-left:2px">'+tr(pv.el+"·"+SKILL[pv.el].n+"："+SKILL[pv.el].d)+'</span>';
   }else if(pv && G.L.hT){
-    h += '<span class="pv">可成字</span>';
+    h += '<span class="pv">'+tr('可成字')+'</span>';
   }else if(G.tray.length){
     h += '<span class="pv no">—</span>';
   }
@@ -1535,11 +1563,11 @@ function quest(){
   const hint = "";
   const tl = Math.max(0, G.questT);
   const tot = (QTIME[G.mode]||20) * (G.L.spd<1?1.25:G.L.spd>1.3?0.85:1);
-  el.innerHTML = '<span class="lab">'+(done?"成了":q.kind==="word"?"接齐这两个字":"接齐这四个字")+'</span>'+
+  el.innerHTML = '<span class="lab">'+tr(done?"成了":q.kind==="word"?"接齐这两个字":"接齐这四个字")+'</span>'+
     (done?"":'<span class="qt"><b style="width:'+Math.round(tl/tot*100)+'%"></b></span>')+
     '<span class="w">'+w+'</span>'+ hint +
     '<span class="py">'+q.py+'</span>'+
-    (G.nextQ?'<span class="nx">下一个　'+G.nextQ.w+'</span>':'')+
+    (G.nextQ?'<span class="nx">'+tr('下一个')+'　'+G.nextQ.w+'</span>':'')+
     (q.d?'<span class="df">'+q.d+'</span>':'');
 }
 
@@ -1553,7 +1581,44 @@ function applyTheme(){
   else root.removeAttribute("data-theme");
   readColors();
   const b = document.getElementById("bTheme");
-  if(b) b.textContent = THEME==="dark" ? "乌金 墨" : THEME==="light" ? "宣纸 亮" : "随系统";
+  if(b) b.textContent = tr(THEME==="dark" ? "乌金 墨" : THEME==="light" ? "宣纸 亮" : "随系统");
+}
+function applyScript(reinit){
+  const root = document.documentElement;
+  root.lang = SCRIPT === "t" ? "zh-Hant" : "zh-CN";
+  if(SCRIPT === "t") root.setAttribute("data-script", "t");
+  else root.removeAttribute("data-script");
+  FONT_S = SCRIPT === "t"
+    ? '"Noto Serif TC","Songti TC","PMingLiU",serif'
+    : '"Noto Serif SC","Songti SC",SimSun,serif';
+  document.title = tr("接字斩妖");
+  const h1 = document.getElementById("appTitle");
+  if(h1) h1.innerHTML = SCRIPT === "t" ? '接字<em>斬妖</em>' : '接字<em>斩妖</em>';
+  const bc = document.getElementById("bCast"); if(bc) bc.textContent = SCRIPT === "t" ? "落　筆" : "落　笔";
+  const bn = document.getElementById("bNew");  if(bn) bn.textContent = tr("重开");
+  const bi = document.getElementById("bIns");  if(bi) bi.textContent = tr("装桌面");
+  const kb = document.getElementById("kbHint");
+  if(kb) kb.innerHTML = SCRIPT === "t"
+    ? '<kbd>←</kbd><kbd>→</kbd> 移硯　<kbd>space</kbd> 落筆　<kbd>X</kbd> 拂去　<kbd>P</kbd> 歇'
+    : '<kbd>←</kbd><kbd>→</kbd> 移砚　<kbd>space</kbd> 落笔　<kbd>X</kbd> 拂去　<kbd>P</kbd> 歇';
+  TTS.tried = 0; TTS.voice = null;
+  buildLexicon(SCRIPT);
+  if(reinit){
+    cxSel = null;
+    newGame(G ? G.li : 2);
+    G.started = 0;
+    title();
+    hud();
+    paint();
+  }
+}
+function seenCount(ch){
+  let n = SAVE.seen[ch] || 0;
+  if(window.HANT_DATA){
+    const alt = SCRIPT === "t" ? window.HANT_DATA.T2S[ch] : window.HANT_DATA.S2T[ch];
+    if(alt && SAVE.seen[alt]) n = Math.max(n, SAVE.seen[alt]);
+  }
+  return n;
 }
 function loadSave(){
   try{
@@ -1569,16 +1634,24 @@ function loadSave(){
           AU.on = o.opt.s !== 0;
           TTS.mode = (o.opt.t===0||o.opt.t===1||o.opt.t===2) ? o.opt.t : 2;
           if(o.opt.th==="light"||o.opt.th==="dark"||o.opt.th==="auto") THEME = o.opt.th;
+          if(o.opt.sc==="s"||o.opt.sc==="t") SCRIPT = o.opt.sc;
         }
       }
     }
   }catch(e){ SAVE = {seen:{}, best:{}, plays:0, daily:{last:"", streak:0}}; }
 }
 function saveNow(){ try{ localStorage.setItem(SKEY, JSON.stringify(SAVE)); }catch(e){} }
-function collected(){ return UNIQ_CHARS.filter(o=>SAVE.seen[o.c]).length; }
+function collected(){ return UNIQ_CHARS.filter(o=>seenCount(o.c)>0).length; }
 function recordRun(){
   let fresh = 0;
-  G.made.forEach(m=>{ if(!SAVE.seen[m.c]) fresh++; SAVE.seen[m.c] = (SAVE.seen[m.c]||0)+1; });
+  G.made.forEach(m=>{
+    if(!seenCount(m.c)) fresh++;
+    SAVE.seen[m.c] = (SAVE.seen[m.c]||0)+1;
+    if(window.HANT_DATA){
+      const alt = SCRIPT === "t" ? window.HANT_DATA.T2S[m.c] : window.HANT_DATA.S2T[m.c];
+      if(alt) SAVE.seen[alt] = Math.max(SAVE.seen[alt]||0, SAVE.seen[m.c]);
+    }
+  });
   SAVE.plays++;
   const k = String(G.li), b = SAVE.best[k] || {win:0, t:0, made:0, combo:0};
   if(G.win && (!b.win || G.t < b.t)) b.t = G.t;
@@ -1604,12 +1677,12 @@ const veil = document.getElementById("veil");
 /* 去仓颉的入口。pin/ 现在也在 itch 那份 zip 里，所以内嵌和直开都走相对路径，
    不用再跳出 iframe。写全 index.html —— 静态托管不一定给目录列索引。 */
 function pinLink(){
-  return '<a href="./pin/index.html" id="tPin">仓颉</a>';
+  return '<a href="./pin/index.html" id="tPin">'+tr("仓颉")+'</a>';
 }
 function title(){
   if(raf) { /* keep looping for idle draw */ }
   veil.classList.remove("off");
-  veil.innerHTML =
+  veil.innerHTML = tr(
     '<h2>接字斩妖</h2>'+
     '<p>字妖在上头把偏旁一个个掷下来。拖动或按方向键移砚去接，砚里攒满三格以内，'+
     '按<b>落笔</b>拼成一个真字——字就化成兵器打回去。<br>'+
@@ -1642,7 +1715,8 @@ function title(){
       '　<a href="#" id="tCodex">翻字卷</a></div>'+
     '<p style="font-size:11.5px;opacity:.85;margin-top:-4px">'+
       '不想打架？试试 '+pinLink()+'——一盘活字，划一下换位置，两枚偏旁拼成真字就消。'+
-      '顺序得对：横着左为先，竖着上为先。</p>';
+      '顺序得对：横着左为先，竖着上为先。</p>'
+  );
   const box = document.getElementById("lvs");
   LEVELS.forEach((L,i)=>{
     const b = document.createElement("button");
@@ -1650,11 +1724,11 @@ function title(){
     const bb = SAVE.best[String(i)];
     let rec = "";
     const rr = Math.round((LVRARE[i]||0)*100);
-    if(bb && bb.win) rec = '<span class="rec">已破・最快 '+bb.t.toFixed(0)+'s</span>';
-    else if(bb) rec = '<span class="rec">最好 '+bb.made+' 字</span>';
-    b.innerHTML = '<span class="n">'+L.n+'</span>'+
-      '<span><span style="font-size:11.5px">生僻约 '+rr+'%</span>'+rec+
-      '<br><span class="d">'+L.d+'</span></span>';
+    if(bb && bb.win) rec = '<span class="rec">'+tr('已破・最快 ')+bb.t.toFixed(0)+'s</span>';
+    else if(bb) rec = '<span class="rec">'+tr('最好 ')+bb.made+' 字</span>';
+    b.innerHTML = '<span class="n">'+tr(L.n)+'</span>'+
+      '<span><span style="font-size:11.5px">'+tr('生僻约 ')+rr+'%</span>'+rec+
+      '<br><span class="d">'+tr(L.d)+'</span></span>';
     b.onclick = ()=>start(i);
     box.appendChild(b);
   });
@@ -1677,11 +1751,11 @@ function codex(){
     const grp = groups[e]; if(!grp) return;
     if(cxFilter!=="all" && cxFilter!==e) return;
     grp.sort((a,b)=>a.t-b.t || a.s-b.s);
-    const got = grp.filter(o=>SAVE.seen[o.c]).length;
-    body += '<div class="cxh"><span style="color:'+elc(e)+'">'+ELNAME[e]+'·'+SKILL[e].n+'</span>　'+got+' / '+grp.length+
-            '　<span style="opacity:.6">'+SKILL[e].d+'</span></div><div class="cxg">';
+    const got = grp.filter(o=>seenCount(o.c)>0).length;
+    body += '<div class="cxh"><span style="color:'+elc(e)+'">'+tr(ELNAME[e]+'·'+SKILL[e].n)+'</span>　'+got+' / '+grp.length+
+            '　<span style="opacity:.6">'+tr(SKILL[e].d)+'</span></div><div class="cxg">';
     grp.forEach(o=>{
-      const has = !!SAVE.seen[o.c];
+      const has = seenCount(o.c)>0;
       body += '<span class="cx'+(has?(o.t===3?" got r":" got"):"")+(cxSel&&cxSel.c===o.c?" sel":"")+'"'+(has?' data-ch="'+o.c+'"':'')+' title="'+o.p.join("+")+'">'+
         '<span class="z">'+(has?o.c:"〇")+'</span>'+
         '<span class="p">'+(has&&PYMAP[o.c]?PYMAP[o.c]:o.p.join(""))+'</span></span>';
@@ -1690,20 +1764,20 @@ function codex(){
   });
   const tabs = ['<span class="cxt'+(cxFilter==="all"?" on":"")+'" data-e="all">全部</span>'].concat(
     ELORDER.filter(e=>groups[e]).map(e=>{
-      const g=groups[e], got=g.filter(o=>SAVE.seen[o.c]).length;
-      return '<span class="cxt'+(cxFilter===e?" on":"")+'" data-e="'+e+'">'+ELNAME[e]+' '+got+'/'+g.length+'</span>';
+      const g=groups[e], got=g.filter(o=>seenCount(o.c)>0).length;
+      return '<span class="cxt'+(cxFilter===e?" on":"")+'" data-e="'+e+'">'+tr(ELNAME[e])+' '+got+'/'+g.length+'</span>';
     })).join("");
   const detail = cxSel ? (
     '<div class="cxcard">'+
       '<div class="seal">'+cxSel.c+'</div>'+
-      '<div class="info"><b>'+cxSel.c+'</b>　'+(PYMAP[cxSel.c]||'')+'　·　'+cxSel.s+' 画'+(cxSel.t===3?' · 生僻 1.7×':'')+'<br>'+
-      '拆字：<b>'+cxSel.p.join(' + ')+'</b>　·　'+ELNAME[cxSel.el]+'·'+SKILL[cxSel.el].n+'　·　已成 '+(SAVE.seen[cxSel.c]||0)+' 次</div>'+
+      '<div class="info"><b>'+cxSel.c+'</b>　'+(PYMAP[cxSel.c]||'')+'　·　'+cxSel.s+tr(' 画')+(cxSel.t===3?' · 生僻 1.7×':'')+'<br>'+
+      '拆字：<b>'+cxSel.p.join(' + ')+'</b>　·　'+tr(ELNAME[cxSel.el]+'·'+SKILL[cxSel.el].n)+'　·　已成 '+seenCount(cxSel.c)+' 次</div>'+
       (TTS.ok ? '<button class="mini" id="cxSay">念字</button>' : '')+
     '</div>'
   ) : '';
   veil.innerHTML =
     '<h2>朱砂字卷</h2>'+
-    '<p style="font-size:12px">收过的字可点击细看拆解与听读音。没收过的只留部件 —— 拼得出来，它自己会显形。</p>'+
+    '<p style="font-size:12px">'+tr('收过的字可点击细看拆解与听读音。没收过的只留部件 —— 拼得出来，它自己会显形。')+'</p>'+
     detail+
     '<div class="cxtabs">'+tabs+'</div>'+
     '<div id="scroll">'+body+'</div>'+
@@ -1745,17 +1819,17 @@ function finish(win){
   const rare = G.made.filter(m=>m.t===3).length;
   veil.classList.remove("off");
   veil.innerHTML =
-    '<h2 style="color:'+(win?"var(--ok)":"var(--red)")+'">'+(win?"字妖散了":"墨尽人亡")+'</h2>'+
+    '<h2 style="color:'+(win?"var(--ok)":"var(--red)")+'">'+tr(win?"字妖散了":"墨尽人亡")+'</h2>'+
     '<div class="stats">'+
       '<span>成字 <b>'+G.made.length+'</b></span>'+
       '<span>生僻 <b>'+rare+'</b></span>'+
-      '<span>最高连击 <b>'+G.best+'</b></span>'+
-      '<span>讹字 <b>'+G.wrongs+'</b></span>'+
-      '<span>漏笔 <b>'+G.misses+'</b></span>'+
-      '<span>用时 <b>'+G.t.toFixed(0)+'s</b></span>'+
-      (G.traySize!==(G.mode==="idiom"?5:3)?'<span>终局砚格 <b>'+G.traySize+'</b></span>':'')+
-      (G.words.length?'<span>连词 <b>'+G.words.length+'</b></span>':'')+
-      (G.idioms.length?'<span>成语 <b>'+G.idioms.length+'</b></span>':'')+
+      '<span>'+tr('最高连击')+' <b>'+G.best+'</b></span>'+
+      '<span>'+tr('讹字')+' <b>'+G.wrongs+'</b></span>'+
+      '<span>'+tr('漏笔')+' <b>'+G.misses+'</b></span>'+
+      '<span>'+tr('用时')+' <b>'+G.t.toFixed(0)+'s</b></span>'+
+      (G.traySize!==(G.mode==="idiom"?5:3)?'<span>'+tr('终局砚格')+' <b>'+G.traySize+'</b></span>':'')+
+      (G.words.length?'<span>'+tr('连词')+' <b>'+G.words.length+'</b></span>':'')+
+      (G.idioms.length?'<span>'+tr('成语')+' <b>'+G.idioms.length+'</b></span>':'')+
     '</div>'+
     (G.words.length||G.idioms.length
       ? '<div class="prog" style="line-height:1.8">'+
@@ -1764,27 +1838,27 @@ function finish(win){
         '</div>' : '')+
     '<div class="prog">'+(fresh?'新收 <b>'+fresh+'</b> 字　':'')+'字卷 <b>'+collected()+' / '+UNIQ_CHARS.length+'</b></div>'+
     (list?'<div id="scroll"><div style="font-size:11px;opacity:.7;margin-bottom:4px">—— 字卷 ——</div>'+list+'</div>'
-         :'<p>一个字也没拼成。</p>')+
+         :'<p>'+tr('一个字也没拼成。')+'</p>')+
     '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">'+
-      '<button class="primary mini" id="vAgain">'+(G.daily ? '再试今日文试' : '再来一局 '+G.L.n)+'</button>'+
-      '<button class="mini" id="vShare">复制战报</button>'+
-      (!G.daily && win && G.li<LEVELS.length-1 ? '<button class="mini" id="vUp">升一档 '+LEVELS[G.li+1].n+'</button>' : '')+
-      '<button class="mini" id="vMenu">换难度</button>'+
+      '<button class="primary mini" id="vAgain">'+tr(G.daily ? '再试今日文试' : '再来一局 '+G.L.n)+'</button>'+
+      '<button class="mini" id="vShare">'+tr('复制战报')+'</button>'+
+      (!G.daily && win && G.li<LEVELS.length-1 ? '<button class="mini" id="vUp">'+tr('升一档 '+LEVELS[G.li+1].n)+'</button>' : '')+
+      '<button class="mini" id="vMenu">'+tr('换难度')+'</button>'+
       '<button class="mini" id="vCx">字卷</button>'+
     '</div>';
   document.getElementById("vAgain").onclick = ()=>G.daily ? start(2, dailySetIndex(), true) : start(G.li);
   document.getElementById("vShare").onclick = ()=>{
     const rares = Array.from(new Set(G.made.filter(m=>m.t===3).map(m=>m.c))).slice(0,5);
     const txt = [
-      "【接字斩妖" + (G.daily ? " · 今日文试 " + todayKey() : " · " + G.L.n) + "】",
-      (win ? "✓ 斩妖成功" : "✗ 墨尽人亡") + " · 成字 " + G.made.length + " · 生僻 " + rare + " · 连击 " + G.best + " · " + G.t.toFixed(0) + "s",
-      rares.length ? "生僻兵器：" + rares.join(" ") : "",
-      "字卷收集：" + collected() + " / " + UNIQ_CHARS.length + (SAVE.daily&&SAVE.daily.streak ? " · 连破 " + SAVE.daily.streak + " 日" : ""),
+      tr("【接字斩妖" + (G.daily ? " · 今日文试 " + todayKey() : " · " + G.L.n) + "】"),
+      tr((win ? "✓ 斩妖成功" : "✗ 墨尽人亡") + " · 成字 " + G.made.length + " · 生僻 " + rare + " · 连击 " + G.best + " · " + G.t.toFixed(0) + "s"),
+      rares.length ? tr("生僻兵器：") + rares.join(" ") : "",
+      tr("字卷收集：") + collected() + " / " + UNIQ_CHARS.length + (SAVE.daily&&SAVE.daily.streak ? tr(" · 连破 ") + SAVE.daily.streak + " 日" : ""),
       "https://yangsong0626.github.io/jiezi/"
     ].filter(Boolean).join("\n");
     const btn = document.getElementById("vShare");
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(()=>{ btn.textContent = "已复制 ✓"; setTimeout(()=>btn.textContent="复制战报", 1800); }).catch(()=>{});
+      navigator.clipboard.writeText(txt).then(()=>{ btn.textContent = tr("已复制 ✓"); setTimeout(()=>btn.textContent=tr("复制战报"), 1800); }).catch(()=>{});
     }
   };
   const up = document.getElementById("vUp"); if(up) up.onclick = ()=>start(G.li+1);
@@ -1838,18 +1912,25 @@ stage.addEventListener("pointercancel", ()=>{ pid=null; if(G) G.drag=null; });
 document.getElementById("bCast").onclick = cast;
 document.getElementById("bWipe").onclick = wipe;
 document.getElementById("bNew").onclick = ()=>title();
-const bSnd = document.getElementById("bSnd"), bTts = document.getElementById("bTts"), bTheme = document.getElementById("bTheme");
+const bSnd = document.getElementById("bSnd"), bTts = document.getElementById("bTts"), bTheme = document.getElementById("bTheme"), bScript = document.getElementById("bScript");
 const TTSLAB = ["关","词","全"];
 function syncBtns(){
-  bSnd.textContent = "音效 " + (AU.on?"开":"关");
-  bTts.textContent = TTS.ok ? ("念字 " + TTSLAB[TTS.mode]) : "念字 不支持";
+  if(bScript) bScript.textContent = SCRIPT === "t" ? "繁體 · 切簡" : "简体 · 切繁";
+  bSnd.textContent = tr("音效 " + (AU.on?"开":"关"));
+  bTts.textContent = TTS.ok ? tr("念字 " + TTSLAB[TTS.mode]) : tr("念字 不支持");
   bTts.disabled = !TTS.ok;
   applyTheme();
 }
+if(bScript) bScript.onclick = ()=>{
+  SCRIPT = SCRIPT === "t" ? "s" : "t";
+  applyScript(true);
+  syncBtns();
+  saveOpts();
+};
 bTheme.onclick = ()=>{ THEME = THEME==="auto" ? "dark" : THEME==="dark" ? "light" : "auto"; applyTheme(); saveOpts(); };
 bSnd.onclick = ()=>{ AU.on = !AU.on; if(AU.on){ AU.boot(); AU.pick(0); } syncBtns(); saveOpts(); };
-bTts.onclick = ()=>{ TTS.mode = (TTS.mode+1)%3; if(TTS.mode) TTS.say("落笔",1); else TTS.stop(); syncBtns(); saveOpts(); };
-function saveOpts(){ try{ SAVE.opt = {s:AU.on?1:0, t:TTS.mode, th:THEME}; saveNow(); }catch(e){} }
+bTts.onclick = ()=>{ TTS.mode = (TTS.mode+1)%3; if(TTS.mode) TTS.say(tr("落笔"),1); else TTS.stop(); syncBtns(); saveOpts(); };
+function saveOpts(){ try{ SAVE.opt = {s:AU.on?1:0, t:TTS.mode, th:THEME, sc:SCRIPT}; saveNow(); }catch(e){} }
 /* 浏览器要求先有用户动作才能出声 */
 function firstGesture(){ AU.boot(); }
 addEventListener("pointerdown", firstGesture, {once:true});
@@ -1858,7 +1939,7 @@ addEventListener("keydown", firstGesture, {once:true});
 /* ---------- 16. 起 ---------- */
 let ro;
 function boot(){
-  loadSave(); readColors(); fit(); syncBtns();
+  loadSave(); applyScript(false); readColors(); fit(); syncBtns();
   newGame(2); G.started = 0;
   title();
   last = performance.now();

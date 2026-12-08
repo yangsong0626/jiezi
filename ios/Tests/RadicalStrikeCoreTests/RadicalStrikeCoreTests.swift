@@ -41,6 +41,21 @@ final class RadicalStrikeCoreTests: XCTestCase {
         XCTAssertEqual(lex.match(parts: ["囗", "木"])?.char, "困")
     }
 
+    func testTraditionalLexiconLoadsAndMatches() throws {
+        let lex = try Lexicon.loadBundled(script: .traditional)
+        XCTAssertGreaterThan(lex.uniqueCharacters.count, 1000)
+        XCTAssertEqual(lex.match(parts: ["言", "兌"])?.char, "說")
+        XCTAssertEqual(lex.match(parts: ["金", "肖"])?.char, "銷")
+        XCTAssertEqual(lex.match(parts: ["日", "寺"])?.char, "時")
+        XCTAssertEqual(lex.match(parts: ["辶", "言"])?.char, "這")
+        XCTAssertEqual(lex.match(parts: ["辶", "隹"])?.char, "進")
+        XCTAssertEqual(lex.match(parts: ["竹", "聿"])?.char, "筆")
+        XCTAssertEqual(lex.match(parts: ["金", "童"])?.char, "鐘")
+        XCTAssertEqual(lex.match(parts: ["車", "車", "車"])?.char, "轟")
+        XCTAssertEqual(lex.match(parts: ["門", "月"])?.char, "閒")
+        XCTAssertEqual(lex.match(parts: ["人", "木"])?.char, "休")
+    }
+
     func testFiveElementCounterAndMetalShieldPierce() throws {
         let lex = try Lexicon.loadBundled()
         let he = try XCTUnwrap(lex.match(parts: ["氵", "可"]))

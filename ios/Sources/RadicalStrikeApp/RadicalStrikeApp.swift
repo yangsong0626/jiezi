@@ -5,23 +5,41 @@ import RadicalStrikeCore
 @main
 struct RadicalStrikeApp: App {
     @StateObject private var store = PersistenceAndGameCenter()
-    private let lexicon: Lexicon
+    @AppStorage("jiezi.script") private var scriptRaw: String = ChineseScript.systemDefault.rawValue
+    private let simplifiedLexicon: Lexicon
+    private let traditionalLexicon: Lexicon
 
     init() {
         do {
-            self.lexicon = try Lexicon.loadBundled(from: .main)
+            self.simplifiedLexicon = try Lexicon.loadBundled(script: .simplified, from: .main)
+            self.traditionalLexicon = (try? Lexicon.loadBundled(script: .traditional, from: .main)) ?? self.simplifiedLexicon
         } catch {
             fatalError("Failed to load bundled lexicon.json: \(error)")
         }
     }
 
+    private var activeScript: ChineseScript {
+        ChineseScript(rawValue: scriptRaw) ?? .simplified
+    }
+
     var body: some Scene {
         WindowGroup {
-            ContentView(lexicon: lexicon, store: store)
-                .onAppear {
-                    store.authenticateGameCenter()
-                    HapticsEngine.shared.prepare()
-                }
+            ContentView(
+                lexicon: activeScript == .traditional ? traditionalLexicon : simplifiedLexicon,
+                script: Binding(
+                    get: { activeScript },
+                    set: {
+                        scriptRaw = $0.rawValue
+                        AudioEngine.shared.speechLanguage = $0.speechLanguage
+                    }
+                ),
+                store: store
+            )
+            .onAppear {
+                AudioEngine.shared.speechLanguage = activeScript.speechLanguage
+                store.authenticateGameCenter()
+                HapticsEngine.shared.prepare()
+            }
         }
     }
 }
