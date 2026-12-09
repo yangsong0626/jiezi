@@ -112,7 +112,7 @@ final class GameScene: SKScene {
         inkstoneBody.strokeColor = UIColor(red: 0.72, green: 0.20, blue: 0.16, alpha: 0.75)
         inkstoneBody.lineWidth = 1.5
         inkstoneNode.addChild(inkstoneBody)
-        inkstoneNode.position = CGPoint(x: size.width / 2, y: 58)
+        inkstoneNode.position = CGPoint(x: size.width / 2, y: 84)
         addChild(inkstoneNode)
     }
 

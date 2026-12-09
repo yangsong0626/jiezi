@@ -71,8 +71,8 @@ h1 em{font-style:normal;color:var(--red)}
 #stage{position:relative;width:100%;border:1px solid var(--rule);border-radius:3px;background:
   repeating-linear-gradient(0deg,transparent,transparent 31px,color-mix(in srgb,var(--rule) 30%,transparent) 31px,color-mix(in srgb,var(--rule) 30%,transparent) 32px),
   var(--paper2);
-  overflow:hidden;box-shadow:var(--shadow);touch-action:none}
-canvas{display:block;width:100%;height:auto}
+  overflow:hidden;box-shadow:var(--shadow)}
+canvas{display:block;width:100%;height:auto;touch-action:none}
 #quest{border:1px solid var(--rule);border-radius:3px;background:var(--paper2);padding:7px 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #quest.off{display:none}
 #quest .lab{font-size:10px;color:var(--ink2);flex:none;writing-mode:horizontal-tb}
@@ -85,11 +85,12 @@ canvas{display:block;width:100%;height:auto}
 #quest .nx{font-size:10.5px;color:var(--ink2);opacity:.75;margin-left:auto;white-space:nowrap}
 #quest .df{font-size:10.5px;color:var(--ink2);flex:1 1 100%;opacity:.8}
 #quest.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--paper2))}
-#modes{display:flex;gap:6px;justify-content:center}
+#modes{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .md{font-size:12px;padding:6px 12px;border:1px solid var(--rule);border-radius:3px;cursor:pointer;color:var(--ink2);background:var(--paper)}
 .md.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .pyk{font-size:10px;color:var(--ink2);font-style:italic;margin-left:3px}
-#tray{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);min-height:22px;flex-wrap:wrap}
+#tray{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);min-height:36px;padding:4px 8px;background:var(--paper2);border:1px solid var(--rule);border-radius:4px;flex-wrap:wrap;transition:border-color .14s,background .14s}
+#tray.ready{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--paper))}
 #tray b{font-weight:600;color:var(--ink)}
 .chip{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border:1px solid var(--rule);border-radius:3px;background:var(--paper);font-size:16px;color:var(--ink)}
 .chip.rare{border-color:var(--gold);color:var(--gold)}
@@ -101,6 +102,7 @@ canvas{display:block;width:100%;height:auto}
 button{font-family:inherit;font-size:15px;padding:13px 10px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:3px;cursor:pointer;letter-spacing:.14em;transition:background .12s,transform .06s}
 button:active{transform:translateY(1px)}
 button.primary{background:var(--ink);color:var(--paper)}
+button.primary.ready{background:var(--ok);border-color:var(--ok);color:var(--paper)}
 button:disabled{opacity:.4;cursor:default}
 .mini{font-size:12px;padding:7px 10px;letter-spacing:.08em}
 #foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--ink2);flex-wrap:wrap}
@@ -108,7 +110,7 @@ button:disabled{opacity:.4;cursor:default}
 @media (max-height:800px){ #foot .kb{display:none} #quest .df{display:none} }
 @media (max-height:640px){ header h1{font-size:20px} #quest .w{font-size:21px} }
 kbd{font-family:ui-monospace,monospace;font-size:10px;border:1px solid var(--rule);border-radius:2px;padding:1px 4px;background:var(--paper2)}
-#veil{position:absolute;inset:0;background:color-mix(in srgb,var(--paper) 93%,transparent);backdrop-filter:blur(2px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px;text-align:center;overflow-y:auto}
+#veil{position:absolute;inset:0;background:color-mix(in srgb,var(--paper) 95%,transparent);backdrop-filter:blur(2px);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:11px;padding:16px 16px 26px;text-align:center;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 #veil.off{display:none}
 #veil h2{font-family:var(--brush);font-weight:400;font-size:clamp(26px,8vw,38px);margin:0;letter-spacing:.08em}
 #veil p{margin:0;font-size:13px;line-height:1.7;color:var(--ink2);max-width:34em}
@@ -169,13 +171,12 @@ kbd{font-family:ui-monospace,monospace;font-size:10px;border:1px solid var(--rul
 <div class="bar"><span class="lab">字妖</span><div class="track"><div class="fill" id="ffF" style="width:100%"></div></div><span class="num" id="ffN">—</span></div>
 <div class="bar"><span class="lab">我</span><div class="track"><div class="fill" id="hpf" style="width:100%"></div></div><span class="num" id="hpN">—</span></div>
 
+<div id="tray"></div>
 <div id="quest" class="off"></div>
 <div id="stage">
   <canvas id="cv"></canvas>
   <div id="veil"></div>
 </div>
-
-<div id="tray"></div>
 <div id="pads">
   <button class="primary" id="bCast">落　笔</button>
   <button id="bWipe">拂　去</button>
@@ -475,8 +476,8 @@ const cv = document.getElementById("cv");
 const ctx = cv.getContext("2d");
 let W=360, H=560, DPR=1, HSC=1;
 const TOPH = 118;      /* 字妖区 */
-const BOTH = 96;       /* 砚台区 */
-const HREF = 620 - 118 - 96;   /* 调平衡时的基准落差，用来把下落速度归一化 */
+const BOTH = 112;      /* 砚台区 + 底部专属防遮挡滑动轨 */
+const HREF = 620 - 118 - 112;   /* 调平衡时的基准落差，用来把下落速度归一化 */
 function fit(){
   const st = document.getElementById("stage");
   const wrap = document.getElementById("wrap");
@@ -1241,6 +1242,24 @@ function draw(){
       ctx.fillText(smeared ? "✱" : p, sx+sw/2, by-sw/2-5);
     }
   }
+  /* 底部防遮挡手指滑动轨：手指放这里左右滑，完全不挡砚台与偏旁 */
+  const railY = by + 34, railH = Math.max(28, H - railY - 8);
+  ctx.save();
+  ctx.fillStyle = CO.paper2; ctx.globalAlpha = .72;
+  rrect(10, railY, W - 20, railH, 6); ctx.fill();
+  ctx.strokeStyle = CO.rule; ctx.globalAlpha = .9; ctx.lineWidth = 1;
+  rrect(10, railY, W - 20, railH, 6); ctx.stroke();
+  /* 滑块指示条跟着砚台位置同步移动 */
+  const knobW = Math.min(72, G.pw * .72);
+  const knobX = Math.max(14, Math.min(W - 14 - knobW, G.px - knobW / 2));
+  ctx.fillStyle = CO.ink; ctx.globalAlpha = .22;
+  rrect(knobX, railY + railH - 6, knobW, 3, 2); ctx.fill();
+  ctx.fillStyle = CO.ink2; ctx.globalAlpha = .62;
+  ctx.font = '400 11px ' + FONT_S;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(tr("← 在此左右滑动移砚（不挡字） →"), W / 2, railY + railH / 2 - 1);
+  ctx.restore();
+
   /* 可成字光环 */
   if(pv && (G.L.hT || G.reveal>0)){
     ctx.globalAlpha = .5+Math.sin(G.t*7)*.3;
@@ -1249,14 +1268,20 @@ function draw(){
     ctx.globalAlpha = 1;
   }
   if(pv && (G.L.hC || G.reveal>0)){
-    ctx.font='900 '+(G.whole?19:27)+'px '+FONT_S;
+    const pxSafe = Math.max(58, Math.min(W - 58, G.px));
+    ctx.fillStyle = CO.paper; ctx.globalAlpha = .92;
+    rrect(pxSafe - 46, by - 92, 92, 42, 6); ctx.fill();
+    ctx.strokeStyle = CO.ok; ctx.lineWidth = 1.6;
+    rrect(pxSafe - 46, by - 92, 92, 42, 6); ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.font='900 '+(G.whole?19:26)+'px '+FONT_S;
     ctx.textAlign="center"; ctx.textBaseline="bottom";
     ctx.fillStyle = CO.ok;
-    ctx.fillText(pv.c, G.px, by-50);
-    ctx.font='400 9px "Noto Serif SC","Songti SC",SimSun,serif';
+    ctx.fillText(pv.c, pxSafe, by-62);
+    ctx.font='400 9.5px '+FONT_S;
     ctx.fillStyle = elc(pv.el);
     const pyv = G.whole ? "" : (PYMAP[pv.c] || "");
-    ctx.fillText(pv.el+"·"+SKILL[pv.el].n+(pyv?"  "+pyv:""), G.px, by-38);
+    ctx.fillText(tr(pv.el+"·"+SKILL[pv.el].n)+(pyv?" "+pyv:""), pxSafe, by-52);
   }
   ctx.restore();
 
@@ -1524,6 +1549,9 @@ function paint(){
   if(!G) return;
   const el = document.getElementById("tray");
   const bp = bestPick(); const pv = bp && bp.m;
+  const canHint = !!(pv && (G.L.hT || G.reveal>0));
+  const showChar = !!(pv && (G.L.hC || G.reveal>0));
+  el.classList.toggle("ready", canHint);
   let h = "<b>"+tr(G.whole?"砚中·整字":"砚中")+"</b>";
   for(let i=0;i<G.traySize;i++){
     const p = G.tray[i];
@@ -1532,18 +1560,25 @@ function paint(){
     h += p ? '<span class="chip'+(hit?' pick':(rr2?' rare':''))+'">'+p+"</span>"
            : '<span class="chip empty">空</span>';
   }
-  if(pv && (G.L.hC || G.reveal>0)){
+  if(showChar){
     h += '<span class="pv">'+pv.c+"</span>";
     if(PYMAP[pv.c]) h += '<span class="pyk">'+PYMAP[pv.c]+"</span>";
     const pw = pairWith(pv.c);
     if(pw) h += '<span class="pyk" style="color:var(--gold)">'+tr('连词 ')+pw+'</span>';
     h += '<span class="pv no" style="margin-left:2px">'+tr(pv.el+"·"+SKILL[pv.el].n+"："+SKILL[pv.el].d)+'</span>';
-  }else if(pv && G.L.hT){
+  }else if(canHint){
     h += '<span class="pv">'+tr('可成字')+'</span>';
   }else if(G.tray.length){
     h += '<span class="pv no">—</span>';
   }
   el.innerHTML = h;
+  const bc = document.getElementById("bCast");
+  if(bc){
+    bc.classList.toggle("ready", canHint);
+    if(showChar) bc.textContent = (SCRIPT === "t" ? "落筆 · " : "落笔 · ") + pv.c;
+    else if(canHint) bc.textContent = SCRIPT === "t" ? "落筆 · 成字" : "落笔 · 成字";
+    else bc.textContent = SCRIPT === "t" ? "落　筆" : "落　笔";
+  }
 }
 
 function quest(){
@@ -1680,19 +1715,20 @@ function pinLink(){
   return '<a href="./pin/index.html" id="tPin">'+tr("仓颉")+'</a>';
 }
 function title(){
-  if(raf) { /* keep looping for idle draw */ }
+  if(G){ G.started = 0; G.drag = null; }
   veil.classList.remove("off");
   veil.innerHTML = tr(
     '<h2>接字斩妖</h2>'+
-    '<p>字妖在上头把偏旁一个个掷下来。拖动或按方向键移砚去接，砚里攒满三格以内，'+
-    '按<b>落笔</b>拼成一个真字——字就化成兵器打回去。<br>'+
-    '漏掉偏旁要掉血<b>并且断连击</b>，<b>拼出讹字</b>掉八滴，被黑乎乎的<b>煞弹</b>砸中掉十二滴（那个要躲，不要接）。<br>血只靠「木」旁的字回。<br>'+
-    '偏旁决定招式：氵成波、火成焰、钅成刃破护体、忄成魂剥护体。字妖有五行护体，相克打出一点六倍。</p>'+
     '<div id="modes">'+
       '<span class="md'+(MODE==="char"?" on":"")+'" data-m="char">单字</span>'+
       '<span class="md'+(MODE==="word"?" on":"")+'" data-m="word">词语</span>'+
       '<span class="md'+(MODE==="idiom"?" on":"")+'" data-m="idiom">成语填空</span>'+
+      '<a class="md" href="./pin/index.html" id="tPinMode" style="text-decoration:none;color:var(--red);border-color:var(--red)">仓颉消消乐 →</a>'+
     '</div>'+
+    '<p>字妖在上头把偏旁一个个掷下来。拖动或按方向键移砚去接，砚里攒满三格以内，'+
+    '按<b>落笔</b>拼成一个真字——字就化成兵器打回去。<br>'+
+    '漏掉偏旁要掉血<b>并且断连击</b>，<b>拼出讹字</b>掉八滴，被黑乎乎的<b>煞弹</b>砸中掉十二滴（那个要躲，不要接）。<br>血只靠「木」旁的字回。<br>'+
+    '偏旁决定招式：氵成波、火成焰、钅成刃破护体、忄成魂剥护体。字妖有五行护体，相克打出一点六倍。</p>'+
     '<p style="font-size:11px;opacity:.8;margin-top:-4px">'+
       (MODE==="idiom"
         ? '掉下来的是整字。限时接齐四个字凑成一句成语，顺序随便。砚台五格，容得下一个杂字。'
@@ -1712,7 +1748,8 @@ function title(){
     '<div class="prog">字卷 <b>'+collected()+' / '+UNIQ_CHARS.length+'</b>'+
       '　部件 <b>'+Object.keys(COMP).length+'</b>'+
       (SAVE.plays?'　对局 <b>'+SAVE.plays+'</b>':'')+
-      '　<a href="#" id="tCodex">翻字卷</a></div>'+
+      '　<a href="#" id="tCodex">翻字卷</a>'+
+      '　<a href="./pin/index.html" id="tPinTop">仓颉消消乐 →</a></div>'+
     '<p style="font-size:11.5px;opacity:.85;margin-top:-4px">'+
       '不想打架？试试 '+pinLink()+'——一盘活字，划一下换位置，两枚偏旁拼成真字就消。'+
       '顺序得对：横着左为先，竖着上为先。</p>'
@@ -1734,7 +1771,7 @@ function title(){
   });
   document.getElementById("bDaily").onclick = ()=>{ MODE = "char"; start(2, dailySetIndex(), true); };
   document.getElementById("tCodex").onclick = e=>{ e.preventDefault(); codex(); };
-  Array.prototype.forEach.call(veil.querySelectorAll(".md"), el=>{
+  Array.prototype.forEach.call(veil.querySelectorAll(".md[data-m]"), el=>{
     el.onclick = ()=>{ MODE = el.getAttribute("data-m"); title(); };
   });
 }
@@ -1743,6 +1780,7 @@ const ELNAME = {水:"水",火:"火",木:"木",金:"金",土:"土",心:"心",言:
 const ELORDER = ["水","火","木","金","土","心","言","视","锐","行","无"];
 let cxFilter = "all", cxSel = null;
 function codex(){
+  if(G){ G.started = 0; G.drag = null; }
   veil.classList.remove("off");
   const groups = {};
   UNIQ_CHARS.forEach(o=>{ (groups[o.el] = groups[o.el]||[]).push(o); });
@@ -1886,21 +1924,32 @@ addEventListener("keyup", e=>{
   if(k==="arrowright"||k==="d") keys.r=0;
   if(G) G.dir = (keys.r?1:0)-(keys.l?1:0);
 });
-let pid=null, downX=0, downT=0, moved=0;
+let pid=null, downX=0, lastTouchX=0, touchMode=false, downT=0, moved=0;
 const stage = document.getElementById("stage");
 function px(e){ const r = cv.getBoundingClientRect(); return (e.clientX-r.left)*(W/r.width); }
 stage.addEventListener("pointerdown", e=>{
+  if(e.target !== cv || !veil.classList.contains("off")) return;
   if(!G||!G.started||G.over) return;
   if(G.paused){ G.paused=0; last=performance.now(); return; }
   pid = e.pointerId; stage.setPointerCapture(pid);
-  downX = px(e); downT = performance.now(); moved = 0;
-  G.drag = downX; G.dir = 0;
+  downX = px(e); lastTouchX = downX; downT = performance.now(); moved = 0;
+  touchMode = (e.pointerType === "touch");
+  /* 触屏使用相对滑动：手指可以放在底部滑道或任意空位，绝不遮挡砚台与偏旁；键鼠保留直达 */
+  if(touchMode){ G.drag = null; } else { G.drag = downX; }
+  G.dir = 0;
 });
 stage.addEventListener("pointermove", e=>{
   if(pid!==e.pointerId||!G) return;
   const x = px(e);
-  if(Math.abs(x-downX)>8) moved = 1;
-  G.drag = x;
+  if(Math.abs(x-downX)>6) moved = 1;
+  if(touchMode){
+    const dx = (x - lastTouchX) * 1.15;
+    lastTouchX = x;
+    const half = G.pw/2;
+    G.px = Math.max(half, Math.min(W - half, G.px + dx));
+  }else{
+    G.drag = x;
+  }
 });
 stage.addEventListener("pointerup", e=>{
   if(pid!==e.pointerId) return;

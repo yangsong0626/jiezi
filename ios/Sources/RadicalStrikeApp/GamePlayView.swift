@@ -72,10 +72,10 @@ struct GamePlayView: View {
             VStack(spacing: 10) {
                 topBar
                 hpBars
+                trayStrip
                 SpriteView(scene: model.scene, preferredFramesPerSecond: 120)
                     .clipShape(RoundedRectangle(cornerRadius: 6))
                     .overlay(RoundedRectangle(cornerRadius: 6).stroke(InkTheme.rule, lineWidth: 1))
-                trayStrip
                 actionPads
             }
             .padding(.horizontal, 16)
@@ -172,13 +172,18 @@ struct GamePlayView: View {
     }
 
     private var actionPads: some View {
-        HStack(spacing: 12) {
+        let canCast = model.preview != nil
+        let castLabel: String = {
+            guard let pv = model.preview else { return "落　笔" }
+            return model.session.level.showPreviewChar ? "落笔 · \(pv.char)" : "落笔 · 成字"
+        }()
+        return HStack(spacing: 12) {
             Button(action: { model.scene.triggerCast() }) {
-                Text("落　笔")
+                Text(castLabel)
                     .font(InkTheme.serifFont(size: 17, weight: .semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
-                    .background(InkTheme.ink)
+                    .background(canCast ? InkTheme.jade : InkTheme.ink)
                     .foregroundStyle(InkTheme.paper)
                     .clipShape(RoundedRectangle(cornerRadius: 6))
             }
@@ -205,7 +210,7 @@ struct GamePlayView: View {
             durationSeconds: Int(model.session.elapsed.rounded()),
             streak: store.save.dailyStreak,
             codexCollected: store.save.seenCounts.count,
-            codexTotal: model.lexicon.characters.count
+            codexTotal: model.lexicon.uniqueCharacters.count
         )
         return VStack(spacing: 16) {
             Text(model.session.didWin ? "字妖散了" : "墨尽人亡")

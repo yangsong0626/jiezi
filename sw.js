@@ -2,8 +2,8 @@
    同源：network-first —— 在线永远拿最新的，断网才回落到缓存。
    反过来（cache-first）会让玩家卡在旧版本上，73 KB 不值得为那点速度冒这个险。
    Google Fonts：cache-first，字体文件不会变，而且它慢。 */
-const C = "jiezi-v12";
-const CORE = ["./", "./index.html", "./hant-data.js", "./manifest.webmanifest",
+const C = "jiezi-v13";
+const CORE = ["./", "./index.html", "./hant-data.js", "./pin/index.html", "./manifest.webmanifest",
               "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 const FONTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
