@@ -5,6 +5,7 @@
 字妖浮在上头，把一个个偏旁往下掷。你在底下拖着砚台接，拼成一个真字，这个字就化成兵器打上去。
 
 **▶ 在线玩 / Play Now：** https://yangsong0626.github.io/jiezi/  
+**🀄 姊妹作（活字消消乐）：** [仓颉 · Cangjie](https://yangsong0626.github.io/cangjie/)（独立仓库：[yangsong0626/cangjie](https://github.com/yangsong0626/cangjie)）  
 **🔒 隐私政策 / Privacy Policy：** https://yangsong0626.github.io/jiezi/privacy.html  
 （装到手机桌面：iOS Safari 用「分享 → 添加到主屏幕」，安卓 Chrome 会自动弹出安装提示；零追踪、离线可玩）
 
