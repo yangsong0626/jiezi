@@ -1100,12 +1100,13 @@ function draw(){
     ctx.setLineDash([]); ctx.globalAlpha=1;
     ctx.font='600 17px '+FONT_S; ctx.fillStyle=c;
     ctx.textAlign="center"; ctx.textBaseline="middle";
-    ctx.fillText(shEl, 0, -52);
+    /* 标签放在环的右侧：放在顶上会被画布上沿切掉一半，还压在墨团上 */
+    ctx.fillText(shEl, 86, -14);
     ctx.font='400 9px "Noto Serif SC","Songti SC",SimSun,serif'; ctx.globalAlpha=.7;
-    ctx.fillText("护体", 0, -40); ctx.globalAlpha=1;
+    ctx.fillText("护体", 86, 4); ctx.globalAlpha=1;
   }else{
     ctx.font='400 10px "Noto Serif SC","Songti SC",SimSun,serif'; ctx.fillStyle=CO.red;
-    ctx.textAlign="center"; ctx.fillText("护体已破", 0, -48);
+    ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText("护体已破", 92, -6);
   }
   ctx.restore();
   /* 字妖血条弧 */
