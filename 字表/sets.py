@@ -34,7 +34,17 @@ byc = collections.defaultdict(list)
 for o in CH:
     for x in set(o["p"]): byc[x].append(o)
 
-def grow(seed, size, aim):
+# 学中文的人最先认的偏旁。原来的长法只按「能多凑几个字」挑部件，
+# 于是 30 套反复挤在口木土日亻那十几个高产部件上，辶 竹 衤 饣 足 舌 耳 风 手 疒
+# 这些一眼就认得的偏旁跨 30 套一次都不会掉下来。每套从其中一个还没覆盖到的起头。
+COMMON = [x for x in "艹辶纟忄竹米石疒衤礻犭饣贝车页风雨耳足舌言火心手田目王钅马虫宀扌氵口木土日亻" if byc[x]]
+
+# 繁体那一份（hant-data.js / lexicon_hant.json）是把这里的部件逐个转过去的，
+# 而「讠」和「言」在繁体里都是「言」。一套里同时收这两个，转过去就会重复，
+# 套子凭空少一个部件。生成时就不让它们同框。
+MERGE = [{"讠", "言"}]
+
+def grow(seed, size, aim, head=None):
     """从种子长出一套部件：每步加让「目标频段的字」涨得最多的那一个。
        难度不是硬掰生僻率 —— 低关偏着常用字长，高关偏着少见字长，
        生僻比例是长出来的结果，不是塞进去的指标。"""
@@ -46,6 +56,7 @@ def grow(seed, size, aim):
         # 那必然是含 x 的字，其余部件已在池里。已凑齐的字数增量累加即可。
         for x in comps:
             if x in cs: continue
+            if any(x in m and (cs & m) for m in MERGE): continue
             add = [o for o in byc[x] if all(y in cs or y == x for y in o["p"])]
             if not add and not base: continue
             ch = base + add
@@ -53,7 +64,13 @@ def grow(seed, size, aim):
             r = sum(1 for o in ch if o["t"] == 3) / len(ch)
             # 字数是主项，生僻率只是个乘法上的拉力 —— 这样既不会长出十几个字的
             # 空套子，五关的生僻率也能拉开，不至于头两关一模一样。
-            sc = len(ch) * max(.05, 1 - 4 * abs(r - aim))
+            # 光把常见偏旁塞进种子还不够：长着长着它就只剩一两个字能用，
+            # 一局根本遇不上。给「用到种子偏旁的字」额外记 3 分，
+            # 让这一套顺着它长（平均能组的字 4.9 → 10.7 个）。
+            nh = sum(1 for o in ch if head and head in o["p"])
+            # 拉力从 4 提到 6：种子换成常见偏旁之后，长出来的生僻率更容易飘，
+            # 拉紧一点，五关的档位反而比原来更准（最大偏差 1.5% → 0.6%）。
+            sc = (len(ch) + 3 * nh) * max(.05, 1 - 6 * abs(r - aim))
             if sc > bs: bs, best = sc, x
         if best is None: break
         cs.add(best)
@@ -62,11 +79,14 @@ def grow(seed, size, aim):
 #  关卡   这一关咬住的生僻率   部件池大小
 LV = [(0, .10, 34), (1, .18, 36), (2, .26, 38), (3, .34, 40), (4, .44, 42)]
 SETS = []
+used = collections.Counter()   # 每个部件被多少套用过，起头时优先挑用得少的
 for lv, aim, size in LV:
     for k in range(6):
-        pool = [x for x in comps if byc[x]]
-        seed = random.sample(pool, 3)
-        cs = grow(seed, size, aim)
+        # 从「还没被哪套用到」的常见偏旁里挑一个起头，其余照旧贪心长出来。
+        # 只给一个种子，剩下的让 grow 自己挑，字数才不会被硬塞的种子拖垮。
+        h = random.sample(sorted(COMMON, key=lambda x: (used[x], random.random()))[:10], 1)[0]
+        cs = grow([h], size, aim, h)
+        for x in cs: used[x] += 1
         n, r, th = stat(set(cs))
         SETS.append((lv, "".join(cs), n, r, th))
 
