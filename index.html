@@ -151,6 +151,14 @@ kbd{font-family:ui-monospace,monospace;font-size:10px;border:1px solid var(--rul
 .cxcard .info{flex:1;font-size:12px;line-height:1.6;color:var(--ink2)}
 .cxcard .info b{color:var(--ink);font-size:13px}
 .daily-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:290px;padding:9px 12px;border:1.5px solid var(--red);background:color-mix(in srgb,var(--red) 8%,var(--paper));border-radius:3px;cursor:pointer;text-align:left;letter-spacing:0}
+#tut{position:absolute;left:12px;right:12px;top:128px;z-index:5;display:flex;align-items:center;gap:10px;
+     padding:10px 12px;background:var(--paper);border:1.5px solid var(--red);border-radius:6px;
+     box-shadow:0 6px 18px rgba(0,0,0,.18);font-size:15px;color:var(--ink);pointer-events:auto}
+#tut span{flex:1;line-height:1.45}
+#tut button{flex:none;min-height:36px;padding:0 10px;border:none;background:transparent;color:var(--ink2);font:inherit;font-size:13px;text-decoration:underline}
+.tutPulse{animation:tutP 1s ease-in-out infinite}
+@keyframes tutP{0%,100%{box-shadow:0 0 0 0 rgba(184,50,42,.55)}50%{box-shadow:0 0 0 8px rgba(184,50,42,0)}}
+@media (prefers-reduced-motion:reduce){ .tutPulse{animation:none;outline:3px solid var(--red)} }
 .daily-btn:hover{background:color-mix(in srgb,var(--red) 14%,var(--paper))}
 .daily-btn .dtag{font-family:var(--brush);font-size:19px;color:var(--red);line-height:1}
 .daily-btn .dsub{font-size:11px;color:var(--ink2)}
@@ -545,7 +553,7 @@ function newGame(li, setIdx, isDaily){
     mode:MODE, whole: MODE!=="char",
     charSet: MODE==="char" ? new Set(st.chars.map(o=>o.c)) : new Set(WPOOL),
     prev:"", recent:[], words:[], idioms:[], quest:null, questDone:0, questT:0, bigw:null,
-    shake:0, flash:0, flashC:"", catchY:H-BOTH, wipeCd:0,
+    shake:0, flash:0, flashC:"", catchY:H-BOTH, wipeCd:0, log:[], tut:null,
   };
   G.pw = padW();
   nextQuest(); paint(); hud(); quest();
@@ -740,6 +748,7 @@ function cast(){
   const m = pick && pick.m;
   if(!m){
     G.wrongs++; G.combo = 0; G.prev = ""; G.recent = [];
+    G.log.push("w");
     AU.wrong();
     hurt(G.whole?6:8, G.whole?"不成词":"讹字");
     const bad = G.tray.join("");
@@ -751,6 +760,8 @@ function cast(){
   G.combo++; G.best = Math.max(G.best,G.combo);
   if(pick.whole){ m.p.forEach(c=>{ const o = CHARS.find(x=>x.c===c); if(o) G.made.push(o); }); }
   else G.made.push(m);
+  G.log.push(m.t===3 || (pick.whole && m.s>=13) ? "r" : "c");
+  if(G.tut) tutCast(m);
   const wx = WX[m.el];
   const sw = G.noShield>0 ? "" : WX[G.shield];
   let mult = 1, tagE = "";
@@ -863,6 +874,7 @@ function wipe(){
   paint();
 }
 function hurt(n,why){
+  if(G && G.tut) return;          /* 教学局不掉血 */
   if(G.over) return;
   G.hp -= n;
   G.flash = .22; G.flashC = CO.red;
@@ -947,13 +959,16 @@ function step(dt){
   G.px = Math.max(half+4, Math.min(W-half-4, G.px));
 
   /* 生成 */
-  G.spawnT -= dt;
-  if(G.spawnT<=0){ spawnTile(); G.spawnT = G.L.rate * (.72+Math.random()*.6); }
-  G.itemT -= dt;
-  if(G.itemT<=0){ spawnItem(); G.itemT = 7.5 + Math.random()*6; }
+  if(G.tut) tutTick(dt);
+  else {
+    G.spawnT -= dt;
+    if(G.spawnT<=0){ spawnTile(); G.spawnT = G.L.rate * (.72+Math.random()*.6); }
+    G.itemT -= dt;
+    if(G.itemT<=0){ spawnItem(); G.itemT = 7.5 + Math.random()*6; }
+  }
   if(G.slow>0) G.slow -= dt;
   if(G.smearT>0){ G.smearT -= dt; if(G.smearT<=0) G.smear = -1; }
-  G.shaT -= dt;
+  G.shaT -= G.tut ? 0 : dt;
   if(G.shaT<=0){ spawnSha(); G.shaT = (3.1/(G.L.sha*(G.whole?1.1:1))) * (.7+Math.random()*.7); }
 
   /* 部件下落 */
@@ -1200,6 +1215,7 @@ function draw(){
 
   /* 合字 */
   for(const mg of G.merges) drawMerge(mg);
+  if(G.tut) drawTut();
 
   /* 粒子 */
   for(const p of G.parts){
@@ -1608,7 +1624,7 @@ function quest(){
 
 /* ---------- 13.5 存档：字卷收集 + 各档最佳 ---------- */
 const SKEY = "jiezi.save.v1";
-let SAVE = {seen:{}, best:{}, plays:0, daily:{last:"", streak:0}};
+let SAVE = {seen:{}, best:{}, plays:0, daily:{last:"", streak:0}, tut:0, first:""};
 let THEME = "auto";
 function applyTheme(){
   const root = document.documentElement;
@@ -1665,6 +1681,8 @@ function loadSave(){
         SAVE.best  = (o.best  && typeof o.best==="object")  ? o.best  : {};
         SAVE.plays = typeof o.plays==="number" ? o.plays : 0;
         SAVE.daily = (o.daily && typeof o.daily==="object") ? o.daily : {last:"", streak:0};
+        SAVE.tut   = o.tut ? 1 : 0;
+        SAVE.first = typeof o.first==="string" ? o.first : "";
         if(o.opt && typeof o.opt==="object"){
           AU.on = o.opt.s !== 0;
           TTS.mode = (o.opt.t===0||o.opt.t===1||o.opt.t===2) ? o.opt.t : 2;
@@ -1838,6 +1856,7 @@ function codex(){
 }
 function start(i, setIdx, isDaily){
   newGame(i, setIdx, isDaily);
+  track("game_start", {lv:i, daily: isDaily?1:0, mode:MODE});
   veil.classList.add("off");
   G.started = 1;
   last = performance.now();
@@ -1846,6 +1865,9 @@ function finish(win){
   G.over = 1; G.win = win;
   TTS.stop(); if(win) AU.winS(); else AU.loseS();
   const fresh = recordRun();
+  track("game_end", {lv:G.li, daily:G.daily?1:0, mode:G.mode, win:win?1:0, sec:Math.round(G.t),
+                     made:G.made.length, wrongs:G.wrongs, misses:G.misses, fresh});
+  if(G.daily && win) track("daily_done", {streak:SAVE.daily.streak});
   const uniq = {};
   G.made.forEach(m=>{ uniq[m.c] = (uniq[m.c]||0)+1; });
   const list = Object.keys(uniq).map(c=>{
@@ -1879,30 +1901,209 @@ function finish(win){
          :'<p>'+tr('一个字也没拼成。')+'</p>')+
     '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">'+
       '<button class="primary mini" id="vAgain">'+tr(G.daily ? '再试今日文试' : '再来一局 '+G.L.n)+'</button>'+
-      '<button class="mini" id="vShare">'+tr('复制战报')+'</button>'+
+      '<button class="mini'+(G.daily?' primary':'')+'" id="vShare">'+tr(G.daily ? '晒结果' : '复制战报')+'</button>'+
       (!G.daily && win && G.li<LEVELS.length-1 ? '<button class="mini" id="vUp">'+tr('升一档 '+LEVELS[G.li+1].n)+'</button>' : '')+
       '<button class="mini" id="vMenu">'+tr('换难度')+'</button>'+
       '<button class="mini" id="vCx">字卷</button>'+
     '</div>';
   document.getElementById("vAgain").onclick = ()=>G.daily ? start(2, dailySetIndex(), true) : start(G.li);
   document.getElementById("vShare").onclick = ()=>{
+    if(G.daily) return doShare();
     const rares = Array.from(new Set(G.made.filter(m=>m.t===3).map(m=>m.c))).slice(0,5);
     const txt = [
-      tr("【接字斩妖" + (G.daily ? " · 今日文试 " + todayKey() : " · " + G.L.n) + "】"),
+      tr("【接字斩妖 · " + G.L.n + "】"),
       tr((win ? "✓ 斩妖成功" : "✗ 墨尽人亡") + " · 成字 " + G.made.length + " · 生僻 " + rare + " · 连击 " + G.best + " · " + G.t.toFixed(0) + "s"),
       rares.length ? tr("生僻兵器：") + rares.join(" ") : "",
-      tr("字卷收集：") + collected() + " / " + UNIQ_CHARS.length + (SAVE.daily&&SAVE.daily.streak ? tr(" · 连破 ") + SAVE.daily.streak + " 日" : ""),
+      tr("字卷收集：") + collected() + " / " + UNIQ_CHARS.length,
       "https://yangsong0626.github.io/jiezi/"
     ].filter(Boolean).join("\n");
     const btn = document.getElementById("vShare");
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(()=>{ btn.textContent = tr("已复制 ✓"); setTimeout(()=>btn.textContent=tr("复制战报"), 1800); }).catch(()=>{});
+      navigator.clipboard.writeText(txt).then(()=>{ track("share",{kind:"text",via:"copy"}); btn.textContent = tr("已复制 ✓"); setTimeout(()=>btn.textContent=tr("复制战报"), 1800); }).catch(()=>{});
     }
   };
   const up = document.getElementById("vUp"); if(up) up.onclick = ()=>start(G.li+1);
   document.getElementById("vMenu").onclick = title;
   document.getElementById("vCx").onclick = codex;
   hud();
+}
+
+/* ---------- 16. 新手教学：第一次打开，30 秒内拼出第一个字 ----------
+   不进菜单，直接开一局蒙学。只掉「氵」「可」两块，接住 → 落笔 → 合字打妖。
+   教学局里字妖不打人、不掉煞弹、不掉道具；漏了就再掉一次。 */
+const TUT = [
+  {need:"氵", say:"左右拖动砚台，接住「氵」"},
+  {need:"可", say:"再接住「可」"},
+  {need:null, say:"点「落笔」，把它们拼成一个字", cast:1},
+  {need:null, say:"成！「河」化成水浪，打中字妖了"},
+  {need:null, say:"接下来自己来。能拼成字的部件会发亮，砚台满了就「拂去」"},
+];
+function startTutorial(){
+  MODE = "char";
+  start(0);
+  G.tut = {step:0, t:0, wait:.8, t0:performance.now()};
+  G.foeHp = G.foeMaxHp;
+  tutSay();
+  track("tut_step", {step:0});
+}
+function tutSay(){
+  let b = document.getElementById("tut");
+  if(!G.tut){ if(b) b.remove(); document.getElementById("bCast").classList.remove("tutPulse"); return; }
+  if(!b){
+    b = document.createElement("div"); b.id = "tut";
+    b.innerHTML = '<span></span><button type="button" id="tutSkip">跳过</button>';
+    document.getElementById("stage").appendChild(b);
+    b.querySelector("#tutSkip").onclick = ()=>tutEnd(true);
+  }
+  b.querySelector("span").textContent = tr(TUT[G.tut.step].say);
+  document.getElementById("bCast").classList.toggle("tutPulse", !!TUT[G.tut.step].cast);
+}
+function tutNext(){
+  G.tut.step++; G.tut.wait = .5; G.tut.t = 0;
+  track("tut_step", {step:G.tut.step});
+  tutSay();
+}
+function tutTick(dt){
+  const T = G.tut, cur = TUT[T.step];
+  T.t += dt;
+  if(T.wait > 0){ T.wait -= dt; return; }
+  if(cur.need){
+    if(G.tray.indexOf(cur.need) >= 0){ tutNext(); return; }
+    /* 场上没有它（还没掉、或者漏掉了）就再掉一块：第一块正对砚台，第二块放偏一点让人挪一下 */
+    if(!G.tiles.some(t=>t.p===cur.need)){
+      const x = T.step===0 ? G.px : (G.px < W/2 ? W*.74 : W*.26);
+      G.tiles.push({x, y:TOPH-10, vy:70*HSC, vx:0, p:cur.need, rare:false, whole:0,
+                    rot:0, spin:0, r:19, tut:1});
+    }
+  } else if(T.step === 2 && !(G.tray.indexOf("氵")>=0 && G.tray.indexOf("可")>=0)){
+    G.tray = []; paint(); T.step = 0; T.wait = .3; tutSay();   /* 拂掉了就从头接 */
+  } else if(T.step === 3 && T.t > 1.6) tutNext();
+  else if(T.step === 4 && T.t > 3.2) tutEnd(false);
+}
+function tutCast(m){
+  if(G.tut && G.tut.step === 2){ tutNext(); }
+}
+function tutEnd(skipped){
+  const sec = Math.round((performance.now() - G.tut.t0)/1000);
+  track(skipped ? "tut_skip" : "tut_done", {sec, step:G.tut.step});
+  G.tut = null; SAVE.tut = 1; saveNow(); tutSay();
+  G.spawnT = .4; G.shaT = 4;
+}
+function drawTut(){
+  /* 给要接的那块画一个呼吸的朱砂圈 */
+  const k = .5 + .5*Math.sin(performance.now()/180);
+  for(const t of G.tiles){
+    if(!t.tut) continue;
+    ctx.save(); ctx.globalAlpha = .35 + .4*k; ctx.strokeStyle = CO.red; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(t.x, t.y, 30 + 5*k, 0, Math.PI*2); ctx.stroke(); ctx.restore();
+  }
+}
+
+/* ---------- 17. 埋点 ----------
+   只记匿名的游戏事件（开局、结局、教学走到哪、有没有分享），不记名字、不记位置。
+   AN.key 填上 PostHog 的项目 key 才会往外发；空着的时候只存在本机最近 200 条，
+   网址加 ?an=debug 会在控制台打印出来，方便核对。玩家开了「请勿追踪」就一条都不发。 */
+const AN = { key:"", host:"https://us.i.posthog.com", app:"jiezi" };
+const AN_DEBUG = /[?&]an=debug/.test(location.search);
+function anonId(){
+  try{
+    let id = localStorage.getItem("jiezi.anon");
+    if(!id){ id = "a" + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("jiezi.anon", id); }
+    return id;
+  }catch(e){ return "anon"; }
+}
+function track(ev, props){
+  try{
+    const p = Object.assign({app:AN.app, script:SCRIPT, standalone: matchMedia("(display-mode: standalone)").matches ? 1 : 0}, props||{});
+    const rec = {event:ev, properties:p, timestamp:new Date().toISOString()};
+    if(AN_DEBUG) console.log("[track]", ev, p);
+    try{
+      const log = JSON.parse(localStorage.getItem("jiezi.an.log") || "[]");
+      log.push(rec); localStorage.setItem("jiezi.an.log", JSON.stringify(log.slice(-200)));
+    }catch(e){}
+    if(!AN.key || navigator.doNotTrack === "1" || window.doNotTrack === "1") return;
+    fetch(AN.host + "/i/v0/e/", {method:"POST", keepalive:true, headers:{"Content-Type":"application/json"},
+      body: JSON.stringify(Object.assign({api_key:AN.key, distinct_id:anonId()}, rec))}).catch(()=>{});
+  }catch(e){}
+}
+function dayN(){
+  if(!SAVE.first) return 0;
+  return Math.round((new Date(todayKey()) - new Date(SAVE.first)) / 864e5);
+}
+
+/* ---------- 18. 今日文试结果卡 ----------
+   像 Wordle 那样：不剧透答案，只给一格格印章 —— 朱 = 成字，金 = 生僻字，墨 = 讹字。 */
+function shareGrid(){
+  const map = {c:"🟥", r:"🟨", w:"⬛"};
+  const cells = G.log.slice(0, 30).map(k=>map[k]);
+  const rows = [];
+  for(let i=0;i<cells.length;i+=10) rows.push(cells.slice(i,i+10).join(""));
+  return rows.join("\n");
+}
+function shareText(){
+  const t = Math.round(G.t), mm = Math.floor(t/60), ss = String(t%60).padStart(2,"0");
+  return [
+    tr("接字斩妖 · 今日文试 ") + todayKey(),
+    (G.win ? tr("✓ 斩妖 ") : tr("✗ 墨尽 ")) + mm + ":" + ss + (SAVE.daily && SAVE.daily.streak ? tr(" · 连破 ") + SAVE.daily.streak + tr(" 日") : ""),
+    shareGrid(),
+    "https://yangsong0626.github.io/jiezi/"
+  ].filter(Boolean).join("\n");
+}
+function shareCard(){
+  /* 1080×1350 竖图，小红书 4:5 */
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
+  const x = c.getContext("2d");
+  const paper = "#efe6d4", ink = "#1c1a17", zhu = "#b8322a", gold = "#8a6d2f", ink2 = "#4f4840";
+  const serif = '"Noto Serif SC","Songti SC",SimSun,serif', brush = '"Ma Shan Zheng",' + serif;
+  x.fillStyle = paper; x.fillRect(0,0,1080,1350);
+  x.strokeStyle = "rgba(184,50,42,.35)"; x.lineWidth = 3; x.strokeRect(48,48,984,1254);
+  x.fillStyle = ink; x.textAlign = "center"; x.textBaseline = "alphabetic";
+  x.font = "120px " + brush; x.fillText(tr("今日文试"), 540, 230);
+  x.font = "700 40px " + serif; x.fillStyle = ink2; x.fillText(todayKey() + tr(" · 接字斩妖"), 540, 300);
+  /* 印章格子 */
+  const log = G.log.slice(0, 30), cols = 6, sz = 112, gap = 18;
+  const rowsN = Math.max(1, Math.ceil(log.length/cols));
+  /* 格子少的时候整块往下挪，别让下半张空着 */
+  const gw = cols*sz + (cols-1)*gap, gx = (1080-gw)/2, gy = 360 + Math.max(0, 3 - rowsN) * 70;
+  log.forEach((k,i)=>{
+    const cx = gx + (i%cols)*(sz+gap), cy = gy + Math.floor(i/cols)*(sz+gap);
+    x.fillStyle = k==="w" ? ink : k==="r" ? gold : zhu;
+    x.beginPath(); x.roundRect ? x.roundRect(cx,cy,sz,sz,10) : x.rect(cx,cy,sz,sz); x.fill();
+    x.fillStyle = paper; x.font = "64px " + brush; x.textBaseline = "middle";
+    x.fillText(k==="w" ? tr("讹") : k==="r" ? tr("僻") : tr("成"), cx+sz/2, cy+sz/2+4);
+  });
+  if(!log.length){ x.fillStyle = ink2; x.font = "700 44px " + serif; x.textBaseline = "middle"; x.fillText(tr("一个字也没拼成"), 540, gy+60); }
+  const by = gy + rowsN*(sz+gap) + 60;
+  x.textBaseline = "alphabetic"; x.fillStyle = G.win ? zhu : ink;
+  x.font = "96px " + brush; x.fillText(tr(G.win ? "字妖散了" : "墨尽人亡"), 540, Math.min(1080, by + 70));
+  const t = Math.round(G.t);
+  x.fillStyle = ink; x.font = "700 46px " + serif;
+  x.fillText(tr("用时 ") + Math.floor(t/60) + ":" + String(t%60).padStart(2,"0") +
+             (SAVE.daily && SAVE.daily.streak ? tr("　连破 ") + SAVE.daily.streak + tr(" 日") : ""), 540, Math.min(1170, by + 160));
+  x.fillStyle = ink2; x.font = "500 34px " + serif;
+  x.fillText("yangsong0626.github.io/jiezi", 540, 1250);
+  return c;
+}
+async function doShare(){
+  const txt = shareText();
+  const btn = document.getElementById("vShare");
+  const done = (s)=>{ if(btn){ btn.textContent = tr(s); setTimeout(()=>btn.textContent = tr(G.daily ? "晒结果" : "复制战报"), 1800); } };
+  try{
+    if(G.daily){
+      const blob = await new Promise(r=>shareCard().toBlob(r, "image/png"));
+      const file = new File([blob], "jiezi-" + todayKey() + ".png", {type:"image/png"});
+      if(navigator.canShare && navigator.canShare({files:[file]})){
+        await navigator.share({files:[file], text:txt}); track("share", {kind:"card", via:"share"}); return done("已分享 ✓");
+      }
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+      track("share", {kind:"card", via:"download"});
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(txt); track("share", {kind:"text", via:"copy"});
+      return done(G.daily ? "图已存、字已复制 ✓" : "已复制 ✓");
+    }
+  }catch(e){ if(e && e.name === "AbortError") return; }
 }
 
 /* ---------- 15. 输入 ---------- */
@@ -1990,7 +2191,11 @@ let ro;
 function boot(){
   loadSave(); applyScript(false); readColors(); fit(); syncBtns();
   newGame(2); G.started = 0;
-  title();
+  const first = !SAVE.first;
+  if(first){ SAVE.first = todayKey(); saveNow(); }
+  track("app_open", {first: first?1:0, day_n: dayN(), plays: SAVE.plays, streak: (SAVE.daily&&SAVE.daily.streak)||0});
+  if(!SAVE.tut && SAVE.plays === 0 && !/[?&]notut/.test(location.search)) startTutorial();
+  else title();
   last = performance.now();
   if(!raf) raf = requestAnimationFrame(loop);
 }
