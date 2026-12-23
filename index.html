@@ -47,7 +47,7 @@
   --w:#79b1d6; --f:#e08a6e; --m:#8cc08a; --j:#cfc5ae; --t:#c9a471;
   --shadow:0 2px 0 rgba(0,0,0,.4);
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 html,body{margin:0;padding:0}
 body{
   background:var(--paper); color:var(--ink);
@@ -71,8 +71,8 @@ h1 em{font-style:normal;color:var(--red)}
 #stage{position:relative;width:100%;border:1px solid var(--rule);border-radius:3px;background:
   repeating-linear-gradient(0deg,transparent,transparent 31px,color-mix(in srgb,var(--rule) 30%,transparent) 31px,color-mix(in srgb,var(--rule) 30%,transparent) 32px),
   var(--paper2);
-  overflow:hidden;box-shadow:var(--shadow)}
-canvas{display:block;width:100%;height:auto;touch-action:none}
+  overflow:hidden;box-shadow:var(--shadow);touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;width:100%;height:auto;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #quest{border:1px solid var(--rule);border-radius:3px;background:var(--paper2);padding:7px 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #quest.off{display:none}
 #quest .lab{font-size:10px;color:var(--ink2);flex:none;writing-mode:horizontal-tb}
@@ -1948,9 +1948,17 @@ addEventListener("keyup", e=>{
 });
 let pid=null, downX=0, lastTouchX=0, touchMode=false, downT=0, moved=0;
 const stage = document.getElementById("stage");
+/* 禁止 iOS/iPadOS Safari 在画布上长按弹出系统放大镜、选字手柄与右键菜单 */
+function blockLoupe(e){ if(veil.classList.contains("off")) e.preventDefault(); }
+stage.addEventListener("touchstart", blockLoupe, {passive:false});
+stage.addEventListener("touchmove", blockLoupe, {passive:false});
+stage.addEventListener("contextmenu", e=>e.preventDefault());
+stage.addEventListener("selectstart", e=>e.preventDefault());
+document.addEventListener("gesturestart", e=>e.preventDefault());
 function px(e){ const r = cv.getBoundingClientRect(); return (e.clientX-r.left)*(W/r.width); }
 stage.addEventListener("pointerdown", e=>{
   if(e.target !== cv || !veil.classList.contains("off")) return;
+  e.preventDefault();
   if(!G||!G.started||G.over) return;
   if(G.paused){ G.paused=0; last=performance.now(); return; }
   pid = e.pointerId; stage.setPointerCapture(pid);

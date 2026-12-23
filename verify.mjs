@@ -17,6 +17,7 @@ for (const s of scripts) new Function(s);
 const mainScript = scripts.join('\n');
 assert.ok(/function\s+buildFullPool\s*\(/.test(mainScript), 'buildFullPool must exist');
 assert.ok(/function\s+pickWeighted\s*\(/.test(mainScript), 'pickWeighted must exist');
+assert.ok(html.includes('-webkit-touch-callout:none') && html.includes('blockLoupe'), 'iOS loupe prevention must be present');
 
 execFileSync(process.execPath, ['--check', path.join(root, 'hant-data.js')], { stdio: 'pipe' });
 
