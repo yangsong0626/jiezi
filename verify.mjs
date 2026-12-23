@@ -14,6 +14,10 @@ const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
 assert.ok(scripts.length >= 1, 'index.html must contain inline script');
 for (const s of scripts) new Function(s);
 
+const mainScript = scripts.join('\n');
+assert.ok(/function\s+buildFullPool\s*\(/.test(mainScript), 'buildFullPool must exist');
+assert.ok(/function\s+pickWeighted\s*\(/.test(mainScript), 'pickWeighted must exist');
+
 execFileSync(process.execPath, ['--check', path.join(root, 'hant-data.js')], { stdio: 'pipe' });
 
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');

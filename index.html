@@ -332,15 +332,13 @@ const SHA = ["厄","煞","噬","魘","祟","殃","凶","咒"];
 const FOEFACE = ["魑","魅","魍","魎","夔","饕","貔","螭","蜃","魈"];
 
 /* ---------- 5. 难度档 ---------- */
-/* 下面每档的 d 里写的生僻率是实测的 —— 把该档 6 套部件各自算出来的
-   SETS[i].rare 取平均：10 / 18 / 26 / 34 / 44%，套与套之间差不到一个
-   百分点。旧文案写「近一半」「六成」，是照着换表前的旧数据写的。 */
+/* 所有难度均开放全库汉字可拼，区别在于常用/生僻偏旁的出现概率、落速、保底率与提示。 */
 const LEVELS = [
- {n:"蒙学",d:"全是常用部件，落得慢，提示全开",         spd:.80, rate:1.05, hp:190, sha:.50, mercy:.78, drop:1, hC:1,hT:1,hF:1},
- {n:"童试",d:"部件多了些，还报给你拼出的是什么字",         spd:.95, rate:.90,  hp:280, sha:.85, mercy:.68, drop:1, hC:1,hT:1,hF:1},
- {n:"乡试",d:"生僻字占到四分之一。只亮灯，不报字",       spd:1.10, rate:.78,  hp:410, sha:1.15, mercy:.56, drop:2, hC:0,hT:1,hF:1},
- {n:"会试",d:"三成多生僻，落得更快，煞弹更密",             spd:1.30, rate:.66,  hp:560, sha:1.5,mercy:.46, drop:2, hC:0,hT:1,hF:1},
- {n:"殿试",d:"四成四生僻，连哪个部件配得上都不标",     spd:1.45, rate:.60,  hp:660, sha:1.8, mercy:.40, drop:3, hC:0,hT:1,hF:0},
+ {n:"蒙学",d:"全库可拼，高频常用偏旁为主，落得慢，提示全开",     spd:.80, rate:1.05, hp:190, sha:.50, mercy:.78, rare:.06, pow:2.4,  drop:1, hC:1,hT:1,hF:1},
+ {n:"童试",d:"全库可拼，常用偏旁占优，次常用增多，仍报成字",   spd:.95, rate:.90,  hp:280, sha:.85, mercy:.68, rare:.15, pow:1.7,  drop:1, hC:1,hT:1,hF:1},
+ {n:"乡试",d:"全库可拼，中高频均衡，生僻偏旁增多，只亮灯不报字", spd:1.10, rate:.78,  hp:410, sha:1.15, mercy:.56, rare:.26, pow:1.15, drop:2, hC:0,hT:1,hF:1},
+ {n:"会试",d:"全库可拼，生僻偏旁高频出现，落得更快，煞弹更密",   spd:1.30, rate:.66,  hp:560, sha:1.5, mercy:.46, rare:.38, pow:0.70, drop:2, hC:0,hT:1,hF:1},
+ {n:"殿试",d:"全库可拼，全偏旁近均匀出现，连配对提示都收走",     spd:1.45, rate:.60,  hp:660, sha:1.8, mercy:.40, rare:.50, pow:0.30, drop:3, hC:0,hT:1,hF:0},
 ];
 
 /* ---------- 5.5 声音：Web Audio 现合成，零资源 ---------- */
@@ -525,10 +523,35 @@ function setSlots(n){
   G.pw = padW();
   return G.traySize - old;
 }
+function buildFullPool(L){
+  const comps = Object.keys(COMP);
+  const cs = new Set(comps);
+  const ncs = new Set(comps.map(x=>NORM[x]||x));
+  const byTierParts = {1:{}, 2:{}, 3:{}};
+  CHARS.forEach(o=>{
+    const bag = byTierParts[o.t] || byTierParts[1];
+    o.p.forEach(x=>{ bag[x] = (bag[x]||0) + 1; });
+  });
+  const tierDist = {};
+  [1, 2, 3].forEach(t=>{
+    const bag = byTierParts[t];
+    const keys = Object.keys(bag);
+    const maxV = keys.reduce((m,k)=>Math.max(m, bag[k]), 1);
+    const wts = keys.map(k=>Math.pow(bag[k] / maxV, L.pow) + 0.04);
+    const sum = wts.reduce((a,b)=>a + b, 0);
+    tierDist[t] = {keys, wts, sum};
+  });
+  return {lv:LEVELS.indexOf(L), comps, cs, ncs, chars:CHARS, softChars:CHARS, rare:L.rare, tierDist};
+}
+function pickWeighted(dist){
+  if(!dist || !dist.keys.length) return rnd(Object.keys(COMP));
+  let r = Math.random() * dist.sum;
+  for(let i = 0; i < dist.keys.length; i++){ r -= dist.wts[i]; if(r <= 0) return dist.keys[i]; }
+  return dist.keys[dist.keys.length - 1];
+}
 function newGame(li, setIdx, isDaily){
   const L = LEVELS[li];
-  const bank = SETBYLV[li] || SETS;
-  const st = bank[(setIdx!=null ? setIdx : (Math.random()*bank.length)|0) % bank.length];
+  const st = buildFullPool(L);
   const byt = {1:[],2:[],3:[]};
   st.chars.forEach(o=>byt[o.t].push(o));
   G = {
@@ -553,7 +576,7 @@ function newGame(li, setIdx, isDaily){
 
 /* ---------- 8. 生成落下的部件 ---------- */
 function pickTier(){
-  const r = G.set.rare;                       /* 这一套里生僻字的真实占比 */
+  const r = G.L.rare != null ? G.L.rare : 0.25;
   let t = Math.random()<r ? (Math.random()<.65?3:2) : (Math.random()<.22?2:1);
   if(!G.byt[t].length) t = G.byt[1].length?1 : G.byt[2].length?2 : 3;
   return t;
@@ -650,8 +673,7 @@ function spawnTile(){
     if(Math.random() < .50) part = wordPart();
     if(!part && Math.random() < G.L.mercy) part = needed(tier);
     if(!part){
-      const pool = G.byt[tier].length ? G.byt[tier] : G.set.chars;
-      part = rnd(rnd(pool).p);
+      part = pickWeighted(G.set.tierDist[tier]);
     }
   }
   const co = G.whole ? WCHARS[part] : null;
@@ -1543,7 +1565,7 @@ function hud(){
   document.getElementById("hpN").textContent = Math.round(G.hp)+" / "+G.maxHp;
   document.getElementById("ffN").textContent = Math.max(0,Math.round(G.foeHp))+" / "+G.foeMaxHp;
   /* 生僻比例在抽到的那一套部件上，LEVELS 里没有这个字段 —— 写 G.L.rare 会得到 NaN */
-  document.getElementById("lvtag").textContent = tr((G.daily ? "今日文试 · " : "") + G.L.n + "　生僻 " + Math.round((G.set?G.set.rare:0)*100) + "%");
+  document.getElementById("lvtag").textContent = tr((G.daily ? "今日文试 · " : "") + G.L.n + "　全库 · 生僻" + Math.round((G.L.rare||0)*100) + "%");
 }
 function paint(){
   if(!G) return;
@@ -1760,11 +1782,11 @@ function title(){
     b.className = "lv";
     const bb = SAVE.best[String(i)];
     let rec = "";
-    const rr = Math.round((LVRARE[i]||0)*100);
+    const rr = Math.round((L.rare||0)*100);
     if(bb && bb.win) rec = '<span class="rec">'+tr('已破・最快 ')+bb.t.toFixed(0)+'s</span>';
     else if(bb) rec = '<span class="rec">'+tr('最好 ')+bb.made+' 字</span>';
     b.innerHTML = '<span class="n">'+tr(L.n)+'</span>'+
-      '<span><span style="font-size:11.5px">'+tr('生僻约 ')+rr+'%</span>'+rec+
+      '<span><span style="font-size:11.5px">'+tr('全库可拼 · 生僻约 ')+rr+'%</span>'+rec+
       '<br><span class="d">'+tr(L.d)+'</span></span>';
     b.onclick = ()=>start(i);
     box.appendChild(b);
