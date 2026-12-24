@@ -82,7 +82,7 @@ LICENSE                    MIT 开源协议
 ios/                       原生 SwiftUI + SpriteKit iOS 工程与单测
 ```
 
-更新 Web 资源后请递增 `sw.js` 中的缓存版本号（当前为 `jiezi-v18`）以刷新旧缓存。
+更新 Web 资源后请递增 `sw.js` 中的缓存版本号（当前为 `jiezi-v19`）以刷新旧缓存。
 
 ## 授权 / License
 
